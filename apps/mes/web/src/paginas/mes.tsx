@@ -7,7 +7,7 @@ import { useBancada } from '../bancada.ts';
 import {
   Anel, Aviso, Botao, COR_NIVEL, COR_TEMPERATURA, Carregando, Cartao, Confirmacao, Dialogo, Entrada, ErroApi, FalhaAoCarregar, Grafico, Icone,
   MensagemErro, Numero, Pagina, Progresso, Selecao, Selo, SeloEstado, Vazio,
-  api, erroDoCampo, fmtDataHora, fmtDuracao, fmtHora, fmtNum, fmtPct, numeroDe, useAcao, useDados, useOutroSistema,
+  api, erroDoCampo, fmtDataHora, fmtDuracao, fmtHora, fmtNum, fmtNumAte, fmtPct, numeroDe, useAcao, useDados, useOutroSistema,
 } from '@aupro/interface';
 import type { Dossie, Evento, Indicadores as TipoIndicadores, ItemFila, Ordem, Parada } from '@aupro/interface';
 
@@ -108,7 +108,7 @@ export function Fila() {
                         <a href={`#/op/${o.numero}`}><strong>{t.comum.op} {o.numero}</strong></a>
                       </td>
                       <td className="inteiro">{origem(o, t)}</td>
-                      <td className="num">{fmtNum(o.receita.temperatura, idioma, 0)} {t.unidades.celsius}</td>
+                      <td className="num">{fmtNumAte(o.receita.temperatura, idioma)} {t.unidades.celsius}</td>
                       <td className="num">{fmtNum(o.receita.volume, idioma)} {t.unidades.litros}</td>
                       <td className="num">{fmtNum(o.receita.vazao, idioma)} {t.unidades.lmin}</td>
                       <td className="num" style={{ textAlign: 'left' }}>
@@ -275,7 +275,7 @@ export function Bancada() {
               <>
                 <a href={`#/op/${b.opExecucao}`}><strong>{t.comum.op} {b.opExecucao}</strong></a>
                 {b.etapa ? ` · ${t.etapa[b.etapa] ?? b.etapa}` : ''}
-                {receita && ` · ${fmtNum(receita.volume, idioma)} ${t.unidades.litros} · ${fmtNum(receita.temperatura, idioma, 0)} ${t.unidades.celsius}`}
+                {receita && ` · ${fmtNum(receita.volume, idioma)} ${t.unidades.litros} · ${fmtNumAte(receita.temperatura, idioma)} ${t.unidades.celsius}`}
               </>
             ) : (
               t.bancada.semProducao
@@ -751,7 +751,7 @@ export function DetalheOp({ numero }: { numero: number }) {
       <Cartao titulo={t.op.receita}>
         <div className="numeros">
           <Numero icone="gota" rotulo={t.comum.volume} valor={fmtNum(o.receita.volume, idioma)} unidade={t.unidades.litros} apoio={`±${fmtNum(o.tolerancias.volume, idioma)} ${t.unidades.litros}`} />
-          <Numero icone="termometro" rotulo={t.comum.temperatura} valor={fmtNum(o.receita.temperatura, idioma, 0)} unidade={t.unidades.celsius} apoio={`±${fmtNum(o.tolerancias.temperatura, idioma)} ${t.unidades.celsius}`} />
+          <Numero icone="termometro" rotulo={t.comum.temperatura} valor={fmtNumAte(o.receita.temperatura, idioma)} unidade={t.unidades.celsius} apoio={`±${fmtNum(o.tolerancias.temperatura, idioma)} ${t.unidades.celsius}`} />
           <Numero icone="vazao" rotulo={t.comum.vazao} valor={fmtNum(o.receita.vazao, idioma)} unidade={t.unidades.lmin} />
           <Numero icone="pressao" rotulo={t.comum.pressao} valor={fmtNum(o.receita.pressao, idioma)} unidade={t.unidades.bar} />
           <Numero icone="relogio" rotulo={t.comum.prazo} valor={fmtHora(o.prazo, idioma)} />

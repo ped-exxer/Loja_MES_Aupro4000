@@ -4,7 +4,7 @@ import { useIdioma } from '../i18n/index.ts';
 import {
   Aviso, Botao, COR_NIVEL, COR_TEMPERATURA, Carregando, Cartao, ErroApi, FalhaAoCarregar, Grafico, Icone,
   Numero, Pagina, Progresso, Selo, SeloEstado, Vazio,
-  fmtDataHora, fmtDuracao, fmtHora, fmtMoeda, fmtNum, tomDoEstado, useDados,
+  fmtDataHora, fmtDuracao, fmtHora, fmtMoeda, fmtNum, fmtNumAte, tomDoEstado, useDados,
 } from '@aupro/interface';
 import type { Certificado as TipoCertificado, EstadoOp, ItemPedido, Pedido } from '@aupro/interface';
 
@@ -109,7 +109,7 @@ function ItemAcompanhado({ item, semMes }: { item: ItemPedido; semMes: boolean }
                 {fmtNum(processo.temperatura, idioma)} <span className="numero-unidade">{t.unidades.celsius}</span>
               </div>
               <Progresso tom="temperatura" valor={processo.temperatura} max={item.receita.temperatura} rotulo={t.comum.temperatura} />
-              <div className="numero-apoio">{t.acompanhamento.alvo} {fmtNum(item.receita.temperatura, idioma, 0)} {t.unidades.celsius}</div>
+              <div className="numero-apoio">{t.acompanhamento.alvo} {fmtNumAte(item.receita.temperatura, idioma)} {t.unidades.celsius}</div>
             </div>
             <div className="numero">
               <div className="numero-rotulo"><Icone nome="gota" tamanho={15} /> {t.comum.volume}</div>
@@ -126,7 +126,7 @@ function ItemAcompanhado({ item, semMes }: { item: ItemPedido; semMes: boolean }
       <div className="numeros">
         <Numero icone="gota" rotulo={t.comum.volume} valor={fmtNum(item.receita.volume, idioma)} unidade={t.unidades.litros}
           apoio={p?.batelada ? `${t.comum.medido} ${fmtNum(p.batelada.volume, idioma, 2)} ${t.unidades.litros}` : undefined} />
-        <Numero icone="termometro" rotulo={t.comum.temperatura} valor={fmtNum(item.receita.temperatura, idioma, 0)} unidade={t.unidades.celsius}
+        <Numero icone="termometro" rotulo={t.comum.temperatura} valor={fmtNumAte(item.receita.temperatura, idioma)} unidade={t.unidades.celsius}
           apoio={p?.batelada ? `${t.comum.medido} ${fmtNum(p.batelada.temperatura, idioma, 2)} ${t.unidades.celsius}` : undefined} />
         {item.prazo && <Numero icone="relogio" rotulo={t.comum.prazo} valor={fmtHora(item.prazo, idioma, false)} />}
         <Numero rotulo={t.comum.preco} valor={fmtMoeda(item.preco, idioma)} />

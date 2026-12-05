@@ -176,6 +176,15 @@ export function fmtNum(v: number | null | undefined, idioma: Idioma, casas = 1):
   return new Intl.NumberFormat(LOCALE[idioma], { minimumFractionDigits: casas, maximumFractionDigits: casas }).format(v);
 }
 
+/**
+ * Número com até `casas` decimais, sem zeros à direita: para valores que o cliente ou o PCP digitou (temperatura da
+ * receita), que não podem aparecer arredondados (52,5 °C não vira 53 °C; 45 °C continua 45 °C).
+ */
+export function fmtNumAte(v: number | null | undefined, idioma: Idioma, casas = 2): string {
+  if (v === null || v === undefined || !Number.isFinite(v)) return '—';
+  return new Intl.NumberFormat(LOCALE[idioma], { minimumFractionDigits: 0, maximumFractionDigits: casas }).format(v);
+}
+
 export function fmtPct(v: number | null | undefined, idioma: Idioma): string {
   if (v === null || v === undefined) return '—';
   return new Intl.NumberFormat(LOCALE[idioma], { style: 'percent', maximumFractionDigits: 1 }).format(v);

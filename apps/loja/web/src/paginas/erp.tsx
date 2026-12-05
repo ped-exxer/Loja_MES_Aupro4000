@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useIdioma } from '../i18n/index.ts';
 import {
   Aviso, Botao, Carregando, Cartao, Confirmacao, Dialogo, Entrada, FalhaAoCarregar, Icone, Marcar, MensagemErro, Numero, Pagina, Selo, SeloEstado, Vazio,
-  api, erroDoCampo, fmtDataHora, fmtHora, fmtMoeda, fmtNum, numeroDe, useAcao, useDados, useOutroSistema,
+  api, erroDoCampo, fmtDataHora, fmtHora, fmtMoeda, fmtNum, fmtNumAte, numeroDe, useAcao, useDados, useOutroSistema,
 } from '@aupro/interface';
 import type { EstadoOp, Fatura, ItemPedido, ListaPedidos, Produto } from '@aupro/interface';
 
@@ -77,7 +77,7 @@ export function Vendas() {
                     <div>
                       <div className="nome">{i.nomeProduto}</div>
                       <div className="suave pequeno">
-                        {fmtNum(i.receita.volume, idioma)} {t.unidades.litros} · {fmtNum(i.receita.temperatura, idioma, 0)} {t.unidades.celsius}
+                        {fmtNum(i.receita.volume, idioma)} {t.unidades.litros} · {fmtNumAte(i.receita.temperatura, idioma)} {t.unidades.celsius}
                         {i.numeroOp && (
                           <>
                             {' · '}
@@ -291,7 +291,7 @@ export function Catalogo() {
                     {p.descricao && <div className="suave pequeno">{p.descricao}</div>}
                   </td>
                   <td className="num">{fmtNum(p.receita.volume, idioma)} {t.unidades.litros} <span className="suave">±{fmtNum(p.tolerancias.volume, idioma)}</span></td>
-                  <td className="num">{fmtNum(p.receita.temperatura, idioma, 0)} {t.unidades.celsius} <span className="suave">±{fmtNum(p.tolerancias.temperatura, idioma)}</span></td>
+                  <td className="num">{fmtNumAte(p.receita.temperatura, idioma)} {t.unidades.celsius} <span className="suave">±{fmtNum(p.tolerancias.temperatura, idioma)}</span></td>
                   <td className="num">{fmtNum(p.receita.vazao, idioma)} {t.unidades.lmin}</td>
                   <td className="num">{fmtNum(p.receita.pressao, idioma)} {t.unidades.bar}</td>
                   <td className="num">{fmtMoeda(p.preco, idioma)}</td>

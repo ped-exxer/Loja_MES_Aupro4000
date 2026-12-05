@@ -11,7 +11,7 @@ import {
 } from '../escolha.ts';
 import {
   Aviso, Botao, Cartao, Entrada, FalhaAoCarregar, Icone, MensagemErro, Vazio,
-  erroDoCampo, fmtHora, fmtMoeda, fmtNum, numeroDe, useAcao, useDados, api,
+  erroDoCampo, fmtHora, fmtMoeda, fmtNum, fmtNumAte, numeroDe, useAcao, useDados, api,
 } from '@aupro/interface';
 import type { Catalogo, Produto } from '@aupro/interface';
 
@@ -208,7 +208,7 @@ function Prontas({ catalogo, escolhida, usar }: { catalogo: Catalogo; escolhida:
               <span className="loja-pronta-texto">
                 <strong>{p.nome}</strong>
                 <span className="suave">
-                  {fmtNum(p.receita.volume, idioma)} {t.unidades.litros} · {fmtNum(p.receita.temperatura, idioma, 0)} {t.unidades.celsius} · {fmtNum(p.receita.vazao, idioma)} {t.unidades.lmin}
+                  {fmtNum(p.receita.volume, idioma)} {t.unidades.litros} · {fmtNumAte(p.receita.temperatura, idioma)} {t.unidades.celsius} · {fmtNum(p.receita.vazao, idioma)} {t.unidades.lmin}
                 </span>
                 <span className="loja-pronta-preco">{fmtMoeda(p.preco, idioma)}</span>
               </span>
@@ -361,7 +361,7 @@ function Resumo({ catalogo, escolha, produto, revisar }: { catalogo: Catalogo; e
         {Number.isFinite(escolha.volume) || Number.isFinite(escolha.temperatura) ? (
           <ul className="ficha">
             {Number.isFinite(escolha.volume) && <li><Icone nome="gota" tamanho={14} /> {fmtNum(escolha.volume, idioma)} {t.unidades.litros}</li>}
-            {Number.isFinite(escolha.temperatura) && <li><Icone nome="termometro" tamanho={14} /> {fmtNum(escolha.temperatura, idioma, 0)} {t.unidades.celsius}</li>}
+            {Number.isFinite(escolha.temperatura) && <li><Icone nome="termometro" tamanho={14} /> {fmtNumAte(escolha.temperatura, idioma)} {t.unidades.celsius}</li>}
             {receita && <li><Icone nome="vazao" tamanho={14} /> {fmtNum(receita.vazao, idioma)} {t.unidades.lmin}</li>}
           </ul>
         ) : (
@@ -453,7 +453,7 @@ function Revisao({ catalogo, titulo, navegar, outro }: { catalogo: Catalogo; tit
               <div className="loja-item-texto">
                 <div className="nome">{l.produto.nome}</div>
                 <div className="suave pequeno">
-                  {fmtNum(l.volume, idioma)} {t.unidades.litros} · {fmtNum(l.temperatura, idioma, 0)} {t.unidades.celsius} · {fmtMoeda(l.produto.preco, idioma)} {t.vitrine.porUnidade}
+                  {fmtNum(l.volume, idioma)} {t.unidades.litros} · {fmtNumAte(l.temperatura, idioma)} {t.unidades.celsius} · {fmtMoeda(l.produto.preco, idioma)} {t.vitrine.porUnidade}
                 </div>
               </div>
               <div className="loja-item-acoes">
