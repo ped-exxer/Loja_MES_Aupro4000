@@ -43,7 +43,7 @@ BlueplantX é instalado à parte, antes). O **Docker Compose** continua como alt
 
 - Windows 10/11 (64 bits) e uma conta com permissão de **administrador** para instalar (a janela do Windows pede uma
   vez). Não precisa de Docker, de Node nem de internet no PC da escola.
-- O **pacote de instalação** (`AUPRO4000-instalador-<versão>.zip`, uns 80 MB), montado no PC de desenvolvimento
+- O **pacote de instalação** (`AUPRO4000-instalador-v<versão>-<data>-<commit>.zip`, uns 80 MB), montado no PC de desenvolvimento
   (seção 2.1).
 - Portas livres: 8080 (Loja) e 8081 (MES) para a rede; 3306 e 4000 só neste PC (se estiverem ocupadas, o instalador
   escolhe a próxima livre).
@@ -70,8 +70,24 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\montar-pacote.ps1
 3. Copia só o necessário: o back-end `.ts` (sem os testes), as telas compiladas, as dependências de produção, o
    `node.exe`, o MariaDB sem os arquivos de desenvolvimento, o WinSW, os `.bat` e scripts, a solução do
    supervisório, os ícones dos atalhos (`icones\`, gerados por `scripts\gerar-icones.ps1`) e os manuais em PDF.
-4. Gera `dist\AUPRO4000-instalador-<versão>.zip` e mostra o tamanho (uns 80 MB). A versão é a data e o commit
-   (`-modificado` se havia mudança não commitada); `-Versao <texto>` escolhe outra.
+4. Grava `VERSAO.txt` no pacote (versão, data e commit) e gera
+   `dist\AUPRO4000-instalador-v<versão>-<data>-<commit>.zip` (ex.: `AUPRO4000-instalador-v1.0.0-2026.12.05-c10d0a7.zip`,
+   com `-modificado` no fim se havia mudança não commitada) e mostra o tamanho (uns 80 MB).
+
+**Versão do produto.** A fonte única é o campo `"version"` do `package.json` da raiz (versão semântica `x.y.z`; a
+primeira entregue ao equipamento é a `1.0.0`; os `package.json` dos workspaces ficam em `0.0.0` e não contam). Antes
+de montar um pacote novo para entregar:
+
+1. Suba a versão no `package.json` da raiz: o último número para correções (`1.0.1`), o do meio para funções novas
+   (`1.1.0`), o primeiro para mudanças que quebram o que já existe (`2.0.0`). O jeito mais simples é
+   `npm version patch --no-git-tag-version` (ou `minor`/`major`), que atualiza também o `package-lock.json`.
+2. Commite (`Versão 1.0.1`, por exemplo) e só depois monte o pacote, para o nome sair com o commit limpo, sem
+   `-modificado`.
+
+O `instalar.bat` mostra a versão no início (`AUPRO4000 v1.0.0 (2026.12.05, c10d0a7)`) e, se já houver uma instalação,
+de qual para qual está atualizando (`atualizando de v1.0.0 para v1.0.1`); a versão instalada fica em
+`C:\ProgramData\AUPRO4000\instalacao.json` (campos `versao`, `pacote`, `data` e `commit`). `-Versao x.y.z` no
+`montar-pacote.ps1` usa outra versão sem mexer no `package.json` (só para testes).
 
 Opções: `-SemBuild` (usa o build que já existe), `-SoBaixar` (só baixa e confere). Nada disso vai para o git
 (`dist\` está no `.gitignore`). Para trocar a versão do Node, do MariaDB ou do WinSW, mude a versão e o SHA-256 no

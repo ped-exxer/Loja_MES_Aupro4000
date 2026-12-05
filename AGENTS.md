@@ -72,7 +72,8 @@ Projeto: **Loja-MES Aupro4000**, a Loja (com ERP) e o MES da bancada **AUPRO4000
 - `npm run tipos`: checagem de tipos (`tsc --noEmit`).
 - `npm run build`: compila as duas telas (`apps/loja/web/dist`, `apps/mes/web/dist`).
 - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\montar-pacote.ps1`: pacote offline
-  `dist\AUPRO4000-instalador-<versão>.zip` (baixa e confere Node 24, MariaDB LTS e WinSW; `npm ci`, build). O
+  `dist\AUPRO4000-instalador-v<versão>-<data>-<commit>.zip`; a versão é o `"version"` do `package.json` da raiz, a
+  subir antes de cada pacote novo (veja `docs/instalacao.md`) (baixa e confere Node 24, MariaDB LTS e WinSW; `npm ci`, build). O
   `instalar.bat` do pacote instala os serviços (pede administrador); `instalar.bat -WhatIf` só mostra o que faria.
   Instalação: `C:\Program Files\AUPRO4000`; dados, configuração (senhas), logs e backups: `C:\ProgramData\AUPRO4000`.
 - Nome do projeto Compose: `loja-mes-aupro4000` (fixo no `docker-compose.yml`, não depende da pasta): contêineres

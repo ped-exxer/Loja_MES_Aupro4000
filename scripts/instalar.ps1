@@ -282,9 +282,36 @@ $nodeOrigem = Join-Path $origemPacote 'runtime\node\node.exe'
 $ehPacote = (Test-Path (Join-Path $origemPacote 'runtime\node\node.exe')) -and (Test-Path (Join-Path $origemPacote 'runtime\mariadb\bin\mariadbd.exe')) -and
   (Test-Path (Join-Path $origemPacote 'runtime\winsw\WinSW-x64.exe')) -and (Test-Path (Join-Path $origemPacote 'app\apps\mes\api\main.ts'))
 
+# Versão do pacote (VERSAO.txt gerado pelo montar-pacote.ps1: 1ª linha é o texto, depois versao=, data=, commitCurto=)
+$arquivoVersaoPacote = Join-Path $origemPacote 'VERSAO.txt'
+$infoVersao = Ler-Env $arquivoVersaoPacote
+$versaoProduto = "$($infoVersao['versao'])"
+$versao = ''
+if ($versaoProduto) {
+  $versao = "AUPRO4000 v$versaoProduto ($($infoVersao['data']), $($infoVersao['commitCurto'])$(if ($infoVersao['modificado'] -eq 'sim') { ', modificado' }))"
+} elseif (Test-Path -LiteralPath $arquivoVersaoPacote) {
+  $versao = (Get-Content -LiteralPath $arquivoVersaoPacote -TotalCount 1).Trim()   # pacote antigo, sem número
+}
+# Versão já instalada (instalacao.json): "vX" quando tem número; os pacotes antigos gravavam só o texto
+function Descrever-Versao($instalacao) {
+  if (-not $instalacao) { return '' }
+  if ("$($instalacao.versao)" -match '^\d+\.\d+\.\d+$') { return "v$($instalacao.versao)" }
+  if ($instalacao.versao) { return "$($instalacao.versao -replace '^AUPRO4000\s+', '') (sem número de versão)" }
+  return 'versão desconhecida'
+}
+$versaoAnterior = Descrever-Versao (Ler-Instalacao)
+function Escrever-Versao {
+  if ($versao) { Write-Host $versao -ForegroundColor White }
+  if ($versaoAnterior -and $versaoProduto) {
+    if ($versaoAnterior -eq "v$versaoProduto") { Write-Host "   reinstalando a mesma versão (v$versaoProduto)" }
+    else { Write-Host "   atualizando de $versaoAnterior para v$versaoProduto" }
+  } elseif ($versaoAnterior) { Write-Host "   atualizando a instalação existente ($versaoAnterior)" }
+}
+
 if (-not $Elevado) {
   if ($SemSupervisorio) { Write-Host 'AUPRO4000: instalação da Loja e do MES (serviços do Windows, sem o supervisório)' -ForegroundColor White }
   else { Write-Host 'AUPRO4000: instalação completa do PC do equipamento (Loja, MES, banco e supervisório BlueplantX)' -ForegroundColor White }
+  Escrever-Versao
   if ($simular) { Write-Host '(simulação: nada será copiado, criado nem instalado)' -ForegroundColor DarkCyan }
   if (-not $ehPacote) {
     Escrever-Erro 'esta pasta não é um pacote de instalação (faltam runtime\node, runtime\mariadb, runtime\winsw ou app).'
@@ -330,10 +357,9 @@ $codigoFinal = 0
 try {
   # ------------------------------------------------------------------------------------------------------------
   Escrever-Passo '1. Pacote'
-  $versao = ''
-  if (Test-Path (Join-Path $origemPacote 'VERSAO.txt')) { $versao = (Get-Content (Join-Path $origemPacote 'VERSAO.txt') -TotalCount 1).Trim() }
-  $versaoMariadb = (Ler-Env (Join-Path $origemPacote 'VERSAO.txt'))['mariadb']
+  $versaoMariadb = $infoVersao['mariadb']
   Escrever-Ok "$versao (origem: $origemPacote)"
+  if ($Elevado) { Escrever-Versao }   # na janela de administrador (e no log) também
   $mesmaPasta = ((Resolve-Path $origemPacote).Path.TrimEnd('\') -eq $Destino.TrimEnd('\'))
 
   # ------------------------------------------------------------------------------------------------------------
@@ -689,7 +715,8 @@ $envXml
     if (-not ($okMes -and $okLoja)) { Write-Host "   Veja os logs em $PASTA_LOGS ($SERVICO_MES.out.log, $SERVICO_MES.err.log, ...)." }
     # portas e pastas para o abrir.bat e para quem consulta (sem senha)
     [ordered]@{
-      versao = $versao; programa = $Destino; dados = $PASTA_DADOS; logs = $PASTA_LOGS
+      versao = $(if ($versaoProduto) { $versaoProduto } else { $versao }); pacote = $versao
+      data = $infoVersao['data']; commit = $infoVersao['commit']; programa = $Destino; dados = $PASTA_DADOS; logs = $PASTA_LOGS
       portaLoja = $portaLoja; portaMes = $portaMes; portaGateway = $portaGateway; portaBanco = $portaBanco
       instaladoEm = (Get-Date -Format 's')
     } | ConvertTo-Json | Set-Content -LiteralPath $ARQUIVO_INSTALACAO -Encoding UTF8

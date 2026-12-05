@@ -4,14 +4,16 @@
 #      SHA-256 de cada um (Node: SHASUMS256.txt do nodejs.org e assinatura do node.exe; MariaDB e WinSW: valores
 #      fixados abaixo, os publicados pelo mariadb.org e pelo GitHub)
 #   2. npm ci e build das duas telas (Vite)
-#   3. copia só o necessário para dist\pacote\AUPRO4000-<versão> (back-end .ts sem os testes, telas compiladas,
+#   3. copia só o necessário para dist\pacote\AUPRO4000-<nome> (back-end .ts sem os testes, telas compiladas,
 #      dependências de produção, Node, MariaDB sem os arquivos de desenvolvimento, WinSW, scripts, supervisório,
-#      ícones dos atalhos)
-#   4. gera dist\AUPRO4000-instalador-<versão>.zip e mostra o tamanho
+#      ícones dos atalhos) e grava VERSAO.txt (versão, data e commit)
+#   4. gera dist\AUPRO4000-instalador-<nome>.zip e mostra o tamanho
+# <nome> = v<versão>-<data>-<commit>, com "-modificado" se houver mudança não commitada. A versão (x.y.z) vem do
+# campo "version" do package.json da raiz: é a fonte única da versão do produto.
 # Nada disso vai para o git (dist\ está no .gitignore).
 #
 # Parâmetros:
-#   -Versao <texto>   nome da versão (padrão: data e commit, com "-modificado" se houver mudança não commitada)
+#   -Versao <x.y.z>   usa esta versão em vez da do package.json (só para testes; o normal é subir a do package.json)
 #   -SemBuild         não roda o npm ci nem o build (usa o node_modules e os web\dist que já existem)
 #   -SoBaixar         só baixa e confere os binários
 #
@@ -139,18 +141,22 @@ try {
   Escrever-Ok 'telas compiladas (apps\loja\web\dist, apps\mes\web\dist)'
 
   # ---------------------------------------------------------------------------------------------------------
-  if (-not $Versao) {
-    $ErrorActionPreference = 'Continue'
-    $commit = (git rev-parse --short HEAD 2>$null)
-    $sujo = (git status --porcelain --untracked-files=no 2>$null | Where-Object { $_ }) -ne $null
-    $ErrorActionPreference = 'Stop'
-    $Versao = (Get-Date -Format 'yyyy.MM.dd')
-    if ($commit) { $Versao += "-$commit" }
-    if ($sujo) { $Versao += '-modificado' }
-  }
-  Escrever-Passo "3. Pacote AUPRO4000-$Versao"
+  if (-not $Versao) { $Versao = "$((Get-Content -LiteralPath (Join-Path $raiz 'package.json') -Raw -Encoding UTF8 | ConvertFrom-Json).version)" }
+  $Versao = $Versao.Trim().TrimStart('v')
+  if ($Versao -notmatch '^\d+\.\d+\.\d+$') { throw "versão inválida: '$Versao' (use x.y.z no campo ""version"" do package.json)" }
+  $ErrorActionPreference = 'Continue'
+  $commit = "$(git rev-parse --short HEAD 2>$null)".Trim()
+  $commitCompleto = "$(git rev-parse HEAD 2>$null)".Trim()
+  $sujo = (git status --porcelain --untracked-files=no 2>$null | Where-Object { $_ }) -ne $null
+  $ErrorActionPreference = 'Stop'
+  $data = (Get-Date -Format 'yyyy.MM.dd')
+  $Nome = "v$Versao-$data"
+  if ($commit) { $Nome += "-$commit" }
+  if ($sujo) { $Nome += '-modificado' }
+  $textoVersao = "AUPRO4000 v$Versao ($data, $(if ($commit) { $commit } else { 'sem commit' })$(if ($sujo) { ', modificado' }))"
+  Escrever-Passo "3. Pacote AUPRO4000-$Nome"
   $pacotes = Join-Path $dist 'pacote'
-  $pasta = Join-Path $pacotes "AUPRO4000-$Versao"
+  $pasta = Join-Path $pacotes "AUPRO4000-$Nome"
   if (Test-Path -LiteralPath $pasta) {
     # junções do node_modules\@aupro: apagar o link, não o destino
     Get-ChildItem -LiteralPath $pasta -Recurse -Force -Attributes ReparsePoint -ErrorAction SilentlyContinue |
@@ -208,10 +214,13 @@ try {
   Copiar-Pasta 'supervisorio' (Join-Path $pasta 'supervisorio')
   Copiar-Pasta 'icones' (Join-Path $pasta 'icones')   # dos atalhos (gerados por scripts\gerar-icones.ps1)
   Copiar-Pasta 'docs\pdf' (Join-Path $pasta 'manuais')
-  $commitCompleto = ''
-  try { $commitCompleto = (git rev-parse HEAD 2>$null) } catch { }
+  # 1ª linha: texto mostrado pelo instalador; o resto, CHAVE=valor (lido pelo instalar.ps1)
   @(
-    "AUPRO4000 $Versao",
+    $textoVersao,
+    "versao=$Versao",
+    "data=$data",
+    "commitCurto=$commit",
+    "modificado=$(if ($sujo) { 'sim' } else { 'nao' })",
     "commit=$commitCompleto",
     "montado=$(Get-Date -Format 'yyyy-MM-dd HH:mm')",
     "node=$NODE_VERSAO",
@@ -223,9 +232,9 @@ try {
 
   # ---------------------------------------------------------------------------------------------------------
   Escrever-Passo '4. Zip'
-  $zip = Join-Path $dist "AUPRO4000-instalador-$Versao.zip"
+  $zip = Join-Path $dist "AUPRO4000-instalador-$Nome.zip"
   if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
-  Rodar $tar @('-a', '-c', '-f', $zip, '-C', $pacotes, "AUPRO4000-$Versao")
+  Rodar $tar @('-a', '-c', '-f', $zip, '-C', $pacotes, "AUPRO4000-$Nome")
   $tamanho = (Get-Item -LiteralPath $zip).Length
   Escrever-Ok ("{0} ({1:N0} MB)" -f $zip, ($tamanho / 1MB))
   Write-Host ''
