@@ -1,27 +1,18 @@
-// A bancada ao vivo: o estado que o MES publica a cada ciclo e as leituras dos últimos minutos. Fica guardado fora
-// das páginas, para a curva não recomeçar do zero cada vez que se troca de tela, e o topo mostrar a comunicação com
-// o CLP em todas elas.
+// A bancada ao vivo: o estado que o MES publica a cada ciclo. Fica guardado fora das páginas, para o topo mostrar a
+// comunicação com o CLP em todas elas sem cada tela abrir a sua própria escuta.
 
 import { useSyncExternalStore } from 'react';
 import { api, ouvirEvento } from '@aupro/interface';
 import type { Bancada } from '@aupro/interface';
 
-export type Leitura = { horario: number; temperatura: number; nivel: number };
-type Vivo = { bancada: Bancada | null; historico: Leitura[] };
+type Vivo = { bancada: Bancada | null };
 
-const MAXIMO = 720; // 6 minutos a 2 leituras por segundo
-let vivo: Vivo = { bancada: null, historico: [] };
+let vivo: Vivo = { bancada: null };
 const ouvintes = new Set<() => void>();
 let iniciado = false;
 
 function receber(bancada: Bancada): void {
-  const p = bancada.processo;
-  const ultimo = vivo.historico[vivo.historico.length - 1];
-  const historico =
-    p && bancada.clpVivo && (!ultimo || bancada.atualizadoEm > ultimo.horario)
-      ? [...vivo.historico, { horario: bancada.atualizadoEm, temperatura: p.temperatura, nivel: p.nivel }].slice(-MAXIMO)
-      : vivo.historico;
-  vivo = { bancada, historico };
+  vivo = { bancada };
   for (const o of ouvintes) o();
 }
 

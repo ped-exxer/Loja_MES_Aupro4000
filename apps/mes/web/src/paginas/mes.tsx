@@ -51,6 +51,7 @@ export function Fila() {
   const acao = useAcao();
   const [nova, setNova] = useState(false);
   const [cancelando, setCancelando] = useState<Ordem | null>(null);
+  const { bancada } = useBancada();
 
   const fixar = (o: Ordem, posicao: number | null) =>
     acao.executar(`fixar-${o.numero}`, async () => {
@@ -68,6 +69,9 @@ export function Fila() {
     }, { erroNoAviso: true }).then((ok) => ok || setCancelando(null));
 
   const produzindo = (dados ?? []).filter((f) => f.ordem.situacao.estado === 'em_producao' || f.ordem.situacao.estado === 'comunicacao_perdida').length;
+  // de onde o sequenciamento parte: a água do reservatório (TE-105b), com a mesma regra da API (0 = não escrito)
+  const r = bancada?.conectado ? bancada.temperaturaReservatorio : null;
+  const reservatorio = r !== null && r !== undefined && Number.isFinite(r) && r > 0 ? r : null;
   return (
     <Pagina
       titulo={t.pcp.fila}
@@ -79,10 +83,21 @@ export function Fila() {
       }
     >
       <Cartao>
-        {dados && dados.length > 0 && (
-          <div className="resumo" style={{ marginBottom: '1rem' }}>
-            <Selo tom={produzindo > 0 ? 'info' : 'neutro'}>{produzindo} {t.pcp.emProducao}</Selo>
-            <Selo tom="neutro">{dados.length - produzindo} {t.pcp.naFila}</Selo>
+        {dados && (
+          <div className="resumo" style={{ marginBottom: '1rem', alignItems: 'center' }}>
+            {dados.length > 0 && (
+              <>
+                <Selo tom={produzindo > 0 ? 'info' : 'neutro'}>{produzindo} {t.pcp.emProducao}</Selo>
+                <Selo tom="neutro">{dados.length - produzindo} {t.pcp.naFila}</Selo>
+              </>
+            )}
+            {reservatorio !== null ? (
+              <span className="suave pequeno">
+                <Icone nome="termometro" tamanho={14} /> {t.pcp.sequenciandoDe} <strong>{fmtNum(reservatorio, idioma)} {t.unidades.celsius}</strong> · {t.pcp.reservatorio}
+              </span>
+            ) : (
+              bancada && <span className="suave pequeno"><Icone nome="termometro" tamanho={14} /> {t.pcp.semReservatorio}</span>
+            )}
           </div>
         )}
         {!dados ? (
@@ -261,7 +276,7 @@ const ETAPAS = [1, 2, 6, 3, 4, 5];
 
 export function Bancada() {
   const { t, idioma } = useIdioma();
-  const { bancada: b, historico } = useBancada();
+  const { bancada: b } = useBancada();
   const fila = useDados<ItemFila[]>('/api/mes/fila', ['ordem', 'reiniciado'], 5000);
   const eventos = useDados<Evento[]>('/api/mes/eventos', ['ordem', 'parada', 'alarme', 'reiniciado'], 10_000);
 
@@ -273,8 +288,6 @@ export function Bancada() {
   const receita = emProducao?.receita ?? null;
   const classe = semClp || alarme || b.estadoClp === 3 ? 'falha' : b.estadoClp === 1 ? 'produzindo' : b.estadoClp === 2 ? 'parado' : 'ocioso';
   const titulo = !b.conectado ? t.bancada.desconectado : !b.clpVivo ? t.bancada.clpParado : alarme ? alarme : b.estadoClp === null ? '—' : (t.estadoClp[b.estadoClp] ?? String(b.estadoClp));
-  const alvo = (valor: number | undefined, casas: number, unidade: string) =>
-    valor === undefined ? '' : `${t.comum.meta} ${fmtNum(valor, idioma, casas)} ${unidade}`;
 
   return (
     <>
@@ -329,31 +342,20 @@ export function Bancada() {
         ))}
       </ol>
 
+      {/* o progresso da OP contra a meta da receita; o resto do processo é do supervisório */}
       {p ? (
-        <section className="instrumentos" aria-label={t.bancada.instrumentos}>
-          <Instrumento tag="TIT-104" nome={t.bancada.tq01} valor={fmtNum(p.temperatura, idioma)} unidade={t.unidades.celsius} alvo={alvo(receita?.temperatura, 0, t.unidades.celsius)}
-            barra={receita ? { valor: p.temperatura, max: receita.temperatura, tom: 'temperatura' } : undefined} />
-          <Instrumento tag="LIT-101" nome={t.bancada.tq02Nivel} valor={fmtNum(p.nivel, idioma)} unidade={t.unidades.litros} alvo={alvo(receita?.volume, 1, t.unidades.litros)}
-            barra={receita ? { valor: p.nivel, max: receita.volume, tom: 'nivel' } : undefined} />
-          <Instrumento tag="PIT-103" nome={t.bancada.pressao} valor={fmtNum(p.pressao, idioma, 2)} unidade={t.unidades.bar} alvo={alvo(receita?.pressao, 1, t.unidades.bar)} />
-          <Instrumento tag="FIT-102" nome={t.bancada.vazao} valor={fmtNum(p.vazao, idioma)} unidade={t.unidades.lmin} alvo={alvo(receita?.vazao, 1, t.unidades.lmin)} />
-          <Instrumento tag="TE-105a" nome={t.bancada.tq02} valor={fmtNum(b.temperaturaTq02, idioma)} unidade={t.unidades.celsius} />
-          <Instrumento tag="TE-105b" nome={t.bancada.reservatorio} valor={fmtNum(b.temperaturaReservatorio, idioma)} unidade={t.unidades.celsius} />
+        <section className="instrumentos" aria-label={t.bancada.progressoOp}>
+          <Indicador tag="TIT-104" nome={t.bancada.tq01} valor={p.temperatura} texto={fmtNum(p.temperatura, idioma)} unidade={t.unidades.celsius}
+            meta={receita?.temperatura} textoMeta={receita ? fmtNumAte(receita.temperatura, idioma) : ''} tom="temperatura" />
+          <Indicador tag="LIT-101" nome={t.bancada.tq02Nivel} valor={p.nivel} texto={fmtNum(p.nivel, idioma)} unidade={t.unidades.litros}
+            meta={receita?.volume} textoMeta={receita ? fmtNum(receita.volume, idioma, 1) : ''} tom="nivel" />
         </section>
       ) : (
         <Aviso tom="info">{t.bancada.semProcesso}</Aviso>
       )}
-
-      {p && (
-        <Cartao titulo={t.bancada.curva}>
-          <Grafico
-            series={[
-              { nome: `${t.comum.temperatura} TIT-104`, cor: COR_TEMPERATURA, unidade: t.unidades.celsius, pontos: historico.map((h) => [h.horario, h.temperatura]), meta: receita ? { valor: receita.temperatura, rotulo: t.comum.meta } : undefined },
-              { nome: `${t.comum.nivel} LIT-101`, cor: COR_NIVEL, unidade: t.unidades.litros, pontos: historico.map((h) => [h.horario, h.nivel]), meta: receita ? { valor: receita.volume, rotulo: t.comum.meta } : undefined },
-            ]}
-          />
-        </Cartao>
-      )}
+      <p className="suave pequeno" style={{ marginTop: '-.5rem', marginBottom: '1.25rem' }}>
+        <Icone nome="info" tamanho={14} /> {t.bancada.supervisorio}
+      </p>
 
       <div className="metades">
         <Paradas />
@@ -379,24 +381,24 @@ export function Bancada() {
           )}
         </Cartao>
       </div>
-
-      {b.driver === 'simulado' && <FalhasSimulador congelado={b.conectado && !b.clpVivo} alarmado={Boolean(b.alarme)} produzindo={b.opExecucao !== null && b.opExecucao !== 0} />}
     </>
   );
 }
 
-function Instrumento({ tag, nome, valor, unidade, alvo, barra }: {
-  tag: string; nome: string; valor: string; unidade: string; alvo?: string; barra?: { valor: number; max: number; tom: 'temperatura' | 'nivel' };
+/** Uma grandeza da OP em produção contra a meta da receita; sem OP, só o valor, sem barra nem meta. */
+function Indicador({ tag, nome, valor, texto, unidade, meta, textoMeta, tom }: {
+  tag: string; nome: string; valor: number; texto: string; unidade: string; meta: number | undefined; textoMeta: string; tom: 'temperatura' | 'nivel';
 }) {
+  const { t } = useIdioma();
   return (
     <div className="instrumento">
       <span className="tag">{tag}</span>
       <div className="nome">{nome}</div>
       <div className="valor">
-        {valor} <span className="unidade">{unidade}</span>
+        {texto} <span className="unidade">{unidade}</span>
       </div>
-      {barra && <Progresso valor={barra.valor} max={barra.max} tom={barra.tom} rotulo={nome} />}
-      <div className="alvo">{alvo}</div>
+      {meta !== undefined && <Progresso valor={valor} max={meta} tom={tom} rotulo={nome} />}
+      <div className="alvo">{meta === undefined ? t.bancada.semMeta : `${t.comum.meta} ${textoMeta} ${unidade}`}</div>
     </div>
   );
 }
@@ -510,31 +512,6 @@ function Paradas() {
           )}
         </>
       )}
-    </Cartao>
-  );
-}
-
-function FalhasSimulador({ congelado, alarmado, produzindo }: { congelado: boolean; alarmado: boolean; produzindo: boolean }) {
-  const { t } = useIdioma();
-  const acao = useAcao();
-  const falha = (f: 'congelar' | 'abortar' | 'alarme' | 'nenhuma') =>
-    acao.executar(f, async () => {
-      // o alarme simulado é o PSH-103 (código 2 da tabela ALARME do contrato do CLP)
-      await api('/api/admin/simulador/falha', { corpo: f === 'alarme' ? { falha: f, alarme: 2 } : { falha: f } });
-      return f === 'congelar' ? t.bancada.congelado : f === 'alarme' ? t.bancada.alarmado : f === 'nenhuma' ? t.bancada.normal : produzindo ? t.bancada.abortando : t.bancada.abortarArmado;
-    });
-  return (
-    <Cartao titulo={t.bancada.simulador}>
-      <p className="suave">{t.bancada.simuladorTexto}</p>
-      {congelado && <Aviso tom="ruim">{t.bancada.congelado}</Aviso>}
-      {alarmado && !congelado && <Aviso tom="ruim">{t.bancada.alarmado}</Aviso>}
-      <MensagemErro erro={acao.erro} />
-      <div className="falhas">
-        <Botao icone="pausa" aria-pressed={congelado} ocupado={acao.ocupado === 'congelar'} disabled={congelado} onClick={() => falha('congelar')}>{t.bancada.falhaCongelar}</Botao>
-        <Botao icone="raio" variante="perigo" ocupado={acao.ocupado === 'abortar'} disabled={congelado} onClick={() => falha('abortar')}>{t.bancada.falhaAbortar}</Botao>
-        <Botao icone="alerta" aria-pressed={alarmado} ocupado={acao.ocupado === 'alarme'} disabled={congelado || alarmado} onClick={() => falha('alarme')}>{t.bancada.falhaAlarme}</Botao>
-        <Botao icone="tocar" variante={congelado || alarmado ? 'primario' : undefined} ocupado={acao.ocupado === 'nenhuma'} onClick={() => falha('nenhuma')}>{t.bancada.falhaNenhuma}</Botao>
-      </div>
     </Cartao>
   );
 }

@@ -1,4 +1,4 @@
-// Configuração do MES: bancada (driver, CPU, DB), gateway e reinício do MES. O catálogo é da Loja.
+// Configuração do MES: bancada (driver, CPU, DB), gateway, falhas do simulador e reinício do MES. O catálogo é da Loja.
 
 import { useEffect, useState } from 'react';
 import { useIdioma } from '../i18n/index.ts';
@@ -177,6 +177,11 @@ export function Configuracao() {
         )}
       </Cartao>
 
+      {/* só com o driver simulado em uso: falhas provocadas para a aula */}
+      {bancada?.driver === 'simulado' && (
+        <FalhasSimulador congelado={bancada.conectado && !bancada.clpVivo} alarmado={Boolean(bancada.alarme)} produzindo={bancada.opExecucao !== null && bancada.opExecucao !== 0} />
+      )}
+
       <Cartao titulo={t.configuracao.reiniciar} className="perigo">
         <p className="suave">{t.configuracao.reiniciarTexto}</p>
         <MensagemErro erro={reinicio.erro} />
@@ -201,5 +206,30 @@ export function Configuracao() {
         aoFechar={() => setConfirmando(false)}
       />
     </Pagina>
+  );
+}
+
+function FalhasSimulador({ congelado, alarmado, produzindo }: { congelado: boolean; alarmado: boolean; produzindo: boolean }) {
+  const { t } = useIdioma();
+  const acao = useAcao();
+  const falha = (f: 'congelar' | 'abortar' | 'alarme' | 'nenhuma') =>
+    acao.executar(f, async () => {
+      // o alarme simulado é o PSH-103 (código 2 da tabela ALARME do contrato do CLP)
+      await api('/api/admin/simulador/falha', { corpo: f === 'alarme' ? { falha: f, alarme: 2 } : { falha: f } });
+      return f === 'congelar' ? t.bancada.congelado : f === 'alarme' ? t.bancada.alarmado : f === 'nenhuma' ? t.bancada.normal : produzindo ? t.bancada.abortando : t.bancada.abortarArmado;
+    });
+  return (
+    <Cartao titulo={t.bancada.simulador}>
+      <p className="suave">{t.bancada.simuladorTexto}</p>
+      {congelado && <Aviso tom="ruim">{t.bancada.congelado}</Aviso>}
+      {alarmado && !congelado && <Aviso tom="ruim">{t.bancada.alarmado}</Aviso>}
+      <MensagemErro erro={acao.erro} />
+      <div className="falhas">
+        <Botao icone="pausa" aria-pressed={congelado} ocupado={acao.ocupado === 'congelar'} disabled={congelado} onClick={() => falha('congelar')}>{t.bancada.falhaCongelar}</Botao>
+        <Botao icone="raio" variante="perigo" ocupado={acao.ocupado === 'abortar'} disabled={congelado} onClick={() => falha('abortar')}>{t.bancada.falhaAbortar}</Botao>
+        <Botao icone="alerta" aria-pressed={alarmado} ocupado={acao.ocupado === 'alarme'} disabled={congelado || alarmado} onClick={() => falha('alarme')}>{t.bancada.falhaAlarme}</Botao>
+        <Botao icone="tocar" variante={congelado || alarmado ? 'primario' : undefined} ocupado={acao.ocupado === 'nenhuma'} onClick={() => falha('nenhuma')}>{t.bancada.falhaNenhuma}</Botao>
+      </div>
+    </Cartao>
   );
 }
