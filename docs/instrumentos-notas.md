@@ -1,8 +1,8 @@
 # Notas internas dos instrumentos e atuadores da AUPRO4000 (P&ID versão 2)
 
 **Arquivo interno: NÃO vira PDF e não é entregue.** O manual entregue é a ficha `docs/instrumentos.md`
-(PDF em `docs/pdf/`), que só traz o que é sabido: tag, o que é, onde fica e como chega ao CLP. Aqui fica o resto,
-para quem mantém o projeto e programa o CLP: endereços no `MB_Simulador` e no DB `MES`, valores do modelo do
+(PDF em `docs/pdf/`), que só traz o que é sabido: tag, o que é, modelo, onde fica e como chega ao CLP. Aqui fica o
+resto, para quem mantém o projeto e programa o CLP: endereços no `MB_Simulador` e no DB `MES`, valores do modelo do
 simulador, o que a Loja/MES usa, as fontes de cada dado, as pendências e as divergências entre o Simmaq 3DX e a
 classificação do projetista. Quando uma pendência for respondida, o dado confirmado passa para a ficha.
 
@@ -240,6 +240,7 @@ Os cinco estão na rede Profibus PA. O CLP lê o valor de cada um e o republica 
 
 - O que é: transmissor de pressão usado para calcular o nível. Mede a pressão da coluna de água no fundo do tanque:
   quanto mais alta a coluna, maior a pressão.
+- Modelo: Vivace VPT10.
 - Onde fica: no TQ-02, na linha de baixo do tanque.
 - O que mede: nível do TQ-02.
 - Como chega ao CLP: Profibus PA.
@@ -252,6 +253,7 @@ Os cinco estão na rede Profibus PA. O CLP lê o valor de cada um e o republica 
 
 - O que é: transmissor de pressão usado para calcular a vazão. No P&ID ele fica numa placa de orifício: a queda de
   pressão na placa cresce com a vazão.
+- Modelo: Vivace VPT10.
 - Onde fica: na linha de envase, do TQ-01 para o TQ-02, junto do rotâmetro FI.
 - O que mede: vazão do produto.
 - Como chega ao CLP: Profibus PA.
@@ -264,6 +266,7 @@ Os cinco estão na rede Profibus PA. O CLP lê o valor de cada um e o republica 
 
 - O que é: válvula de controle pneumática com posicionador Profibus PA. O posicionador recebe a abertura pedida, e o
   conversor I/P transforma isso em pressão de ar no atuador.
+- Modelo: Vivace VVP10 (só o posicionador; o corpo e o atuador da válvula não são conhecidos).
 - Onde fica: na linha de envase, entre o FIT-102 e o TQ-02, com bloqueio de cada lado e desvio (bypass) manual.
 - O que faz: regula quanto produto passa do TQ-01 para o TQ-02.
 - Como chega ao CLP: Profibus PA. Ar: do circuito de ar de instrumento (PTT-106).
@@ -280,6 +283,7 @@ Observação:
 ### PIT-103: pressão do TQ-01
 
 - O que é: transmissor de pressão.
+- Modelo: Vivace VPT11.
 - Onde fica: no topo do TQ-01.
 - O que mede: pressão manométrica do TQ-01 (o colchão de ar comprimido pela água).
 - Como chega ao CLP: Profibus PA.
@@ -291,6 +295,7 @@ Observação:
 
 - O que é: transmissor de temperatura. Pelo projetista, trata as temperaturas dos tanques e a diferença entre elas.
   Os elementos ligados a ele são o TE-104a e o TE-104b (P&ID v2, doc 20).
+- Modelo: Vivace VTT10.
 - Onde fica: o transmissor no painel ou junto dos tanques (posição não confirmada); os elementos, no TQ-01 e no
   reservatório.
 - O que mede: no `MB_Simulador`, só a temperatura do TQ-01.
@@ -568,6 +573,8 @@ Os indicadores verdes não vão para o software. Os demais instrumentos chegam a
 
 - Classificação por cor e por tipo de sinal, e localização de cada item: o projetista da bancada, pelo usuário
   (P&ID versão 2). Vale mais que qualquer outra fonte.
+- Fabricante e modelo dos cinco instrumentos Profibus PA (LIT-101, FIT-102, PIT-103, TIT-104 e o posicionador da
+  FV-102): o usuário. As características técnicas desses modelos ainda não foram conferidas.
 - Endereços, faixas e unidades do `MB_Simulador` (40001–40066, `%I`/`%Q` da folha 4, palavras 40019, 40021, 40022 e
   40063) e topologia do painel: `simmaq3dx\docs\05-comunicacao-modbus.md`. As faixas são as que o simulador usa;
   algumas o próprio documento chama de estimadas (FIT-102, inversores e tudo do D-51: FV-105, M1, LT-105, FTIT-105,
@@ -601,6 +608,8 @@ O que ainda não se sabe, com a pergunta a fazer. Quem responde é o projetista 
 - PTT-106: faixa, unidade e se ele entra no programa do CLP (o P&ID não dá nenhuma das três).
 - TE-105a e TE-105b: faixa e endereço no mestre IO-Link. O ROTEIRO só diz que o CLP os escreve em °C no DB `MES`.
 - Tipo do TE-104b (PT100 como o TE-104a, ou outro).
+- Modelos que faltam: o corpo e o atuador da FV-102 (do posicionador já se sabe: Vivace VVP10), o modelo da
+  FV-105 e o da VY-01, e se a VY-01 é normalmente aberta (NA) ou normalmente fechada (NF).
 
 ### Dúvidas da classificação
 
