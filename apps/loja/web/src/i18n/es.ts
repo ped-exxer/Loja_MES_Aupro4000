@@ -41,6 +41,8 @@ export const es: typeof pt = {
     perguntaQuantidade: '¿Cuántas unidades?',
     perguntaRevisar: 'Revise su pedido',
     outroValor: 'Otro valor',
+    diminuir: 'Disminuir',
+    aumentar: 'Aumentar',
     morna: 'Tibia',
     quente: 'Caliente',
     semSobMedida: 'No hay producto a medida a la venta: solo los valores de las recetas listas.',

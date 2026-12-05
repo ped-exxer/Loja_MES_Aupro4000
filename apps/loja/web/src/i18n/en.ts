@@ -41,6 +41,8 @@ export const en: typeof pt = {
     perguntaQuantidade: 'How many units?',
     perguntaRevisar: 'Review your order',
     outroValor: 'Other value',
+    diminuir: 'Decrease',
+    aumentar: 'Increase',
     morna: 'Warm',
     quente: 'Hot',
     semSobMedida: 'No custom product for sale: only the values of the ready-made recipes.',

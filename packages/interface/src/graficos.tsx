@@ -1,7 +1,7 @@
 // Gráficos em SVG, sem biblioteca: curvas no tempo (um painel por grandeza, todos no mesmo eixo de tempo) e o anel
 // de porcentagem. Um eixo por painel: temperatura (°C) e nível (L) não dividem a mesma escala.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { useIdioma } from './idioma.ts';
 import { fmtHora, fmtNum, fmtPct } from './infra.ts';
 
@@ -62,6 +62,12 @@ export function Grafico({ series, altura = 150 }: { series: Serie[]; altura?: nu
   const maisPerto = (pontos: [number, number][]) =>
     horario === null || pontos.length === 0 ? null : pontos.reduce((a, p) => (Math.abs(p[0] - horario) < Math.abs(a[0] - horario) ? p : a));
 
+  // mouse passando ou dedo tocando (o toque parado não gera pointermove)
+  const apontar = (e: PointerEvent<HTMLDivElement>) => {
+    const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
+    setCursor(Math.min(largura - m.d, Math.max(m.e, x)));
+  };
+
   return (
     <div className="grafico" ref={ref}>
       {vazio ? (
@@ -70,11 +76,10 @@ export function Grafico({ series, altura = 150 }: { series: Serie[]; altura?: nu
         largura > 0 && (
           <div
             className="grafico-paineis"
-            onPointerMove={(e) => {
-              const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
-              setCursor(Math.min(largura - m.d, Math.max(m.e, x)));
-            }}
-            onPointerLeave={() => setCursor(null)}
+            onPointerMove={apontar}
+            onPointerDown={apontar}
+            // no toque o dedo "sai" ao levantar: o cursor fica onde foi tocado até o próximo toque
+            onPointerLeave={(e) => e.pointerType !== 'touch' && setCursor(null)}
           >
             {series.map((s) => {
               const ys = s.pontos.map((p) => p[1]);

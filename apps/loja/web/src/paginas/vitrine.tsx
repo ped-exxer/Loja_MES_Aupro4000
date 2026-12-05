@@ -243,6 +243,15 @@ function PassoValor({ catalogo, chave, titulo, tituloRef, valor, campo, mudar }:
     return e ? `${t.erros[e.codigo]}: ${fmtNum(faixa.min, idioma, 0)}–${fmtNum(faixa.max, idioma, 0)} ${unidade}` : null;
   })();
   const rotulo = (v: number) => (chave === 'temperatura' ? t.vitrine[tipoTemperatura(catalogo, v)] : null);
+  const passo = chave === 'volume' ? 0.5 : 1;
+  const livre = numeroDe(campo.texto);
+  /** Um passo para cima ou para baixo no valor livre, dentro da faixa (vazio ou inválido parte da receita Sob medida). */
+  const ajustar = (sentido: 1 | -1) => {
+    if (!medida) return;
+    const base = Number.isFinite(livre) ? livre : medida.receita[chave];
+    const n = Math.min(faixa.max, Math.max(faixa.min, Math.round((base + sentido * passo) / passo) * passo));
+    mudar(n, { livre: true, texto: String(n) });
+  };
 
   return (
     <fieldset className="loja-opcoes">
@@ -274,20 +283,30 @@ function PassoValor({ catalogo, chave, titulo, tituloRef, valor, campo, mudar }:
         )}
       </div>
       {campo.livre && medida && (
-        <Entrada
-          className="loja-livre"
-          rotulo={`${chave === 'volume' ? t.comum.volume : t.comum.temperatura} (${unidade})`}
-          type="number"
-          inputMode="decimal"
-          step={chave === 'volume' ? 0.5 : 1}
-          min={faixa.min}
-          max={faixa.max}
-          value={campo.texto}
-          autoFocus
-          onChange={(e) => mudar(numeroDe(e.target.value), { livre: true, texto: e.target.value })}
-          dica={`${t.vitrine.de} ${fmtNum(faixa.min, idioma, 0)} ${t.vitrine.a} ${fmtNum(faixa.max, idioma, 0)} ${unidade}`}
-          erro={erroLivre}
-        />
+        <div className="loja-livre">
+          <Entrada
+            rotulo={`${chave === 'volume' ? t.comum.volume : t.comum.temperatura} (${unidade})`}
+            type="number"
+            inputMode="decimal"
+            step={passo}
+            min={faixa.min}
+            max={faixa.max}
+            value={campo.texto}
+            autoFocus
+            onChange={(e) => mudar(numeroDe(e.target.value), { livre: true, texto: e.target.value })}
+            dica={`${t.vitrine.de} ${fmtNum(faixa.min, idioma, 0)} ${t.vitrine.a} ${fmtNum(faixa.max, idioma, 0)} ${unidade}`}
+            erro={erroLivre}
+          />
+          {/* botões grandes de − e + para a tela de toque (as setinhas do campo são pequenas demais para o dedo) */}
+          <div className="linha loja-livre-ajuste">
+            <Botao icone="menos" disabled={Number.isFinite(livre) && livre <= faixa.min} onClick={() => ajustar(-1)} aria-label={`${t.vitrine.diminuir} ${fmtNum(passo, idioma, casas)} ${unidade}`}>
+              {fmtNum(passo, idioma, casas)} {unidade}
+            </Botao>
+            <Botao icone="mais" disabled={Number.isFinite(livre) && livre >= faixa.max} onClick={() => ajustar(1)} aria-label={`${t.vitrine.aumentar} ${fmtNum(passo, idioma, casas)} ${unidade}`}>
+              {fmtNum(passo, idioma, casas)} {unidade}
+            </Botao>
+          </div>
+        </div>
       )}
       {!medida && <p className="suave pequeno">{t.vitrine.semSobMedida}</p>}
     </fieldset>

@@ -1,6 +1,6 @@
 /* Estilo comum às duas telas (Loja e MES). Sem biblioteca e sem arquivo externo: fontes do sistema, ícones em SVG.
    Ordem: cores e medidas · base · topo · estrutura · botões e campos · tabelas · selos e avisos · números ·
-   gráficos · diálogos · Loja · MES · impressão. */
+   gráficos · diálogos · Loja · MES · toque · impressão. */
 
 /* ---------- cores e medidas ---------- */
 
@@ -612,6 +612,8 @@ table.simples td:last-child { padding-right: 0; }
 .loja-opcao-valor { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.25; }
 .loja-opcao-apoio { font-size: .84rem; font-weight: 600; color: var(--suave); }
 .loja-livre { margin-top: .9rem; max-width: 17rem; }
+.loja-livre-ajuste { margin-top: .5rem; }
+.loja-livre-ajuste .botao { flex: 1; }
 
 .loja-quantidade .aviso { margin: 0; }
 .loja-quantidade p { margin: 0; }
@@ -813,6 +815,34 @@ tr.destaque .posicao { background: var(--primaria); color: var(--primaria-texto)
 .fator .progresso { grid-column: 1 / -1; height: .65rem; margin-top: .1rem; }
 .fator .apoio { grid-column: 1 / -1; font-size: .82rem; color: var(--suave); }
 @media (max-width: 640px) { .oee { grid-template-columns: minmax(0, 1fr); justify-items: center; } .oee-fatores { width: 100%; } }
+
+/* ---------- tela de toque (o monitor da bancada) ----------
+   Só onde há toque (`any-pointer: coarse`: vale mesmo com um mouse ligado junto); no desktop nada muda. Alvos de
+   pelo menos ~44 px, mais espaço entre botões vizinhos, campos numéricos sem as setinhas (pequenas demais para o
+   dedo; a vitrine tem botões − e +) e sem zoom ou seleção de texto por toque nos botões. */
+
+@media (any-pointer: coarse) {
+  .botao, .botao.pequeno, .botao.largo { min-height: 2.75rem; }
+  .botao.pequeno { padding: .3rem .8rem; }
+  .botao.so-icone, .botao.so-icone.pequeno { width: 2.75rem; }
+  .topo-botao, .topo-estado { height: 2.75rem; }
+  .topo-botao.so-icone { width: 2.75rem; }
+  .marca { min-height: 2.75rem; }
+  input, select { min-height: 2.75rem; }
+  input[type='checkbox'] { width: 1.5rem; height: 1.5rem; }
+  label.marcar { min-height: 2.75rem; }
+  .quantidade button { width: 2.75rem; height: 2.75rem; }
+  .loja-contador-grande button { width: 3.25rem; height: 3.25rem; }
+  .fechar-aviso { min-width: 2.75rem; min-height: 2.75rem; place-items: center; }
+  .loja-progresso li > button, .loja-progresso-item { min-height: 2.75rem; }
+  td.acoes .linha, .loja-item-acoes, .falhas, .dialogo-rodape, .loja-livre-ajuste { gap: .75rem; }
+  input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
+  input[type='number']::-webkit-inner-spin-button, input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  a, button, select, label, input, .loja-opcao { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .botao, .topo-botao, .menu a, .loja-opcao, .loja-pronta, .quantidade, .loja-progresso button, .marca {
+    -webkit-user-select: none; user-select: none;
+  }
+}
 
 /* ---------- impressão (o certificado) ---------- */
 

@@ -40,6 +40,8 @@ export const pt = {
     perguntaQuantidade: 'Quantas unidades?',
     perguntaRevisar: 'Revise o seu pedido',
     outroValor: 'Outro valor',
+    diminuir: 'Diminuir',
+    aumentar: 'Aumentar',
     morna: 'Morna',
     quente: 'Quente',
     semSobMedida: 'Sem produto sob medida à venda: só os valores das receitas prontas.',
