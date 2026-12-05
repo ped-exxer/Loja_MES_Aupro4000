@@ -201,7 +201,7 @@ export const pt = {
   },
   configuracao: {
     titulo: 'Configuração da bancada',
-    texto: 'De onde vêm os dados: o simulador (para a aula sem a bancada) ou a bancada física, pela CPU S7-1200.',
+    texto: 'Escolha de onde vêm os dados: a bancada ou o simulador.',
     driver: 'Fábrica',
     ip: 'IP da CPU',
     rack: 'Rack',
@@ -219,6 +219,14 @@ export const pt = {
     procurar: 'Procurar DBs pela assinatura',
     encontrados: 'Encontrados',
     naoEncontrado: 'não encontrado',
+    avancado: 'Avançado',
+    avancadoDica: 'Rack, slot, números dos DBs, velocidade do simulador e margem de prazo. Na bancada, o MES acha os DBs sozinho ao salvar.',
+    salvoComDbs: (mes: number, processo: number | null) =>
+      `Configuração salva. DBs achados pela assinatura: DB MES ${mes}${processo === null ? '' : `, DB MB_Simulador ${processo}`}.`,
+    dbNaoEncontrado: (ip: string) =>
+      `DB MES não encontrado na CPU ${ip}: confira o IP, o PUT/GET e o download do programa. O resto da configuração foi salvo; os números dos DBs ficaram como estavam.`,
+    cpuSemResposta: (ip: string) =>
+      `A CPU ${ip} não respondeu à procura dos DBs: confira o IP, o cabo de rede e se a CPU está ligada. O resto da configuração foi salvo; os números dos DBs ficaram como estavam.`,
     salvo: 'Configuração salva.',
     gateway: 'Gateway',
     assinaturaOk: 'Assinatura do DB MES conferida',

@@ -1,4 +1,6 @@
-// Configuração do MES: bancada (driver, CPU, DB), gateway, falhas do simulador e reinício do MES. O catálogo é da Loja.
+// Configuração do MES: de onde vêm os dados (bancada ou simulador) e o IP da CPU; o resto (rack, slot, DBs, escala,
+// margem) fica em "Avançado", recolhido. Na bancada, o salvar acha os DBs pela assinatura (no servidor). Mais o estado
+// do gateway, as falhas do simulador e o reinício do MES. O catálogo é da Loja.
 
 import { useEffect, useState } from 'react';
 import { useIdioma } from '../i18n/index.ts';
@@ -41,6 +43,14 @@ const corpoDe = (f: Form) => ({
 });
 
 const CAMPOS = ['driver', 'ip', 'rack', 'slot', 'numeroDb', 'numeroDbProcesso', 'escalaSimulador', 'margemPrazoMin'];
+/** Campos da seção "Avançado": com erro em algum deles, a seção abre sozinha. */
+const CAMPOS_AVANCADOS = ['rack', 'slot', 'numeroDb', 'numeroDbProcesso', 'escalaSimulador', 'margemPrazoMin'];
+
+/** O que o PUT da configuração devolve: a configuração gravada e a procura dos DBs (só na bancada). */
+type RespostaSalvar = {
+  configuracao: Omit<TipoConfiguracao, 'inicioAula'>;
+  procura: { mes: number | null; processo: number | null; erro: null | 'db_nao_encontrado' | 'sem_conexao' } | null;
+};
 
 export function Configuracao() {
   const { t } = useIdioma();
@@ -51,7 +61,16 @@ export function Configuracao() {
   const reinicio = useAcao();
   const [achados, setAchados] = useState<{ mes: number | null; processo: number | null } | null>(null);
   const [confirmando, setConfirmando] = useState(false);
+  const [avancadoAberto, setAvancadoAberto] = useState(false);
+  /** Aviso da procura dos DBs no último salvar (fica até o próximo salvar). */
+  const [falhaProcura, setFalhaProcura] = useState<string | null>(null);
   const { bancada } = useBancada();
+
+  // erro de validação num campo do "Avançado": abre a seção, para o campo com erro aparecer
+  const erroAvancado = CAMPOS_AVANCADOS.some((k) => erroDoCampo(acao.erro, k, t));
+  useEffect(() => {
+    if (erroAvancado) setAvancadoAberto(true);
+  }, [erroAvancado]);
 
   useEffect(() => {
     // só na primeira carga: uma recarga (aviso do servidor, conexão que voltou) não apaga o que está sendo digitado
@@ -75,9 +94,18 @@ export function Configuracao() {
 
   const salvar = () =>
     acao.executar('salvar', async () => {
-      await api('/api/admin/configuracao', { metodo: 'PUT', corpo: corpoDe(form) });
+      setFalhaProcura(null);
+      const r = await api<RespostaSalvar>('/api/admin/configuracao', { metodo: 'PUT', corpo: corpoDe(form) });
+      // os números dos DBs podem ter vindo da procura: o formulário passa a mostrar o que foi gravado
+      setForm(formDe({ ...r.configuracao, inicioAula: 0 }));
+      setAchados(null);
       await recarregar();
-      return t.configuracao.salvo;
+      const p = r.procura;
+      if (p?.erro) {
+        setFalhaProcura(p.erro === 'db_nao_encontrado' ? t.configuracao.dbNaoEncontrado(r.configuracao.ip) : t.configuracao.cpuSemResposta(r.configuracao.ip));
+        return;
+      }
+      return p && p.mes !== null ? t.configuracao.salvoComDbs(p.mes, p.processo) : t.configuracao.salvo;
     });
 
   const procurar = () =>
@@ -114,41 +142,50 @@ export function Configuracao() {
         >
           <div className="campos largos">
             <Selecao rotulo={t.configuracao.driver} value={form.driver} onChange={(e) => setForm({ ...form, driver: e.target.value as Form['driver'] })} erro={erroDoCampo(acao.erro, 'driver', t)}>
-              <option value="simulado">{t.bancada.drivers.simulado}</option>
               <option value="s7">{t.bancada.drivers.s7}</option>
+              <option value="simulado">{t.bancada.drivers.simulado}</option>
             </Selecao>
-            {s7 ? (
-              <>
-                <Entrada rotulo={t.configuracao.ip} value={form.ip} onChange={(e) => setForm({ ...form, ip: e.target.value })} inputMode="decimal" erro={erroDoCampo(acao.erro, 'ip', t)} />
-                {numeroCampo('rack', t.configuracao.rack)}
-                {numeroCampo('slot', t.configuracao.slot)}
-                {numeroCampo('numeroDb', t.configuracao.numeroDb)}
-                {numeroCampo('numeroDbProcesso', t.configuracao.numeroDbProcesso, t.configuracao.numeroDbProcessoDica)}
-              </>
-            ) : (
-              numeroCampo('escalaSimulador', t.configuracao.escala, t.configuracao.escalaDica)
-            )}
-            {numeroCampo('margemPrazoMin', t.configuracao.margem, t.configuracao.margemDica)}
+            {s7 && <Entrada rotulo={t.configuracao.ip} value={form.ip} onChange={(e) => setForm({ ...form, ip: e.target.value })} inputMode="decimal" erro={erroDoCampo(acao.erro, 'ip', t)} />}
           </div>
           <MensagemErro erro={acao.erro} campos={CAMPOS} />
-          {achados && (
-            <Aviso tom="info">
-              {t.configuracao.encontrados}: DB MES = {achados.mes ?? t.configuracao.naoEncontrado} · DB MB_Simulador = {achados.processo ?? t.configuracao.naoEncontrado}
-            </Aviso>
-          )}
+          {falhaProcura && <Aviso tom="ruim">{falhaProcura}</Aviso>}
           <div className="linha">
             <Botao type="submit" variante="primario" icone="certo" ocupado={acao.ocupado === 'salvar'}>
               {t.comum.salvar}
             </Botao>
-            {s7 && (
-              <Botao ocupado={acao.ocupado === 'procurar'} onClick={procurar}>
-                {t.configuracao.procurar}
-              </Botao>
-            )}
-            <Botao icone="repetir" ocupado={acao.ocupado === 'restaurar'} onClick={restaurar}>
-              {t.configuracao.restaurar}
-            </Botao>
           </div>
+          <details className="avancado" open={avancadoAberto} onToggle={(e) => setAvancadoAberto(e.currentTarget.open)}>
+            <summary>{t.configuracao.avancado}</summary>
+            <p className="suave pequeno">{t.configuracao.avancadoDica}</p>
+            <div className="campos largos">
+              {s7 ? (
+                <>
+                  {numeroCampo('rack', t.configuracao.rack)}
+                  {numeroCampo('slot', t.configuracao.slot)}
+                  {numeroCampo('numeroDb', t.configuracao.numeroDb)}
+                  {numeroCampo('numeroDbProcesso', t.configuracao.numeroDbProcesso, t.configuracao.numeroDbProcessoDica)}
+                </>
+              ) : (
+                numeroCampo('escalaSimulador', t.configuracao.escala, t.configuracao.escalaDica)
+              )}
+              {numeroCampo('margemPrazoMin', t.configuracao.margem, t.configuracao.margemDica)}
+            </div>
+            {achados && (
+              <Aviso tom="info">
+                {t.configuracao.encontrados}: DB MES = {achados.mes ?? t.configuracao.naoEncontrado} · DB MB_Simulador = {achados.processo ?? t.configuracao.naoEncontrado}
+              </Aviso>
+            )}
+            <div className="linha">
+              {s7 && (
+                <Botao ocupado={acao.ocupado === 'procurar'} onClick={procurar}>
+                  {t.configuracao.procurar}
+                </Botao>
+              )}
+              <Botao icone="repetir" ocupado={acao.ocupado === 'restaurar'} onClick={restaurar}>
+                {t.configuracao.restaurar}
+              </Botao>
+            </div>
+          </details>
         </form>
       </Cartao>
 

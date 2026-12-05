@@ -198,7 +198,7 @@ export const en: typeof pt = {
   },
   configuracao: {
     titulo: 'Bench configuration',
-    texto: 'Where the data comes from: the simulator (for a class without the bench) or the physical bench, through the S7-1200 CPU.',
+    texto: 'Choose where the data comes from: the bench or the simulator.',
     driver: 'Plant',
     ip: 'CPU IP address',
     rack: 'Rack',
@@ -216,6 +216,14 @@ export const en: typeof pt = {
     procurar: 'Find DBs by signature',
     encontrados: 'Found',
     naoEncontrado: 'not found',
+    avancado: 'Advanced',
+    avancadoDica: 'Rack, slot, DB numbers, simulator speed and due-date margin. On the bench, the MES finds the DBs by itself when saving.',
+    salvoComDbs: (mes: number, processo: number | null) =>
+      `Configuration saved. DBs found by signature: MES DB ${mes}${processo === null ? '' : `, MB_Simulador DB ${processo}`}.`,
+    dbNaoEncontrado: (ip: string) =>
+      `MES DB not found on CPU ${ip}: check the IP address, PUT/GET access and the program download. The rest of the configuration was saved; the DB numbers were kept as they were.`,
+    cpuSemResposta: (ip: string) =>
+      `CPU ${ip} did not answer the DB search: check the IP address, the network cable and whether the CPU is on. The rest of the configuration was saved; the DB numbers were kept as they were.`,
     salvo: 'Configuration saved.',
     gateway: 'Gateway',
     assinaturaOk: 'MES DB signature verified',

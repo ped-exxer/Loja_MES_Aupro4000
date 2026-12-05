@@ -301,18 +301,31 @@ respondendo e sem estar com ela, **Registrar como abortada** resolve. É só reg
 
 ### Configuração da bancada
 
+A tela mostra só o essencial: **Fábrica** e, na bancada, o **IP da CPU**.
+
 | Campo | Para quê |
 |---|---|
 | **Fábrica** | **Bancada (S7)** (padrão) ou **Simulador** (aula sem a bancada) |
-| IP da CPU, Rack, Slot | Endereço da CPU S7-1200: padrão 10.0.100.20, rack 0, slot 1 |
-| Número do DB MES | O DB com a assinatura do contrato (seção "O DB MES"): padrão 40 |
+| **IP da CPU** | Endereço da CPU S7-1200 (padrão 10.0.100.20); só com a fábrica Bancada |
+
+**Salvar** grava na base do MES e troca a conexão do gateway na hora. Na bancada, antes de gravar, o MES procura
+sozinho os DBs pela assinatura na CPU e grava os números achados (na bancada: DB MES 40, DB MB_Simulador 41). Se não
+achar o DB MES, salva o resto, deixa os números dos DBs como estavam e mostra o erro ("DB MES não encontrado na CPU
+10.0.100.20: confira o IP, o PUT/GET e o download do programa"); se a CPU não responder, avisa da mesma forma.
+
+A seção **Avançado** (fechada; toque no título para abrir) guarda o resto:
+
+| Campo | Para quê |
+|---|---|
+| Rack, Slot | Da CPU S7-1200: padrão rack 0, slot 1 |
+| Número do DB MES | O DB com a assinatura do contrato (seção "O DB MES"): padrão 40; o salvar acha sozinho |
 | Número do DB MB_Simulador | De onde vêm as variáveis de processo ao vivo: padrão 41 (vazio = sem ele) |
-| Velocidade do simulador | 1 a 1000 vezes mais rápido que a bancada (padrão 20; só no Simulador) |
+| Velocidade do simulador | 1 a 1000 vezes mais rápido que a bancada (padrão 20; só com a fábrica Simulador) |
 | Margem de prazo em risco (min) | Usada no sequenciamento (padrão 5) |
 
-Para trocar o IP: digite o novo, clique em **Procurar DBs pela assinatura** (preenche os dois DBs) e em **Salvar**,
-que grava na base do MES e troca a conexão do gateway na hora. **Restaurar a conexão padrão** põe a conexão de
-fábrica de volta no formulário (vale depois de **Salvar**). O quadro **Gateway** mostra a conexão em uso ("CPU
+Também no **Avançado**: **Procurar DBs pela assinatura** (só procura e preenche os dois DBs, sem gravar) e
+**Restaurar a conexão padrão** (põe a conexão de fábrica de volta no formulário; vale depois de **Salvar**). O quadro
+**Gateway** mostra a conexão em uso ("CPU
 10.0.100.20 · rack 0 · slot 1 · DB MES 40 · DB MB_Simulador 41") e tem de mostrar "Gateway conectado", "Assinatura
 do DB MES conferida" e "CLP respondendo" (o contador de vida do CLP andando). Só com a fábrica Simulador em uso, o quadro **Simulador: falhas para a aula** (**Congelar o CLP**, **Simular alarme
 (PSH-103)**, **Abortar a batelada**, **Voltar ao normal**) aparece entre o **Gateway** e o **Reiniciar o MES**.
@@ -643,8 +656,8 @@ na 40063); 14–15 reservados.
    códigos de `Alarme` e `Resultado` nos comentários.
 3. O número do DB é livre (o TIA dá o próximo livre). Compile e carregue o PLC_1.
 4. Na CPU: **Permit access with PUT/GET communication from remote partner**, e carregue a configuração de hardware.
-5. No MES → Configuração: Fábrica **Bancada (S7)**, IP 10.0.100.20, rack 0, slot 1 (o padrão) → **Procurar DBs
-   pela assinatura** (na bancada: DB40 e DB41) → **Salvar**.
+5. No MES → Configuração: Fábrica **Bancada (S7)**, IP 10.0.100.20 (o padrão) → **Salvar**: o MES acha os DBs pela
+   assinatura (na bancada: DB40 e DB41) e grava.
 
 Como testar sem a Loja inteira (com o DB carregado): crie uma OP manual na Fila e veja `NumeroOp` e `SeqPedido` mudarem
 numa tabela de observação do TIA; escreva à mão em `EcoSeq` o valor de `SeqPedido` (a OP vai para "em produção");

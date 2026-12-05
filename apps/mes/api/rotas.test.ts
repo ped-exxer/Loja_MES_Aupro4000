@@ -21,7 +21,11 @@ const CONFIGURACAO: Configuracao = {
 };
 
 /** Sobe as rotas do MES em volta de um MES de mentira; `chamadas` guarda o que chegou a ele. */
-async function app(t: { after(fn: () => unknown): void }, emissao?: (p: PedidoOrdem[]) => ResultadoEmissao) {
+async function app(
+  t: { after(fn: () => unknown): void },
+  emissao?: (p: PedidoOrdem[]) => ResultadoEmissao,
+  procurar: (c: unknown) => Promise<{ mes: number | null; processo: number | null }> = () => Promise.resolve({ mes: null, processo: null }),
+) {
   const chamadas: { metodo: string; argumentos: unknown[] }[] = [];
   const registrar = <T>(metodo: string, resposta: T) => (...argumentos: unknown[]) => {
     chamadas.push({ metodo, argumentos });
@@ -49,8 +53,20 @@ async function app(t: { after(fn: () => unknown): void }, emissao?: (p: PedidoOr
   registrarRotasMes(servidor, mes);
   registrarRotasIntegracao(servidor, mes);
   registrarRotasAdministracao(servidor, {
-    banco: null as never,
-    gateway: { falhaSimulada: registrar('falhaSimulada', undefined) } as never,
+    // banco de mentira: guarda os valores de cada UPDATE (o salvar da configuração)
+    banco: {
+      query: (sql: string, valores: unknown[]) => {
+        chamadas.push({ metodo: 'banco', argumentos: [sql, valores] });
+        return Promise.resolve([{ affectedRows: 1 }]);
+      },
+    } as never,
+    gateway: {
+      falhaSimulada: registrar('falhaSimulada', undefined),
+      procurar: (c: unknown) => {
+        chamadas.push({ metodo: 'procurar', argumentos: [c] });
+        return procurar(c);
+      },
+    } as never,
     tempoReal: { publicar: () => undefined },
     configuracao: { ler: async () => CONFIGURACAO, invalidar: () => undefined },
     conexaoPadrao: { ...CONEXAO_CLP_PADRAO, ip: '10.1.2.3' },
@@ -224,6 +240,55 @@ test('GET /api/admin/configuracao/padrao devolve o padrão da instalação, sem 
   assert.equal(chamadas.length, 0);
   // o padrão passa na validação da tela
   assert.ok(validarConfiguracao(r.corpo).ok);
+});
+
+const BANCADA = { ...CONFIGURACAO, driver: 's7', ip: '10.0.100.20', numeroDb: 7, numeroDbProcesso: 8 } as const;
+/** Valores gravados no banco pelo último salvar: [driver, ip, rack, slot, numeroDb, numeroDbProcesso, escala, margem]. */
+const gravado = (chamadas: { metodo: string; argumentos: unknown[] }[]) => chamadas.filter((c) => c.metodo === 'banco').at(-1)?.argumentos[1];
+
+test('PUT /api/admin/configuracao na bancada: procura os DBs pela assinatura e grava os achados', async (t) => {
+  const { pedir, chamadas } = await app(t, undefined, () => Promise.resolve({ mes: 40, processo: 41 }));
+  const r = await pedir('PUT', '/api/admin/configuracao', BANCADA);
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.corpo.procura, { mes: 40, processo: 41, erro: null });
+  assert.equal((r.corpo.configuracao as Configuracao).numeroDb, 40);
+  // procura com a configuração da tela, antes de gravar
+  const procura = chamadas.find((c) => c.metodo === 'procurar');
+  assert.equal((procura?.argumentos[0] as Configuracao).ip, '10.0.100.20');
+  assert.deepEqual(gravado(chamadas), ['s7', '10.0.100.20', 0, 1, 40, 41, 20, 5]);
+  const aplicado = chamadas.find((c) => c.metodo === 'aplicarNoGateway')?.argumentos[0] as Configuracao;
+  assert.equal(aplicado.numeroDb, 40);
+  assert.equal(aplicado.numeroDbProcesso, 41);
+});
+
+test('PUT /api/admin/configuracao na bancada: DB MES não achado ou CPU sem resposta salva o resto, com os DBs que já estavam', async (t) => {
+  const naoAchou = await app(t, undefined, () => Promise.resolve({ mes: null, processo: null }));
+  const r = await naoAchou.pedir('PUT', '/api/admin/configuracao', { ...BANCADA, margemPrazoMin: 9 });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.corpo.procura, { mes: null, processo: null, erro: 'db_nao_encontrado' });
+  assert.deepEqual(gravado(naoAchou.chamadas), ['s7', '10.0.100.20', 0, 1, 7, 8, 20, 9]);
+
+  // só o MB_Simulador achado: ele é gravado, o DB MES fica como estava
+  const soProcesso = await app(t, undefined, () => Promise.resolve({ mes: null, processo: 41 }));
+  const r2 = await soProcesso.pedir('PUT', '/api/admin/configuracao', BANCADA);
+  assert.equal((r2.corpo.procura as { erro: string }).erro, 'db_nao_encontrado');
+  assert.deepEqual(gravado(soProcesso.chamadas), ['s7', '10.0.100.20', 0, 1, 7, 41, 20, 5]);
+
+  const semConexao = await app(t, undefined, () => Promise.reject(new ErroGateway('sem_conexao', 'S7: tempo esgotado')));
+  const r3 = await semConexao.pedir('PUT', '/api/admin/configuracao', BANCADA);
+  assert.equal(r3.status, 200);
+  assert.equal((r3.corpo.procura as { erro: string }).erro, 'sem_conexao');
+  assert.deepEqual(gravado(semConexao.chamadas), ['s7', '10.0.100.20', 0, 1, 7, 8, 20, 5]);
+  assert.ok(semConexao.chamadas.some((c) => c.metodo === 'aplicarNoGateway'));
+});
+
+test('PUT /api/admin/configuracao no simulador: não procura DB nenhum', async (t) => {
+  const { pedir, chamadas } = await app(t, undefined, () => Promise.reject(new Error('não devia procurar')));
+  const r = await pedir('PUT', '/api/admin/configuracao', CONFIGURACAO);
+  assert.equal(r.status, 200);
+  assert.equal(r.corpo.procura, null);
+  assert.ok(!chamadas.some((c) => c.metodo === 'procurar'));
+  assert.deepEqual(gravado(chamadas), ['simulado', '192.168.0.1', 0, 1, 1, null, 20, 5]);
 });
 
 test('validarConfiguracao aceita a boa e devolve só os campos da configuração', () => {

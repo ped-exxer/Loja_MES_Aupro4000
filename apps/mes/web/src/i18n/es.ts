@@ -198,7 +198,7 @@ export const es: typeof pt = {
   },
   configuracao: {
     titulo: 'Configuración del banco',
-    texto: 'De dónde vienen los datos: el simulador (para la clase sin el banco) o el banco físico, por la CPU S7-1200.',
+    texto: 'Elija de dónde vienen los datos: el banco o el simulador.',
     driver: 'Fábrica',
     ip: 'IP de la CPU',
     rack: 'Rack',
@@ -216,6 +216,14 @@ export const es: typeof pt = {
     procurar: 'Buscar DB por la firma',
     encontrados: 'Encontrados',
     naoEncontrado: 'no encontrado',
+    avancado: 'Avanzado',
+    avancadoDica: 'Rack, slot, números de los DB, velocidad del simulador y margen de plazo. En el banco, el MES encuentra los DB solo al guardar.',
+    salvoComDbs: (mes: number, processo: number | null) =>
+      `Configuración guardada. DB encontrados por la firma: DB MES ${mes}${processo === null ? '' : `, DB MB_Simulador ${processo}`}.`,
+    dbNaoEncontrado: (ip: string) =>
+      `DB MES no encontrado en la CPU ${ip}: revise la IP, el acceso PUT/GET y la descarga del programa. El resto de la configuración se guardó; los números de los DB quedaron como estaban.`,
+    cpuSemResposta: (ip: string) =>
+      `La CPU ${ip} no respondió a la búsqueda de los DB: revise la IP, el cable de red y si la CPU está encendida. El resto de la configuración se guardó; los números de los DB quedaron como estaban.`,
     salvo: 'Configuración guardada.',
     gateway: 'Gateway',
     assinaturaOk: 'Firma del DB MES verificada',

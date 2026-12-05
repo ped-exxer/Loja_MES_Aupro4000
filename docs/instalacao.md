@@ -213,15 +213,19 @@ Sem login e sem papel.
 
 **No MES → Configuração** (a bancada):
 
-- **Fábrica: Bancada (S7)** já vem configurada com a CPU da bancada: IP **10.0.100.20**, rack 0, slot 1, DB MES
-  **40** e DB MB_Simulador **41**. A caixa "Gateway" tem que mostrar "Gateway conectado", "Assinatura do DB MES
+- A tela mostra só **Fábrica**, **IP da CPU** (só na bancada) e **Salvar**; rack, slot, números dos DBs, velocidade
+  do simulador e margem de prazo ficam na seção **Avançado**, fechada (toque no título para abrir).
+- **Fábrica: Bancada (S7)** já vem configurada com a CPU da bancada: IP **10.0.100.20** (rack 0, slot 1, DB MES
+  **40** e DB MB_Simulador **41**). A caixa "Gateway" tem que mostrar "Gateway conectado", "Assinatura do DB MES
   conferida" e "CLP respondendo", e a linha "CPU 10.0.100.20 · rack 0 · slot 1 · DB MES 40 · DB MB_Simulador 41".
-- **Outro IP ou outros DBs:** troque o IP (e o rack/slot, se for o caso), clique em **Procurar DBs pela assinatura**
-  (preenche os números dos dois DBs) e depois em **Salvar**: grava na base do MES e o gateway troca na hora.
-  **Restaurar a conexão padrão** põe de volta no formulário a conexão de fábrica (vale depois de **Salvar**).
-- **Fábrica: Simulador**: para a aula sem a bancada (aprender, demonstrar, testar). A velocidade (padrão 20×) faz uma
-  batelada de ~15 min durar menos de 1 min. Escolha, **Salvar**; para voltar à bancada, escolha "Bancada (S7)" (ou
-  **Restaurar a conexão padrão**) e **Salvar**.
+- **Outro IP:** troque o IP e clique em **Salvar**. O MES procura sozinho os DBs pela assinatura na CPU, grava os
+  números achados e o gateway troca na hora. Se não achar o DB MES, salva o resto, deixa os DBs como estavam e mostra
+  "DB MES não encontrado na CPU …: confira o IP, o PUT/GET e o download do programa". Rack e slot diferentes do
+  padrão ficam no **Avançado**, que também tem **Procurar DBs pela assinatura** (só procura, sem gravar) e
+  **Restaurar a conexão padrão** (põe de volta no formulário a conexão de fábrica; vale depois de **Salvar**).
+- **Fábrica: Simulador**: para a aula sem a bancada (aprender, demonstrar, testar). A velocidade (no **Avançado**,
+  padrão 20×) faz uma batelada de ~15 min durar menos de 1 min. Escolha, **Salvar**; para voltar à bancada, escolha
+  "Bancada (S7)" e **Salvar**.
 - **Padrão de outra instalação** (outra bancada, outro IP): antes da **primeira** subida, defina no `.env` as
   variáveis `CLP_DRIVER`, `CLP_IP`, `CLP_RACK`, `CLP_SLOT`, `CLP_DB_MES` e `CLP_DB_PROCESSO` (ver `.env.example`).
   Elas só mudam o padrão: com a base do MES já criada, quem manda é a tela de Configuração.

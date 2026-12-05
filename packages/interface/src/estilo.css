@@ -369,6 +369,10 @@ input[aria-invalid='true'], select[aria-invalid='true'] { border-color: var(--ru
 .campos { display: grid; gap: .9rem 1rem; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); margin-bottom: 1rem; }
 .campos .inteiro { grid-column: 1 / -1; }
 .campos.largos { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+/* seção recolhível ("Avançado" da Configuração do MES): o <summary> inteiro é o alvo de toque */
+details.avancado { margin-top: 1.25rem; border-top: 1px solid var(--borda); padding-top: .75rem; }
+details.avancado > summary { cursor: pointer; font-weight: 600; padding: .4rem 0; width: fit-content; }
+details.avancado[open] > summary { margin-bottom: .5rem; }
 label.marcar { display: flex; gap: .55rem; align-items: center; margin-bottom: .6rem; cursor: pointer; }
 
 /* ---------- tabelas ---------- */
@@ -831,6 +835,10 @@ tr.destaque .posicao { background: var(--primaria); color: var(--primaria-texto)
   input, select { min-height: 2.75rem; }
   input[type='checkbox'] { width: 1.5rem; height: 1.5rem; }
   label.marcar { min-height: 2.75rem; }
+  details.avancado > summary { min-height: 2.75rem; display: flex; align-items: center; gap: .5rem; padding: 0 .5rem 0 0; }
+  details.avancado > summary::before { content: '▸'; }
+  details.avancado[open] > summary::before { content: '▾'; }
+  summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
   .quantidade button { width: 2.75rem; height: 2.75rem; }
   .loja-contador-grande button { width: 3.25rem; height: 3.25rem; }
   .fechar-aviso { min-width: 2.75rem; min-height: 2.75rem; place-items: center; }
