@@ -45,16 +45,22 @@ malhas, tendências e alarmes de processo ficam no supervisório BlueplantX. O s
 **DB30 `DB_BluePlant`** (S7 direto, sem acesso otimizado): lê nos bytes 0–255 e escreve só nos bytes 256–319. Nunca
 escreve no DB `MES` nem no `MB_Simulador`.
 
-### Os quatro contêineres
+### Os quatro serviços
 
-Tudo roda num PC da escola, offline, por Docker Compose. Uma instalação atende uma bancada.
+Tudo roda num PC da escola, offline, como **serviços do Windows** (instalação padrão, sem Docker): sobem sozinhos
+com o Windows, voltam sozinhos se caírem e gravam logs em `C:\ProgramData\AUPRO4000\logs`. Uma instalação atende
+uma bancada. O Docker Compose continua como alternativa, com os mesmos quatro papéis em contêineres (`loja`, `mes`,
+`gateway`, `banco` com MySQL 8.4).
 
-| Contêiner | Porta no PC | O que é |
+| Serviço do Windows | Porta no PC | O que é |
 |---|---|---|
-| `loja` | 8080 (`PORTA_LOJA`) | API do ERP e tela da Loja, num processo Node |
-| `mes` | 8081 (`PORTA_MES`) | API do MES e tela do MES, num processo Node |
-| `gateway` | nenhuma (só rede interna, porta 4000) | O caminho do MES até o CLP. Tem um driver por "fábrica": simulado ou S7 |
-| `banco` | nenhuma (só rede interna) | Um MySQL 8.4 com duas bases, `loja` e `mes`, cada uma com o seu usuário |
+| `AUPRO4000-Loja` | 8080 (rede) | API do ERP e tela da Loja, num processo Node 24 |
+| `AUPRO4000-MES` | 8081 (rede) | API do MES e tela do MES, num processo Node 24 |
+| `AUPRO4000-Gateway` | 4000, só em 127.0.0.1 | O caminho do MES até o CLP. Tem um driver por "fábrica": simulado ou S7 |
+| `AUPRO4000-MariaDB` | 3306, só em 127.0.0.1 | Um MariaDB com duas bases, `loja` e `mes`, cada uma com o seu usuário |
+
+O programa fica em `C:\Program Files\AUPRO4000`; o banco, a configuração (portas e senhas), os logs e os backups,
+em `C:\ProgramData\AUPRO4000`.
 
 ### Quem fala com quem
 
@@ -62,7 +68,7 @@ Tudo roda num PC da escola, offline, por Docker Compose. Uma instalação atende
  navegadores ──HTTP──▶ loja :8080 ──HTTP (contrato /api/ordens/*)──▶ mes :8081
                            │                                            │    │
                            ▼                                            ▼    │ HTTP
-                     base "loja" ◀──── banco (MySQL) ────▶ base "mes"       │
+                     base "loja" ◀─── banco (MariaDB) ───▶ base "mes"       │
                                                                              ▼
                                                                        gateway :4000
                                                                              │ S7 PUT/GET
@@ -102,14 +108,17 @@ pedidos: o MES escreve o pedido na área de escrita do DB `MES`, mas a OP não p
 
 ## Instalação em resumo
 
-O detalhe está no [Guia de instalação](instalacao.md). No Windows:
+O detalhe está no [Guia de instalação](instalacao.md). No Windows, sem Docker:
 
-1. Instale o **Docker Desktop** (com WSL 2) e deixe marcado **"Start Docker Desktop when you sign in"**.
-2. Dê dois cliques no **`instalar.bat`**, na pasta do projeto. Ele confere o Docker (inicia se estiver parado), cria
-   o `.env` a partir do `.env.example`, roda `docker compose up -d --build`, espera a Loja e o MES responderem, cria
-   as regras de firewall **AUPRO4000-Loja** e **AUPRO4000-MES** (perfis Privado e Domínio, pede administrador só
-   para isso) e mostra os endereços na rede.
-3. **`abrir.bat`** abre as duas telas; **`parar.bat`** para tudo (os dados ficam no volume do banco).
+1. No PC de desenvolvimento, `scripts\montar-pacote.ps1` gera o pacote offline
+   (`dist\AUPRO4000-instalador-<versão>.zip`, uns 80 MB, com o Node 24, o MariaDB e o WinSW dentro).
+2. No PC da escola, extraia o zip e dê dois cliques no **`instalar.bat`**. Ele pede permissão de administrador uma
+   vez, copia o programa para `C:\Program Files\AUPRO4000`, cria o banco (senhas geradas na hora), instala os
+   quatro serviços, espera a Loja e o MES responderem, cria as regras de firewall **AUPRO4000-Loja** e
+   **AUPRO4000-MES** (perfis Domínio, Privado e Público) e mostra os endereços na rede.
+3. **`abrir.bat`** abre as duas telas; **`parar.bat`** para os serviços; **`backup.bat`** exporta as duas bases;
+   **`desinstalar.bat`** remove os serviços e o programa (os dados ficam). Rodar o `instalar.bat` de um pacote novo
+   atualiza, mantendo o banco e a configuração.
 
 | Sistema | Neste PC | Nos outros computadores |
 |---|---|---|
@@ -118,11 +127,12 @@ O detalhe está no [Guia de instalação](instalacao.md). No Windows:
 
 Observações:
 
-- Portas: `PORTA_LOJA` e `PORTA_MES` no `.env`; rode o `instalar.bat` de novo depois de trocar.
-- Rede marcada como **Pública** no Windows: as regras do firewall não valem nela. O instalador avisa e mostra o
-  comando para torná-la Privada.
-- Opções do `scripts\instalar.ps1`: `-SemFirewall` (pula o firewall) e `-SoFirewall -PortaLoja <n> -PortaMes <n>`
-  (só o firewall, num PowerShell como administrador).
+- Portas: `instalar.bat -PortaLoja <n> -PortaMes <n>` (ficam gravadas na configuração da instalação).
+- As regras do firewall valem nos três perfis (Domínio, Privado e Público): a rede Wi-Fi da bancada fica como
+  Pública no Windows, sem precisar mudar o perfil da rede.
+- Outras opções do `instalar.bat`: `-Supervisorio` (o supervisório BlueplantX), `-Docker` (o modo Docker Compose,
+  na pasta do projeto), `-MigrarDoDocker` (traz os dados de uma instalação Docker), `-Restaurar <pasta>` (importa um
+  backup), `-SemFirewall` e `-WhatIf` (só mostra o que faria).
 
 ## A Loja (ERP)
 
@@ -909,7 +919,7 @@ Previsto, a implementar no projeto TIA (o responsável do projeto escreve; nada 
 | Mapa 40001–40066 do `MB_Simulador` | Simmaq 3DX, `docs/05-comunicacao-modbus.md` (só leitura); o que o MES usa dele: `apps/gateway/src/s7.ts` |
 | Drivers, intervalos (0,5 s, 2 s, 5 s) e rotas do gateway | `apps/gateway/src/*.ts`, `apps/mes/api/despacho.ts`, `apps/loja/api/mudancas.ts` e `cliente-mes.ts` |
 | Telas (nomes de menus e botões) | Textos da interface em `apps/loja/web/src/i18n/pt.ts` e `apps/mes/web/src/i18n/pt.ts` |
-| Instalador | `instalar.bat`, `parar.bat`, `abrir.bat`, `scripts/instalar.ps1`, `scripts/abrir.ps1`, `scripts/parar.ps1`, `.env.example`, `docker-compose.yml` |
+| Instalador | `instalar.bat`, `parar.bat`, `abrir.bat`, `backup.bat`, `desinstalar.bat`, `scripts/instalar.ps1` (e os demais `scripts/*.ps1`), `scripts/montar-pacote.ps1`, `.env.example`, `docker-compose.yml` |
 | Programa do CLP: blocos, chamadas do OB1, intertravamentos, `DB_IHM`, tags e endereços de E/S | Fontes SCL e export da versão didática do projeto TIA (`AUPRO4000_V21_Fontes\prog\didatico_depois\`: `sources\`, `blocks\`, `plc_tags.tsv`, `blocks_list.tsv`) |
 | Malhas do OB30 e números dos DBs PID | Export do projeto TIA de 03/12/2026 (`AUPRO4000_V21_Fontes\export\ANALISE.md`) e `OB_30_Cyclic interrupt.xml` |
 | Hardware, fiação, intertravamentos por fio, IPs | `AUPRO4000_V21_Fontes\export\PROJETO_ELETRICO.md` (projeto elétrico 208450 REV3 e lista de IPs da bancada) |

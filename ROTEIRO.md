@@ -80,11 +80,12 @@ O topo de cada tela mostra o nome do sistema bem visível ("AUPRO4000 · Loja" e
 cor) e um botão para abrir o outro. Assim a pirâmide fica visível na aula: a vitrine e as vendas são do nível 4, a
 fila e a bancada do nível 3; o processo em detalhe é do supervisório (nível 2, seção 1).
 
-Cada sistema é **um contêiner** (um processo Node que serve a própria API e a própria tela) com **a sua base** no
-MySQL. Os dois conversam **só por HTTP**, pelo contrato da seção 3.5: a Loja emite e cancela ordens de produção e
-pergunta prazos, andamento e dossiê; o MES devolve. A Loja **nunca** fala com o gateway nem lê a base do MES; o MES
-**não conhece a Loja** (não a chama: a Loja é que consulta o feed de mudanças do MES). Se um dia entrar um ERP de
-verdade, ele fala com o MES pelo mesmo contrato.
+Cada sistema é **um processo Node** (um serviço do Windows, ou um contêiner no modo Docker) que serve a própria API
+e a própria tela, com **a sua base** no banco (MariaDB; MySQL no Docker). Os dois conversam **só por HTTP**, pelo
+contrato da seção 3.5: a Loja emite e cancela ordens de produção e pergunta prazos, andamento e dossiê; o MES
+devolve. A Loja **nunca** fala com o gateway nem lê a base do MES; o MES **não conhece a Loja** (não a chama: a
+Loja é que consulta o feed de mudanças do MES). Se um dia entrar um ERP de verdade, ele fala com o MES pelo mesmo
+contrato.
 
 **O MES não comanda a bancada.** Ele não dá partida, não suspende, não aborta, não expede: quem conduz a batelada é
 o programa do CLP. O MES só decide **a ordem** dos pedidos e entrega ao CLP **um de cada vez** (seção 6.4).
@@ -203,35 +204,53 @@ checkout (sem e-mail nem turma).
 Na aula, os alunos podem se revezar nas telas (vendas, PCP, bancada, qualidade): a divisão é combinada na aula, não
 imposta pelo sistema. A operação da bancada é no painel, pelo programa do CLP.
 
-## 5. Implantação: tudo num Docker Compose
+## 5. Implantação: serviços do Windows (Docker Compose como alternativa)
 
-Um `docker compose up` num PC da escola, na mesma rede da bancada, sobe tudo:
+**[DECIDIDA, 2026-12-05] Instalação nativa no Windows, sem Docker, como padrão; o Docker Compose fica como
+alternativa.** Substitui o "tudo sobe por Docker Compose". Um pacote offline (`scripts/montar-pacote.ps1` gera
+`dist/AUPRO4000-instalador-<versão>.zip`, com o Node 24 portátil, o MariaDB LTS e o WinSW dentro) e um instalador
+único por componentes (`instalar.bat`: `-Servidor`, o padrão; `-Supervisorio`; `-Docker`, o modo antigo) sobem
+tudo num PC da escola, na mesma rede da bancada:
 
 ```
  Navegadores
    │ HTTP + SSE                       │ HTTP + SSE
  ┌─┴────────────────────────────────┐ ┌┴─────────────────────────────────────────┐
- │ loja   :8080  API do ERP + tela  │─▶ mes    :8081  API do MES + tela          │
+ │ AUPRO4000-Loja :8080 ERP + tela  │─▶ AUPRO4000-MES :8081  MES + tela          │
  │        (vitrine, pedidos, …)     │ │        (fila, bancada, qualidade, …)     │
  └──────────┬───────────────────────┘ └──────┬──────────────┬────────────────────┘
-            │ base "loja"                    │ base "mes"   │ HTTP
+            │ base "loja"                    │ base "mes"   │ HTTP (127.0.0.1:4000)
  ┌──────────┴────────────────────────────────┴──┐ ┌─────────┴──────────────────────────┐
- │ banco  MySQL, um usuário para cada base       │ │ gateway  driver S7 / simulado      │── porta 102 ── S7-1200
- └───────────────────────────────────────────────┘ └────────────────────────────────────┘
+ │ AUPRO4000-MariaDB  127.0.0.1:3306,           │ │ AUPRO4000-Gateway  S7 / simulado   │── porta 102 ── S7-1200
+ │ um usuário para cada base                    │ └────────────────────────────────────┘
+ └──────────────────────────────────────────────┘
 ```
 
-- Quatro serviços (`loja`, `mes`, `gateway`, `banco`), todos com healthcheck (`/api/saude` na Loja e no MES,
-  `/saude` no gateway, `mysqladmin ping` no banco), `depends_on` por saúde e `restart: unless-stopped`. Portas no PC:
-  `PORTA_LOJA` (8080) e `PORTA_MES` (8081); gateway e banco ficam só na rede interna.
-- O banco é **um MySQL com duas bases**, `loja` e `mes`, criadas na primeira subida por
-  `docker/banco/01-bases.sql`, cada uma com o seu usuário e permissão só nela.
-- O **MES** fala com o CLP **só pelo gateway**, e só o **MES** fala com o gateway. O gateway fica num contêiner próprio porque é a parte que muda com o hardware.
+- Quatro **serviços do Windows**: `AUPRO4000-MariaDB` (o serviço do próprio MariaDB) e `AUPRO4000-Gateway`,
+  `AUPRO4000-MES` e `AUPRO4000-Loja` (Node 24 rodando o `.ts` direto, pelo WinSW, na conta LocalService). Todos com
+  partida automática, os três de Node **depois do banco** (dependência do serviço) e **reinício automático em
+  falha**; logs em `C:\ProgramData\AUPRO4000\logs`. Só a Loja e o MES abrem porta para a rede (8080 e 8081, regras
+  do firewall nos perfis Domínio, Privado e Público: a rede Wi-Fi da bancada fica como Pública no Windows); o gateway e o banco escutam só em `127.0.0.1`.
+- Programa em `C:\Program Files\AUPRO4000`; dados, configuração (portas e senhas do banco, geradas na primeira
+  instalação, só administradores leem), logs e backups em `C:\ProgramData\AUPRO4000`. Rodar o instalador de novo
+  atualiza o programa e **mantém o banco e a configuração**; `desinstalar.bat` remove os serviços e o programa e
+  mantém os dados (apagar só com `-ApagarDados`).
+- O banco é **um MariaDB com duas bases**, `loja` e `mes`, criadas pelo mesmo `docker/banco/01-bases.sql` do
+  Docker, cada uma com o seu usuário e permissão só nela. O SQL dos dois sistemas é o mesmo para MySQL 8 e MariaDB
+  (sem JSON; `DATETIME(3)`; a collation `utf8mb4_0900_ai_ci` existe nos dois); o `ponta-a-ponta` passa nos dois.
+- **Alternativa Docker Compose** (`instalar.bat -Docker`, ou `docker compose up -d --build`): os mesmos quatro
+  papéis em contêineres (`loja`, `mes`, `gateway`, `banco` com MySQL 8.4), com healthcheck, `depends_on` por saúde
+  e `restart: unless-stopped`; volume `loja-mes-aupro4000_dados-banco`. O contêiner do gateway precisa alcançar o
+  IP da CPU (rede `bridge` com rota para a LAN, ou `host`). `instalar.bat -MigrarDoDocker` leva os dados do
+  Docker para a instalação nativa (exporta as bases, para os contêineres sem apagar o volume e importa).
+- O **MES** fala com o CLP **só pelo gateway**, e só o **MES** fala com o gateway. O gateway é um processo próprio
+  porque é a parte que muda com o hardware.
 - O **supervisório** (BlueplantX, nível 2, seção 1) tem a **sua própria conexão S7** com a CPU (o S7-1200 aceita várias
   conexões, seção 6.2), no DB30 `DB_BluePlant`; não passa pelo gateway e **nunca** escreve no DB `MES` nem no `MB_Simulador`.
-- O contêiner do gateway precisa alcançar o IP da CPU (rede do Docker em modo `bridge` com rota para a LAN, ou
-  `host`). Documentar no guia de instalação.
-- Volume persistente para o banco; backup é exportar as duas bases (guia de instalação).
-- **[DECIDIDA]** Totalmente **offline**: sem nuvem, sem integração com o Exxer Cloud, sem licenciamento.
+  Instala-se com `instalar.bat -Supervisorio` (ou `instalar-supervisorio.bat`).
+- Backup é exportar as duas bases (`backup.bat`; guia de instalação).
+- **[DECIDIDA]** Totalmente **offline**: sem nuvem, sem integração com o Exxer Cloud, sem licenciamento. O pacote
+  é montado uma vez com internet, no PC de desenvolvimento; o PC da escola não precisa de internet.
 - **[DECIDIDA]** **Uma Loja/MES por bancada**: cada instalação atende uma bancada só.
 
 ## 6. Comunicação com o CLP: S7 PUT/GET
@@ -390,7 +409,7 @@ gerada do contrato: [docs/clp/MES.db](docs/clp/MES.db) (`npm run db-mes`).
 
 ### 6.6 Cliente S7 no gateway
 
-**[DECIDIDA]** Biblioteca pronta: **`nodes7`** (JavaScript puro, sem compilação nativa, boa no Docker; `node-snap7`
+**[DECIDIDA]** Biblioteca pronta: **`nodes7`** (JavaScript puro, sem compilação nativa, boa no Docker e no Windows; `node-snap7`
 foi descartada por precisar compilar). O gateway lê e escreve faixas de bytes do DB `MES` com ela e converte com
 `packages/contrato-clp`. A busca do DB pela assinatura (botão "procurar" da Configuração) é do gateway: lê os bytes
 da assinatura (96–101) de cada DB candidato, 20 DBs por leitura, e confere com `conferirAssinatura`. O cliente S7
@@ -434,7 +453,7 @@ simulador embutido permite desenvolver tudo sem bancada. Um driver OPC UA pode e
   - `packages/servidor`: infraestrutura comum aos dois back-ends (banco, SSE, rotas, a tela servida pelo próprio
     processo); `packages/interface`: o comum às duas telas (chamadas à API, SSE, formatação, componentes, estilo,
     textos comuns e o topo). Os textos e as páginas de cada sistema ficam no app dele
-- **MySQL 8**; série temporal numa tabela própria.
+- **MariaDB** (LTS, instalação nativa) ou **MySQL 8** (Docker): o mesmo SQL nos dois; série temporal numa tabela própria.
 - **Testes:** `node:test` nativo, sem framework; `scripts/ponta-a-ponta.mjs` testa a pilha no ar com o simulador.
 - **Tempo real:** **Server-Sent Events** de cada sistema para a sua tela (texto sobre HTTP, sem dependência; as telas só
   recebem avisos e buscam o resto pela API). Entre MES e gateway, **HTTP simples**: o laço do despacho fica no
@@ -500,7 +519,7 @@ mesmo script recebe as duas URLs e confere também a Loja recusando o pedido com
    MES": o MES não comanda a bancada, só entrega o próximo pedido (seções 3 e 6.4).
 3. **[DECIDIDA]** Cliente S7: biblioteca pronta, **`nodes7`** (JavaScript puro, MIT, sem dependências). A busca do
    DB pela assinatura é feita no gateway, por cima dela (seção 6.6). Só entra na fase 4.
-4. **[DECIDIDA]** Stack: seção 8 (MySQL, sem MQTT, o mínimo de dependências).
+4. **[DECIDIDA]** Stack: seção 8 (MariaDB/MySQL, sem MQTT, o mínimo de dependências).
 5. **[DECIDIDA]** Totalmente offline, sem nuvem nem Exxer Cloud.
 6. **[DECIDIDA]** Sem licenciamento e sem nome de produto: o topo mostra **AUPRO4000 · Loja** ou **AUPRO4000 · MES**.
 7. **[DECIDIDA]** Uma Loja/MES por bancada.
@@ -516,8 +535,8 @@ mesmo script recebe as duas URLs e confere também a Loja recusando o pedido com
 10. **[ABERTA]** Parâmetros da estimativa de ciclo (`packages/dominio/src/ciclo.ts`: 60 s pressurizar, 1,4 s/°C/L
     aquecer, 8 s/°C/L resfriar, 240 s devolver, TQ-01 de 10 L): medir na bancada e ajustar. A potência do resistor
     TZ-104 ainda não é conhecida (pergunta enviada ao projetista).
-11. **[DECIDIDA]** **Dois sistemas, dois contêineres, dois endereços** (seções 3 e 5): Loja (ERP) e MES, cada um com
-    a sua tela, a sua base e o seu usuário no MySQL. Conversam só por HTTP (contrato da seção 3.5); só o MES fala com
+11. **[DECIDIDA]** **Dois sistemas, dois processos, dois endereços** (seções 3 e 5): Loja (ERP) e MES, cada um com
+    a sua tela, a sua base e o seu usuário no banco. Conversam só por HTTP (contrato da seção 3.5); só o MES fala com
     o gateway. Substitui o "um sistema, uma interface" do primeiro corte.
 12. **[DECIDIDA]** A Loja fica sabendo das mudanças do MES por um **feed com cursor** (`/api/ordens/mudancas`),
     consultado a cada 1 s, e não por chamada do MES à Loja: o MES não conhece a Loja e nada se perde se um dos dois

@@ -11,9 +11,10 @@ aquecida, e o resultado volta como inspeção, certificado, fatura e indicadores
 | **Loja** | `http://localhost:8080` | Loja · Pedidos · Configuração | Vitrine e carrinho, pedidos e faturas, certificado, catálogo, **Reiniciar a aula** |
 | **MES** | `http://localhost:8081` | Fila · Bancada · Qualidade · Indicadores · Configuração | Ordem de produção, etapas e progresso da OP, paradas, inspeção, OEE, configuração da bancada |
 
-- Subir: na pasta do projeto, `docker compose up -d --build`. Parar: `docker compose down` (os dados ficam guardados).
-- Conferir: `docker compose ps` mostra `loja`, `mes`, `gateway` e `banco` como `healthy`. Em
-  `http://localhost:8080/api/saude` e `http://localhost:8081/api/saude`, tudo tem de estar `ok`.
+- A Loja e o MES sobem sozinhos com o Windows (serviços `AUPRO4000-*`, instalados pelo `instalar.bat`). Abrir:
+  `abrir.bat`. Parar: `parar.bat` (os dados ficam guardados); subir de novo: `instalar.bat` ou reiniciar o PC.
+- Conferir: em `http://localhost:8080/api/saude` e `http://localhost:8081/api/saude`, tudo tem de estar `ok`.
+  (Instalação com Docker: `docker compose ps` mostra os quatro serviços como `healthy`.)
 - Nos outros computadores da sala: `http://<ip-do-pc>:8080` e `http://<ip-do-pc>:8081`. O botão **Abrir o MES**
   (ou **Abrir a Loja**), no topo, troca de sistema.
 
@@ -56,7 +57,7 @@ Simulador). Faça com uma batelada em produção.
 
 | Problema | O que fazer |
 |---|---|
-| A porta 8080 ou a 8081 já está em uso | Subir em outras portas. No PowerShell: `$env:PORTA_LOJA='8090'; $env:PORTA_MES='8091'; docker compose up -d --build` |
-| A Loja avisa **O MES não responde** | A Loja recusa os pedidos e não grava nada pela metade. Confira `docker compose ps` e suba de novo com `docker compose up -d`; a Loja continua de onde parou |
+| A porta 8080 ou a 8081 já está em uso | O `instalar.bat` diz qual programa a ocupa. Para usar outras portas: `instalar.bat -PortaLoja 8090 -PortaMes 8091` |
+| A Loja avisa **O MES não responde** | A Loja recusa os pedidos e não grava nada pela metade. Rode o `instalar.bat` de novo (ele sobe os serviços; os dados ficam) e, se não voltar, veja `C:\ProgramData\AUPRO4000\logs\AUPRO4000-MES.err.log`; a Loja continua de onde parou |
 | O MES mostra **Sem conexão com o CLP** | Com a bancada: confira o IP da CPU (`ping`), o PUT/GET liberado na CPU e o DB `MES` carregado; depois **Procurar DBs pela assinatura** e **Salvar**. Sem a bancada: volte a fábrica para **Simulador** |
 | Uma OP não sai de **Em produção** | O CLP perdeu a batelada (reset da CPU, por exemplo). Na Fila, clique no número da OP e em **Registrar como abortada**; é só registro, não muda nada na bancada |

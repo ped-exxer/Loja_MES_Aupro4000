@@ -2,11 +2,14 @@
 
 Para quem prepara o laboratório: como instalar o **supervisório BlueplantX** (nível 2, a supervisão da bancada) no
 **PC da bancada**, deixá-lo subir sozinho com o Windows e abrir a Loja e o MES pelo navegador. O caminho principal é
-o de **dois PCs**: a Loja e o MES num PC servidor (Docker, ver o [Guia de instalação](instalacao.md)) e o supervisório
+o de **dois PCs**: a Loja e o MES num PC servidor (serviços do Windows, ver o [Guia de instalação](instalacao.md)) e o supervisório
 num PC ao lado da bancada. O caso "tudo no mesmo PC" também funciona e está no fim.
 
-O pacote está neste repositório: a solução em `supervisorio\AUPRO4000_Supervisorio.dbsln` e os scripts
-`instalar-supervisorio.bat`, `abrir-supervisorio.bat` e `parar-supervisorio.bat` (na raiz, com a pasta `scripts`).
+O supervisório vem no mesmo pacote de instalação da Loja e do MES (`AUPRO4000-instalador-<versão>.zip`, gerado
+pelo `scripts\montar-pacote.ps1`) e também está neste repositório: a solução em
+`supervisorio\AUPRO4000_Supervisorio.dbsln` e os scripts `instalar-supervisorio.bat`, `abrir-supervisorio.bat` e
+`parar-supervisorio.bat` (na raiz, com a pasta `scripts`). O **instalador único** instala o supervisório com
+`instalar.bat -Supervisorio` (a mesma coisa que o `instalar-supervisorio.bat`, com as mesmas opções).
 
 ## Sumário
 
@@ -28,7 +31,7 @@ O pacote está neste repositório: a solução em `supervisorio\AUPRO4000_Superv
 ### Os dois PCs
 
 ```
- PC servidor (Docker)                         PC da bancada (BlueplantX)
+ PC servidor (serviços do Windows)            PC da bancada (BlueplantX)
  Loja :8080   MES :8081 ── gateway ──┐        Runtime do supervisório :3101 ── telas (TRichClient)
         ▲                            │                      │
         └──── navegador do PC da     │ S7 PUT/GET           │ S7 (conexão própria, DB30 DB_BluePlant)
@@ -38,7 +41,7 @@ O pacote está neste repositório: a solução em `supervisorio\AUPRO4000_Superv
 
 - O supervisório **não depende** da Loja nem do MES: ele fala direto com o CLP, na sua própria conexão S7, no DB30
   `DB_BluePlant`. Nunca escreve no DB `MES` nem no `MB_Simulador`.
-- O PC da bancada **não roda Docker**, nem a Loja, nem o MES. Precisa só do BlueplantX e da rede até o CLP. A Loja e
+- O PC da bancada **não roda** a Loja, nem o MES. Precisa só do BlueplantX e da rede até o CLP. A Loja e
   o MES ele abre pelo navegador, pelo endereço do PC servidor.
 - "O MES vê a OP; o supervisório vê o processo": sinóptico, malhas PID, acionamentos, energia, tendências e
   alarmes ficam no supervisório; a tela Bancada do MES mostra só o progresso da OP.
@@ -68,11 +71,13 @@ já vem no Windows (testado). Se a Exxer tiver a licença da Altone para instala
 ## Instalar no PC da bancada
 
 1. Instale o BlueplantX 10.1.5 e ative a licença de Runtime.
-2. Copie para o PC a pasta deste repositório, ou só `instalar-supervisorio.bat`, `abrir-supervisorio.bat`,
-   `parar-supervisorio.bat`, a pasta `scripts` e a pasta `supervisorio` (mantendo a mesma organização).
+2. Copie para o PC o pacote de instalação extraído (ou a pasta deste repositório, ou só `instalar-supervisorio.bat`,
+   `abrir-supervisorio.bat`, `parar-supervisorio.bat`, a pasta `scripts` e a pasta `supervisorio`, mantendo a mesma
+   organização).
 3. Ligue o PC na rede da bancada (10.0.100.x).
-4. Dê dois cliques em **`instalar-supervisorio.bat`**. Para já ver e testar os endereços da Loja e do MES, rode num
-   prompt, na pasta: `instalar-supervisorio.bat -ServidorLojaMes 10.0.100.101` (o IP do PC servidor).
+4. Dê dois cliques em **`instalar-supervisorio.bat`** (ou rode `instalar.bat -Supervisorio`; **não** rode o
+   `instalar.bat` sem opção neste PC: ele instalaria a Loja e o MES). Para já ver e testar os endereços da Loja e do
+   MES, rode num prompt, na pasta: `instalar-supervisorio.bat -ServidorLojaMes 10.0.100.101` (o IP do PC servidor).
 5. Confirme a janela de administrador do Windows (serviço e firewall).
 6. No fim, as telas abrem sozinhas a cada vez que o usuário entrar no Windows. Para abrir agora:
    `abrir-supervisorio.bat`.
@@ -154,7 +159,7 @@ Designer fica aberto). O atalho continua: o supervisório volta no próximo logi
 
 | Porta | Para quê | Regra criada |
 |---|---|---|
-| **TCP 3101** (entrada) | Runtime do perfil Production: cliente Rich de outro PC, cliente **HTML5** no navegador (`http://<ip>:3101/html5/`) e o MCP do Runtime | `AUPRO4000-Supervisorio`, perfis **Privado** e **Domínio** |
+| **TCP 3101** (entrada) | Runtime do perfil Production: cliente Rich de outro PC, cliente **HTML5** no navegador (`http://<ip>:3101/html5/`) e o MCP do Runtime | `AUPRO4000-Supervisorio`, perfis **Domínio**, **Privado** e **Público** |
 | TCP 102 (saída) | S7 até o CLP | nenhuma (saída é liberada pelo Windows) |
 | TCP 8080 e 8081 | Loja e MES, **no PC servidor** | criadas pelo `instalar.bat` da Loja/MES, lá |
 
@@ -162,9 +167,9 @@ Designer fica aberto). O atalho continua: o supervisório volta no próximo logi
   precisa de IIS nem do TWebServices. A porta HTTPS (3111) não é usada (está desligada na solução), e a 10108
   (TWebServices, Solution Center remoto) também não.
 - Se nenhum outro PC vai abrir o supervisório, a regra não faz falta (`-SemFirewall`); ela não atrapalha o uso local.
-- A regra não vale em rede marcada como **Pública**. O instalador avisa e mostra o comando para torná-la Privada
-  (`Set-NetConnectionProfile -InterfaceIndex <n> -NetworkCategory Private`, como administrador). Vale também para o
-  PC servidor: se a rede da bancada estiver Pública lá, os outros PCs não abrem a Loja e o MES.
+- A regra vale também no perfil **Público**: a rede Wi-Fi da bancada fica classificada como Pública no Windows, e
+  não é preciso mudar o perfil da rede. As regras da Loja e do MES, no PC servidor, seguem o mesmo critério.
+  Rodar o instalador de novo atualiza uma regra antiga (só Privado e Domínio) para os três perfis.
 
 ## Loja e MES pelo navegador
 
@@ -202,8 +207,8 @@ O Designer pode continuar no PC servidor para editar a solução; editar não li
 
 ## Tudo no mesmo PC
 
-Se o PC da bancada for o mesmo da Loja/MES: rode o `instalar.bat` (Loja/MES, Docker) e o
-`instalar-supervisorio.bat` no mesmo PC. Não há conflito de portas (8080, 8081 e 3101). A Loja e o MES abrem em
+Se o PC da bancada for o mesmo da Loja/MES: rode o `instalar.bat` (Loja/MES, serviços do Windows) e o
+`instalar.bat -Supervisorio` (ou `instalar-supervisorio.bat`) no mesmo PC. Não há conflito de portas (8080, 8081 e 3101). A Loja e o MES abrem em
 `http://localhost:8080` e `http://localhost:8081` (`abrir.bat`); o supervisório, pelo atalho ou pelo
 `abrir-supervisorio.bat`. Continua valendo: um só supervisório por CLP.
 
@@ -228,7 +233,7 @@ Para voltar à anterior: pare, renomeie o `.antes-<data-hora>` para `AUPRO4000_S
 | Alarme aparece mas não toca | Por projeto: os grupos `Falhas` e `Avisos` não têm som | Normal. As falhas pedem reconhecimento na tela Alarmes |
 | As telas não abrem no login | O Runtime não subiu em 3 minutos (serviço parado, licença) | Veja a mensagem; confira o serviço em `services.msc` e rode `abrir-supervisorio.bat` |
 | "Supervisório rodando neste PC" ao instalar | Não se troca a solução com o Runtime no ar | `parar-supervisorio.bat` e instale de novo |
-| Outro PC não abre `http://<ip>:3101/html5/` | Firewall (rede Pública ou sem a regra) | Torne a rede Privada; rode o instalador sem `-SemFirewall` |
+| Outro PC não abre `http://<ip>:3101/html5/` | Firewall (sem a regra, ou regra antiga sem o perfil Público) | Rode o instalador de novo, sem `-SemFirewall` |
 | Telas cortadas ou com barras | Monitor diferente de Full HD ou escala diferente de 100 % | Configurações do Windows → Tela: 1920 × 1080, escala 100 % |
 | A vida do BluePlant no CLP "pisca" ou comandos chegam em dobro | Dois supervisórios ligados ao CLP | Pare um deles (seção "Um só supervisório por CLP") |
 | O serviço não instala | Sem administrador, ou BlueplantX incompleto | Rode o instalador de novo e confirme a janela do Windows, ou instale à mão (seção "Partida automática"). Detalhes nos TraceLogs e no Visualizador de Eventos (Sistema) |

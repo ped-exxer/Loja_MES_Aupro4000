@@ -9,14 +9,18 @@ Projeto: **Loja-MES Aupro4000**, a Loja (com ERP) e o MES da bancada **AUPRO4000
   (pt, en, es): os comuns em `packages/interface/src/i18n/`, os de cada sistema em `apps/<loja|mes>/web/src/i18n/`;
   os três idiomas têm as mesmas chaves (a tipagem obriga).
 - **Não decida sozinho** o que o ROTEIRO marca como **[ABERTA]**: pergunte.
-- **Dois sistemas, dois contêineres, dois endereços:** a **Loja** (ERP: vitrine, pedidos, faturas, catálogo,
+- **Dois sistemas, dois processos, dois endereços:** a **Loja** (ERP: vitrine, pedidos, faturas, catálogo,
   certificado; `:8080`) e o **MES** (fila, bancada, qualidade, indicadores, configuração da bancada; `:8081`). Cada
-  um serve a própria API e a própria tela, tem a sua base no MySQL (`loja` × `mes`, um usuário para cada) e o nome no
+  um serve a própria API e a própria tela, tem a sua base no banco (MariaDB na instalação nativa, MySQL 8.4 no Docker; `loja` × `mes`, um usuário para cada) e o nome no
   topo da tela ("AUPRO4000 · Loja" / "AUPRO4000 · MES"). Sem login e sem papéis em nenhum dos dois.
 - A Loja fala com o MES **só por HTTP**, pelo contrato de `/api/ordens/*` (ROTEIRO, seção 3.5; tipos em
   `packages/dominio/src/integracao.ts`). A Loja **nunca** acessa a base `mes` nem o gateway. O MES **não conhece a
   Loja**: a Loja consulta o feed de mudanças (`/api/ordens/mudancas?desde=<cursor>`). "Reiniciar a aula" é da Loja.
-- Tudo sobe por **Docker Compose** (`loja`, `mes`, `gateway`, `banco`). Offline, uma Loja/MES por bancada.
+- **Instalação nativa no Windows é o padrão** (ROTEIRO, seção 5): serviços `AUPRO4000-Loja`, `AUPRO4000-MES`,
+  `AUPRO4000-Gateway` (Node 24 pelo WinSW) e `AUPRO4000-MariaDB`, instalados pelo `instalar.bat` a partir do pacote
+  offline do `scripts/montar-pacote.ps1`. O **Docker Compose** (`loja`, `mes`, `gateway`, `banco`) fica como
+  alternativa (`instalar.bat -Docker`). Offline, uma Loja/MES por bancada. O SQL tem de rodar igual no MySQL 8 e no
+  MariaDB (sem JSON nem recurso exclusivo de um dos dois).
 - **Comunicação com o CLP: S7 PUT/GET** (S7-1200, porta 102, rack 0, slot 1), no DB `MES` não otimizado.
   - O layout do DB `MES` fica **só** em `packages/contrato-clp`; ninguém repete deslocamentos de byte fora dele.
     A fonte do DB para o TIA (`docs/clp/MES.db`) é gerada dele: `npm run db-mes`.
@@ -57,7 +61,8 @@ Projeto: **Loja-MES Aupro4000**, a Loja (com ERP) e o MES da bancada **AUPRO4000
 | `apps/mes/api` | o MES: ordens, fila, despacho (laço com o CLP, `despacho.ts`), qualidade, paradas, indicadores; contrato com a Loja (`integracao.ts`); configuração da bancada e reiniciar o MES (`administracao.ts`) |
 | `apps/mes/web` | a tela do MES (React + Vite): fila, bancada, qualidade, indicadores, detalhe da OP, configuração |
 | `apps/gateway` | drivers `simulado` (imita o programa do CLP) e `s7` (nodes7); HTTP para o MES; servidor S7 de teste (`src/teste/`) |
-| `docker/banco` | script da primeira subida do MySQL: bases `loja` e `mes` e os dois usuários |
+| `docker/banco` | script das bases `loja` e `mes` e dos dois usuários (primeira subida do MySQL no Docker; o instalador nativo roda o mesmo no MariaDB) |
+| `scripts/` | instalador por componentes (`instalar.ps1`: `-Servidor`, `-Supervisorio`, `-Docker`), `parar`, `desinstalar`, `backup`, `abrir`, `montar-pacote.ps1` (pacote offline), o comum em `aupro4000-comum.ps1` e os do supervisório |
 | `docs/` | instalação, programa do CLP, DB `MES` para o TIA |
 
 ## Comandos
@@ -66,13 +71,19 @@ Projeto: **Loja-MES Aupro4000**, a Loja (com ERP) e o MES da bancada **AUPRO4000
 - `npm test`: testes de `packages/*` e `apps/*` (sem bancada, sem banco).
 - `npm run tipos`: checagem de tipos (`tsc --noEmit`).
 - `npm run build`: compila as duas telas (`apps/loja/web/dist`, `apps/mes/web/dist`).
+- `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\montar-pacote.ps1`: pacote offline
+  `dist\AUPRO4000-instalador-<versão>.zip` (baixa e confere Node 24, MariaDB LTS e WinSW; `npm ci`, build). O
+  `instalar.bat` do pacote instala os serviços (pede administrador); `instalar.bat -WhatIf` só mostra o que faria.
+  Instalação: `C:\Program Files\AUPRO4000`; dados, configuração (senhas), logs e backups: `C:\ProgramData\AUPRO4000`.
 - Nome do projeto Compose: `loja-mes-aupro4000` (fixo no `docker-compose.yml`, não depende da pasta): contêineres
   `loja-mes-aupro4000-<serviço>-1`, volume `loja-mes-aupro4000_dados-banco`.
 - `docker compose up -d --build`: sobe `banco`, `gateway`, `mes` e `loja` (Loja em http://localhost:8080, MES em
   http://localhost:8081; outras portas com `PORTA_LOJA` e `PORTA_MES`). `docker compose ps` mostra os quatro
   `healthy`; `GET /api/saude` de cada sistema mostra a base dele e o vizinho (MES na Loja, gateway no MES).
 - Desenvolvimento sem Docker: `npm run dev:gateway`, `dev:mes`, `dev:loja` (back-ends) e `dev:mes-web`,
-  `dev:loja-web` (Vite, com proxy de `/api`). Precisa de um MySQL com as bases de `docker/banco/01-bases.sql`.
+  `dev:loja-web` (Vite, com proxy de `/api`). Precisa de um MySQL ou MariaDB com as bases de
+  `docker/banco/01-bases.sql` (variáveis `BANCO_HOST`, `BANCO_PORTA`, `BANCO_USUARIO`, `BANCO_SENHA`; o gateway escuta
+  em `HOST`, padrão `0.0.0.0`).
 - `npm run ponta-a-ponta -- <url-da-loja> <url-do-mes>`: teste de ponta a ponta com a pilha no ar e o simulador
   (reinicia a aula; para e sobe o contêiner `mes` para conferir a recusa do pedido; `--sem-docker` pula isso).
   Pilha subida com outro nome de projeto (`docker compose -p <nome>`): informe o nome em `COMPOSE_PROJECT_NAME`.
