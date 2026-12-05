@@ -12,3 +12,6 @@ docs/tools
 # Instalador do Windows: não entra nas imagens
 *.bat
 scripts/*.ps1
+
+# Solução do supervisório BlueplantX (instalada no PC da bancada, fora do Docker)
+supervisorio

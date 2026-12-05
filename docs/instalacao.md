@@ -7,6 +7,9 @@ bancada). Uma instalação atende uma bancada.
 Para a aula em si (o que preparar, o roteiro, os experimentos com o simulador e os problemas comuns), veja o
 [Guia da aula](guia-aula.md), em PDF em [pdf/AUPRO4000 - Guia da aula.pdf](<pdf/AUPRO4000 - Guia da aula.pdf>).
 
+O supervisório BlueplantX (no PC da bancada, com o `instalar-supervisorio.bat`) tem guia próprio:
+[Instalação do supervisório](supervisorio.md), em PDF em [pdf/AUPRO4000 - Instalação do supervisório.pdf](<pdf/AUPRO4000 - Instalação do supervisório.pdf>).
+
 ```
  navegador ──▶ Loja :8080 ──HTTP──▶ MES :8081 ──HTTP──▶ gateway ──S7 PUT/GET (porta 102)──▶ CLP
                   │                    │

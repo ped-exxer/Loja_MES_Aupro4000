@@ -45,6 +45,14 @@ const MANUAIS = [
     subtitulo: 'Loja, MES e programa do CLP da bancada AUPRO4000: como funcionam, como conversam e os endereços S7 e Modbus usados',
     kicker: 'Manual técnico',
   },
+  {
+    md: path.join(docsDir, 'supervisorio.md'),
+    html: path.join(outDir, 'supervisorio.html'),
+    pdf: path.join(pdfDir, 'AUPRO4000 - Instalação do supervisório.pdf'),
+    titulo: 'Instalação do supervisório',
+    subtitulo: 'Supervisório BlueplantX da bancada AUPRO4000: instalar no PC da bancada, partida automática, portas e acesso à Loja e ao MES',
+    kicker: 'Guia de instalação',
+  },
 ];
 
 function rodar(script, args) {

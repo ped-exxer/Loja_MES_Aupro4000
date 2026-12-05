@@ -2,3 +2,4 @@
 docs/clp/MES.db text eol=crlf
 *.bat text eol=crlf
 *.ps1 text eol=crlf
+*.dbsln binary
