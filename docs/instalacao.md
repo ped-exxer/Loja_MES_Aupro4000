@@ -261,22 +261,36 @@ Troque-as nos dois lugares se o PC estiver numa rede compartilhada; com o volume
 
 ## 7. Supervisório BlueplantX: MCP para o Claude Code
 
-O BlueplantX (Altus) traz um servidor MCP que deixa o Claude Code ler o projeto que está rodando no Runtime: a partir
-da versão 10.1.5 é o `RuntimeMCP.exe` (`C:\Program Files\Altus\BlueplantX\bp-10\net10.0`, precisa do .NET 10); nas
-versões anteriores era o `TMCPServerStdio.exe`. O **`configurar-mcp-blueplant.bat`** (na raiz) registra esse servidor
-no Claude Code no **escopo de usuário**: vale para qualquer pasta do PC e não depende deste repositório. Para outro PC,
+O BlueplantX (Altus) traz servidores MCP para o Claude Code. O **`configurar-mcp-blueplant.bat`** (na raiz) registra
+dois deles no **escopo de usuário**: valem para qualquer pasta do PC e não dependem deste repositório. Para outro PC,
 basta copiar o `.bat` e o `scripts\configurar-mcp-blueplant.ps1` (mantendo a pasta `scripts`) e dar dois cliques.
+
+| Registro | Servidor | O que faz |
+| --- | --- | --- |
+| `blueplantx` | `RuntimeMCP.exe` (10.1.5+; antes, `TMCPServerStdio.exe`) | **Lê** o projeto rodando no Runtime: tags, alarmes, histórico. Comece pelo `runtime_connect`. |
+| `blueplantx-designer` | `DesignerMCP.exe` (10.1.5+, sem argumentos) | Controla o **Designer aberto** e **edita o projeto** (ler e gravar objetos, telas, ações do Designer, capturas de tela, busca na documentação). As mudanças valem na hora, sem salvar. Comece pelo `list_solutions` ou `open_solution`. |
+
+Os dois ficam em `C:\Program Files\Altus\BlueplantX\bp-10\net10.0` (precisam do .NET 10). O `ConsoleMCP` (edição
+por arquivos JSON, sem o Designer) não é registrado.
 
 Pré-requisitos:
 
 - BlueplantX instalado (o script procura o `RuntimeMCP.exe` e o `TMCPServerStdio.exe` em `C:\Program Files\Altus` e
-  `C:\Program Files (x86)\Altus`, usa o mais novo e passa os argumentos certos para cada um).
+  `C:\Program Files (x86)\Altus`, usa o mais novo e passa os argumentos certos para cada um; o `DesignerMCP.exe` é
+  procurado na mesma pasta).
 - Claude Code instalado (comando `claude` no terminal).
-- Para usar: um projeto **rodando no Runtime** do BlueplantX (porta 3101 no perfil Production; 3201 no Development) e
-  um usuário com permissão de leitura. Sem o Runtime, as ferramentas não trazem dados. No Claude Code, comece pelo `runtime_connect`.
+- `blueplantx`: um projeto **rodando no Runtime** (porta 3101 no perfil Production; 3201 no Development) e um usuário
+  com permissão de leitura. Sem o Runtime, as ferramentas não trazem dados.
+- `blueplantx-designer`: o projeto **aberto no Designer**. Ele grava no projeto de verdade: peça ao Claude para ler
+  antes de mudar e faça backup do projeto antes de alterações grandes.
+
+**Atenção:** ligue cada servidor em **um só cliente** no mesmo PC (o Claude Code **ou** o Claude Desktop com as
+extensões `.mcpb`). Dois clientes no mesmo servidor abrem processos duplicados, que ficam órfãos se a sessão cair.
 
 Opções (no `.bat` ou no `.ps1`): `-Caminho "<...>\RuntimeMCP.exe"`, `-Host` (padrão `localhost`), `-Porta`
-(3101), `-Usuario` (`guest`) e `-Senha` (vazia). Rodar de novo substitui o registro anterior (por exemplo, depois de
-atualizar o BlueplantX, que muda a pasta). A senha fica só na configuração do Claude Code do usuário
+(3101), `-Usuario` (`guest`), `-Senha` (vazia) e `-SemDesigner` (não registra o `blueplantx-designer` e remove o
+registro anterior). Rodar de novo substitui os registros anteriores, sem duplicar (por exemplo, depois de atualizar o
+BlueplantX, que muda a pasta). A senha fica só na configuração do Claude Code do usuário
 (`%USERPROFILE%\.claude.json`), nunca no repositório. Depois de registrar, reinicie o Claude Code. Para conferir:
-`claude mcp get blueplantx`; para remover: `claude mcp remove blueplantx --scope user`.
+`claude mcp get blueplantx` e `claude mcp get blueplantx-designer`; para remover:
+`claude mcp remove <nome> --scope user`.
