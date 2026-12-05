@@ -8,7 +8,7 @@ http://localhost:8080, MES em http://localhost:8081.
 
 - **Por que e o quê:** [ROTEIRO.md](ROTEIRO.md)
 - **Instalar e configurar:** [docs/instalacao.md](docs/instalacao.md)
-- **Supervisório BlueplantX no PC da bancada:** `instalar.bat -Supervisorio` (ou `instalar-supervisorio.bat`); guia em [docs/supervisorio.md](docs/supervisorio.md) ([PDF](<docs/pdf/AUPRO4000 - Instalação do supervisório.pdf>))
+- **Supervisório BlueplantX:** instalado junto pelo `instalar.bat` (PC separado: `instalar.bat -SoSupervisorio`); guia em [docs/supervisorio.md](docs/supervisorio.md) ([PDF](<docs/pdf/AUPRO4000 - Instalação do supervisório.pdf>))
 - **Dar a aula:** [Guia da aula (PDF, 2 páginas)](<docs/pdf/AUPRO4000 - Guia da aula.pdf>); fonte em [docs/guia-aula.md](docs/guia-aula.md)
 - **Programa do CLP:** [docs/programa-clp.md](docs/programa-clp.md) e o DB para o TIA Portal em [docs/clp/MES.db](docs/clp/MES.db)
 - **Para agentes de IA:** [AGENTS.md](AGENTS.md)
@@ -22,9 +22,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\montar-pacote.ps1   
 # -> dist\AUPRO4000-instalador-<versão>.zip (Node 24, MariaDB LTS e WinSW dentro, ~80 MB)
 ```
 
-No PC da escola, extraia o zip e dê dois cliques no **`instalar.bat`** (pede administrador uma vez): instala o
-programa em `C:\Program Files\AUPRO4000`, o banco e os serviços, libera o firewall e mostra os endereços.
-`abrir.bat` abre as duas telas, `parar.bat` para, `backup.bat` exporta as bases, `desinstalar.bat` remove (os dados
+No PC do equipamento (o PC da bancada, que roda tudo), extraia o zip e dê dois cliques no **`instalar.bat`** (pede
+administrador uma vez): instala o programa em `C:\Program Files\AUPRO4000`, o banco e os serviços, libera o firewall,
+instala o supervisório BlueplantX (se o BlueplantX 10.1 estiver instalado; senão avisa, e basta rodar o
+`instalar.bat` de novo depois), cria os atalhos **AUPRO4000 Loja**, **AUPRO4000 MES** e **AUPRO4000 Supervisório**
+na área de trabalho e mostra os endereços. Opções: `-SemSupervisorio`, `-SoSupervisorio` (PC separado),
+`-SemAtalhos`, `-Docker`, `-WhatIf`. `abrir.bat` abre as duas telas, `parar.bat` para, `backup.bat` exporta as bases, `desinstalar.bat` remove (os dados
 em `C:\ProgramData\AUPRO4000` ficam). Rodar o `instalar.bat` de um pacote novo atualiza, mantendo o banco e a
 configuração. Detalhes em [docs/instalacao.md](docs/instalacao.md).
 

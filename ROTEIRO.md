@@ -209,8 +209,11 @@ imposta pelo sistema. A operação da bancada é no painel, pelo programa do CLP
 **[DECIDIDA, 2026-12-05] Instalação nativa no Windows, sem Docker, como padrão; o Docker Compose fica como
 alternativa.** Substitui o "tudo sobe por Docker Compose". Um pacote offline (`scripts/montar-pacote.ps1` gera
 `dist/AUPRO4000-instalador-<versão>.zip`, com o Node 24 portátil, o MariaDB LTS e o WinSW dentro) e um instalador
-único por componentes (`instalar.bat`: `-Servidor`, o padrão; `-Supervisorio`; `-Docker`, o modo antigo) sobem
-tudo num PC da escola, na mesma rede da bancada:
+único (`instalar.bat`) sobem tudo num PC da escola, na mesma rede da bancada. **[DECIDIDA, 2026-12-05] Tudo no PC
+do equipamento:** o `instalar.bat` sem opção instala, numa única permissão de administrador, a Loja, o MES, o
+gateway, o banco **e** o supervisório BlueplantX no mesmo PC, com atalhos na área de trabalho (AUPRO4000 Loja, MES
+e Supervisório). Casos especiais: `-SemSupervisorio`, `-SoSupervisorio` (supervisório num PC separado), `-Docker` (o
+modo antigo):
 
 ```
  Navegadores
@@ -247,7 +250,10 @@ tudo num PC da escola, na mesma rede da bancada:
   porque é a parte que muda com o hardware.
 - O **supervisório** (BlueplantX, nível 2, seção 1) tem a **sua própria conexão S7** com a CPU (o S7-1200 aceita várias
   conexões, seção 6.2), no DB30 `DB_BluePlant`; não passa pelo gateway e **nunca** escreve no DB `MES` nem no `MB_Simulador`.
-  Instala-se com `instalar.bat -Supervisorio` (ou `instalar-supervisorio.bat`).
+  Instala-se junto com o resto pelo `instalar.bat` (num PC separado: `instalar.bat -SoSupervisorio`). Por padrão
+  **sem serviço do Windows**: o Runtime sobe na sessão do usuário, pelo atalho da Inicialização (sem licença de
+  Runtime, o BlueplantX roda em avaliação, não sobe como serviço e para a cada ~4 h; reabre-se pelo atalho da área
+  de trabalho). Com a licença, `-ComServico` põe o Runtime como serviço.
 - Backup é exportar as duas bases (`backup.bat`; guia de instalação).
 - **[DECIDIDA]** Totalmente **offline**: sem nuvem, sem integração com o Exxer Cloud, sem licenciamento. O pacote
   é montado uma vez com internet, no PC de desenvolvimento; o PC da escola não precisa de internet.

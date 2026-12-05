@@ -62,7 +62,7 @@ Projeto: **Loja-MES Aupro4000**, a Loja (com ERP) e o MES da bancada **AUPRO4000
 | `apps/mes/web` | a tela do MES (React + Vite): fila, bancada, qualidade, indicadores, detalhe da OP, configuração |
 | `apps/gateway` | drivers `simulado` (imita o programa do CLP) e `s7` (nodes7); HTTP para o MES; servidor S7 de teste (`src/teste/`) |
 | `docker/banco` | script das bases `loja` e `mes` e dos dois usuários (primeira subida do MySQL no Docker; o instalador nativo roda o mesmo no MariaDB) |
-| `scripts/` | instalador por componentes (`instalar.ps1`: `-Servidor`, `-Supervisorio`, `-Docker`), `parar`, `desinstalar`, `backup`, `abrir`, `montar-pacote.ps1` (pacote offline), o comum em `aupro4000-comum.ps1` e os do supervisório |
+| `scripts/` | instalador (`instalar.ps1`: sem opção, tudo no PC do equipamento, com o supervisório e os atalhos; `-SemSupervisorio`, `-SoSupervisorio`, `-Docker`), `parar`, `desinstalar`, `backup`, `abrir`, `montar-pacote.ps1` (pacote offline), o comum em `aupro4000-comum.ps1` (inclui os atalhos da área de trabalho), os do supervisório e `gerar-icones.ps1` (ícones em `icones/`) |
 | `docs/` | instalação, programa do CLP, DB `MES` para o TIA |
 
 ## Comandos

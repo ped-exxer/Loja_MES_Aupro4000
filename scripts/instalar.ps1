@@ -1,6 +1,8 @@
-﻿# Instalador da AUPRO4000 no Windows (chamado pelo instalar.bat, na raiz do pacote ou do projeto). Por componentes:
+﻿# Instalador da AUPRO4000 no Windows (chamado pelo instalar.bat, na raiz do pacote ou do projeto).
 #
-#   -Servidor (padrão)  Loja, MES, gateway e banco instalados direto no Windows, sem Docker, como serviços:
+#   Sem opção: a instalação COMPLETA do PC do equipamento (tudo no mesmo PC, uma janela de administrador só):
+#   Loja, MES, gateway e banco direto no Windows, sem Docker, como serviços, o supervisório BlueplantX e os atalhos
+#   na área de trabalho:
 #     1. confere o pacote (runtime\node, runtime\mariadb, runtime\winsw, app; gerado por scripts\montar-pacote.ps1)
 #     2. configuração em C:\ProgramData\AUPRO4000\config\aupro4000.env (portas e senhas do banco geradas na
 #        primeira vez; só administradores leem). Rodar de novo mantém a configuração e o banco
@@ -10,11 +12,22 @@
 #        usuários pelo docker\banco\01-bases.sql, com as senhas da configuração
 #     6. serviços AUPRO4000-Gateway, AUPRO4000-MES e AUPRO4000-Loja (WinSW; partida automática, depois do banco,
 #        reinício em falha, logs em C:\ProgramData\AUPRO4000\logs)
-#     7. firewall (portas da Loja e do MES, perfis Domínio, Privado e Público) e endereços
-#     Pede administrador uma vez, no início (janela do Windows).
-#   -Supervisorio      supervisório BlueplantX (scripts\instalar-supervisorio.ps1, com -ServidorLojaMes,
-#                      -SemServico e -Substituir repassados)
-#   -Docker            o modo antigo: docker compose up -d --build na pasta do projeto (precisa do Docker Desktop)
+#     7. firewall (portas da Loja e do MES, perfis Domínio, Privado e Público)
+#     8. supervisório BlueplantX (scripts\instalar-supervisorio.ps1 com -JuntoComLojaMes: solução, atalho na
+#        Inicialização de todos os usuários que sobe o Runtime e abre as telas, firewall da porta 3101; sem serviço do
+#        Windows, porque sem licença de Runtime o BlueplantX não roda como serviço). Sem o BlueplantX 10.1 instalado,
+#        pula e avisa: depois de instalá-lo, basta rodar o instalar.bat de novo
+#     9. atalhos na área de trabalho pública (todos os usuários): AUPRO4000 Loja, AUPRO4000 MES e AUPRO4000
+#        Supervisório (este, só com o supervisório instalado), com os ícones de C:\Program Files\AUPRO4000\icones
+#    10. endereços
+#     Pede administrador uma vez, no início (janela do Windows). Rodar de novo atualiza e não duplica nada.
+#   -SemSupervisorio   só Loja, MES, gateway e banco (e os atalhos da Loja e do MES)
+#   -SoSupervisorio    só o supervisório, num PC separado (scripts\instalar-supervisorio.ps1, com -ServidorLojaMes,
+#                      -PortaLoja/-PortaMes, -ComServico, -SemFirewall, -SemAtalhos e -Substituir repassados).
+#                      -Supervisorio é o nome antigo
+#   -Docker            o modo antigo: docker compose up -d --build na pasta do projeto (precisa do Docker Desktop;
+#                      sem supervisório e sem atalhos)
+#   -Servidor          nome antigo da instalação sem opção (aceito, não muda nada)
 #
 # Parâmetros:
 #   -PortaLoja <n>, -PortaMes <n>  portas (ordem: parâmetro > configuração da instalação > .env > 8080/8081).
@@ -24,15 +37,23 @@
 #                                  C:\ProgramData\AUPRO4000\backup\<data-hora>, para os contêineres (docker compose
 #                                  down, sem apagar o volume) e importa as bases no MariaDB
 #   -Restaurar <pasta>             (-Servidor) importa loja.sql e mes.sql dessa pasta no MariaDB (substitui as bases)
-#   -SemFirewall                   não mexe no firewall
+#   -SemFirewall                   não mexe no firewall (nem no da Loja/MES nem no do supervisório)
+#   -ComServico                    Runtime do supervisório como serviço do Windows (só com a licença de Runtime;
+#                                  padrão: sobe na sessão do usuário, pelo atalho da Inicialização). -SemServico: aceito
+#   -Substituir                    troca a solução do supervisório sem perguntar (a antiga é guardada com data e hora)
+#   -SemAtalhos                    não cria os atalhos na área de trabalho
 #   -SoFirewall                    só o firewall (uso interno do -Docker, como administrador)
 #   -WhatIf                        só mostra o que seria feito
-#   -Elevado, -Log                 uso interno (a janela de administrador)
+#   -PastaAtalhos <pasta>          uso interno (testes): outra pasta para os atalhos
+#   -ManterSolucao, -Elevado, -Log uso interno (a janela de administrador)
 #
-# Códigos de saída: 0 instalado e respondendo; 1 erro (ou Loja/MES não responderam); 2 permissão negada.
+# Códigos de saída: 0 instalado e respondendo; 1 erro (ou Loja/MES não responderam, ou o supervisório falhou);
+# 2 permissão negada; 3 Loja e MES instalados, supervisório pendente (BlueplantX não instalado).
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
   [switch]$Servidor,
+  [switch]$SemSupervisorio,
+  [switch]$SoSupervisorio,
   [switch]$Supervisorio,
   [switch]$Docker,
   [int]$PortaLoja,
@@ -43,8 +64,12 @@ param(
   [switch]$SemFirewall,
   [switch]$SoFirewall,
   [string]$ServidorLojaMes = '',
+  [switch]$ComServico,
   [switch]$SemServico,
   [switch]$Substituir,
+  [switch]$SemAtalhos,
+  [string]$PastaAtalhos = '',
+  [switch]$ManterSolucao,
   [switch]$Elevado,
   [string]$Log = ''
 )
@@ -85,16 +110,24 @@ function Resolver-Portas($fontes) {
   return @($loja, $mes)
 }
 
-$modos = @($Servidor, $Supervisorio, $Docker, $SoFirewall | Where-Object { $_ })
-if ($modos.Count -gt 1) { Escrever-Erro 'escolha um modo só: -Servidor, -Supervisorio, -Docker (ou -SoFirewall).'; exit 1 }
+if ($Supervisorio) { $SoSupervisorio = [switch]$true }   # nome antigo
+$modos = @($SoSupervisorio, $Docker, $SoFirewall | Where-Object { $_ })
+if ($modos.Count -gt 1) { Escrever-Erro 'escolha um modo só: sem opção (tudo), -SoSupervisorio, -Docker (ou -SoFirewall).'; exit 1 }
+if ($SemSupervisorio -and $modos.Count) { Escrever-Erro '-SemSupervisorio vale só para a instalação sem opção (tudo no PC do equipamento).'; exit 1 }
+if ($ServidorLojaMes -and -not $SoSupervisorio) {
+  Escrever-Erro '-ServidorLojaMes é para o supervisório num PC separado: use instalar.bat -SoSupervisorio -ServidorLojaMes <ip>.'; exit 1
+}
 
 # =================================================================================================================
-# -Supervisorio: o instalador do supervisório, sem repetir nada aqui
-if ($Supervisorio) {
+# -SoSupervisorio: o instalador do supervisório, sem repetir nada aqui (PC separado da Loja/MES)
+if ($SoSupervisorio) {
   $argumentos = @{}
   if ($ServidorLojaMes) { $argumentos.ServidorLojaMes = $ServidorLojaMes }
-  if ($SemServico) { $argumentos.SemServico = $true }
+  if ($null -ne $parametroLoja) { $argumentos.PortaLoja = $parametroLoja }
+  if ($null -ne $parametroMes) { $argumentos.PortaMes = $parametroMes }
+  if ($ComServico) { $argumentos.ComServico = $true }
   if ($SemFirewall) { $argumentos.SemFirewall = $true }
+  if ($SemAtalhos) { $argumentos.SemAtalhos = $true }
   if ($Substituir) { $argumentos.Substituir = $true }
   if ($simular) { $argumentos.WhatIf = $true }
   & (Join-Path $PSScriptRoot 'instalar-supervisorio.ps1') @argumentos
@@ -125,7 +158,7 @@ if ($SoFirewall) {
 # -Docker: o modo antigo
 if ($Docker) {
   Write-Host 'AUPRO4000: instalação da Loja e do MES (Docker)' -ForegroundColor White
-  if ($simular) { Escrever-Erro 'no modo -Docker, o -WhatIf só vale junto com -SoFirewall.'; exit 1 }
+  if ($simular) { Write-Host '(simulação: o Docker não é iniciado e nada é criado nem subido)' -ForegroundColor DarkCyan }
   if (-not (Test-Path (Join-Path $raiz 'docker-compose.yml'))) {
     Escrever-Erro 'o modo -Docker roda na pasta do projeto (com o docker-compose.yml); este pacote é da instalação nativa.'
     exit 1
@@ -136,22 +169,28 @@ if ($Docker) {
   }
 
   Escrever-Passo '1. Docker Desktop'
-  $docker = Get-Command docker -ErrorAction SilentlyContinue
+  $comandoDocker = Get-Command docker -ErrorAction SilentlyContinue
   $dockerDesktop = Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe'
-  if (-not $docker -and -not (Test-Path $dockerDesktop)) {
+  if ($simular -and -not $comandoDocker -and -not (Test-Path $dockerDesktop)) {
+    Escrever-Aviso 'o Docker Desktop não está instalado (a instalação real pararia aqui).'
+  } elseif (-not $comandoDocker -and -not (Test-Path $dockerDesktop)) {
     Escrever-Erro 'o Docker Desktop não está instalado.'
     Write-Host '   Baixe em https://www.docker.com/products/docker-desktop/ , instale (com WSL 2),'
     Write-Host '   reinicie o PC, abra o Docker Desktop uma vez e rode o instalar.bat -Docker de novo.'
     Write-Host '   (Sem Docker, use a instalação nativa: o pacote do scripts\montar-pacote.ps1 e o instalar.bat.)'
     exit 1
   }
-  if (-not $docker) { $env:Path += ";$(Join-Path $env:ProgramFiles 'Docker\Docker\resources\bin')" }
+  if (-not $comandoDocker) { $env:Path += ";$(Join-Path $env:ProgramFiles 'Docker\Docker\resources\bin')" }
   function Testar-Docker {
     $ErrorActionPreference = 'Continue'
     docker info --format '{{.ServerVersion}}' *> $null
     return ($LASTEXITCODE -eq 0)
   }
-  if (-not (Testar-Docker)) {
+  if ($simular) {
+    if ($comandoDocker -or (Test-Path $dockerDesktop)) {
+      if (Testar-Docker) { Escrever-Ok 'Docker rodando' } else { Escrever-Simulacao 'o Docker está parado: iniciaria o Docker Desktop e esperaria até 4 minutos' }
+    }
+  } elseif (-not (Testar-Docker)) {
     if (-not (Test-Path $dockerDesktop)) {
       Escrever-Erro 'o Docker não responde e o Docker Desktop não foi encontrado. Abra o Docker e tente de novo.'
       exit 1
@@ -167,10 +206,11 @@ if ($Docker) {
       Start-Sleep -Seconds 5
     }
   }
-  Escrever-Ok 'Docker rodando'
+  if (-not $simular) { Escrever-Ok 'Docker rodando' }
 
   Escrever-Passo '2. Configuração (.env)'
   if (Test-Path '.env') { Escrever-Ok '.env já existe (mantido)' }
+  elseif ($simular) { Escrever-Simulacao 'criaria o .env a partir do .env.example' }
   else { Copy-Item '.env.example' '.env'; Escrever-Ok '.env criado a partir do .env.example' }
   try {
     $portas = Resolver-Portas @(@{ Nome = 'variável de ambiente'; Valores = @{ PORTA_LOJA = $env:PORTA_LOJA; PORTA_MES = $env:PORTA_MES } },
@@ -184,6 +224,14 @@ if ($Docker) {
   Write-Host "   Loja na porta $portaLoja ($($portas[0].Origem)), MES na porta $portaMes ($($portas[1].Origem))"
 
   Escrever-Passo '3. Subindo os contêineres (a primeira vez demora alguns minutos)'
+  if ($simular) {
+    Escrever-Simulacao "docker compose up -d --build (projeto $PROJETO_COMPOSE) e esperaria /api/saude do MES e da Loja"
+    Escrever-Passo '4. Firewall do Windows (acesso dos outros computadores)'
+    if ($SemFirewall) { Write-Host '   Pulado (-SemFirewall).' } else { Liberar-Firewall $portaLoja $portaMes -simular }
+    Escrever-Passo '5. Endereços'
+    Mostrar-Enderecos $portaLoja $portaMes
+    exit 0
+  }
   $ErrorActionPreference = 'Continue'
   docker compose up -d --build
   $codigo = $LASTEXITCODE
@@ -235,7 +283,8 @@ $ehPacote = (Test-Path (Join-Path $origemPacote 'runtime\node\node.exe')) -and (
   (Test-Path (Join-Path $origemPacote 'runtime\winsw\WinSW-x64.exe')) -and (Test-Path (Join-Path $origemPacote 'app\apps\mes\api\main.ts'))
 
 if (-not $Elevado) {
-  Write-Host 'AUPRO4000: instalação da Loja e do MES (serviços do Windows)' -ForegroundColor White
+  if ($SemSupervisorio) { Write-Host 'AUPRO4000: instalação da Loja e do MES (serviços do Windows, sem o supervisório)' -ForegroundColor White }
+  else { Write-Host 'AUPRO4000: instalação completa do PC do equipamento (Loja, MES, banco e supervisório BlueplantX)' -ForegroundColor White }
   if ($simular) { Write-Host '(simulação: nada será copiado, criado nem instalado)' -ForegroundColor DarkCyan }
   if (-not $ehPacote) {
     Escrever-Erro 'esta pasta não é um pacote de instalação (faltam runtime\node, runtime\mariadb, runtime\winsw ou app).'
@@ -250,6 +299,23 @@ if (-not $Elevado) {
     Escrever-Erro "não achei loja.sql nem mes.sql em '$Restaurar'."; exit 1
   }
   if ($MigrarDoDocker -and $Restaurar) { Escrever-Erro 'use -MigrarDoDocker ou -Restaurar, não os dois.'; exit 1 }
+  if (-not $SemSupervisorio) {
+    if (-not (BlueplantX-Instalado)) {
+      Escrever-Aviso "o BlueplantX 10.1 não está instalado neste PC ($PASTA_BLUEPLANT_BP)."
+      Write-Host '   A Loja, o MES e o banco são instalados agora; o supervisório fica para depois: instale o BlueplantX'
+      Write-Host '   e rode o instalar.bat de novo (ele completa o que faltar, sem mexer no resto).'
+    } elseif (-not $Substituir -and -not $ManterSolucao -and -not $simular) {
+      # a pergunta fica aqui, nesta janela: a de administrador roda minimizada
+      $origemSolucao = Join-Path $raiz 'supervisorio\AUPRO4000_Supervisorio.dbsln'
+      if ((Test-Path -LiteralPath $origemSolucao) -and (Test-Path -LiteralPath $ARQUIVO_SOLUCAO_SUPERVISORIO) -and
+        (Get-FileHash -LiteralPath $origemSolucao).Hash -ne (Get-FileHash -LiteralPath $ARQUIVO_SOLUCAO_SUPERVISORIO).Hash) {
+        Escrever-Aviso "já existe outra versão da solução do supervisório em $ARQUIVO_SOLUCAO_SUPERVISORIO."
+        $r = Read-Host '   Substituir pela do pacote? A atual é guardada com data e hora. (S/N)'
+        if ($r -match '^[sS]') { $PSBoundParameters['Substituir'] = $true; $Substituir = [switch]$true }
+        else { $PSBoundParameters['ManterSolucao'] = $true; $ManterSolucao = [switch]$true }
+      }
+    }
+  }
   if (-not $simular -and -not (Testar-Admin)) {
     if ($Restaurar) { $PSBoundParameters['Restaurar'] = (Resolve-Path $Restaurar).Path }
     $argumentos = Argumentos-De $PSBoundParameters @('Elevado', 'Log', 'WhatIf')
@@ -390,7 +456,7 @@ try {
   if ($mesmaPasta) {
     Escrever-Ok 'rodando da pasta instalada: nada a copiar'
   } elseif ($simular) {
-    Escrever-Simulacao "copiaria app, runtime\node, runtime\winsw, scripts, supervisório e manuais para $Destino"
+    Escrever-Simulacao "copiaria app, runtime\node, runtime\winsw, scripts, supervisório, ícones e manuais para $Destino"
     if ($trocarMariadb) { Escrever-Simulacao "copiaria o MariaDB $versaoMariadb (instalado: '$versaoMariadbInstalada')" }
   } else {
     New-Item -ItemType Directory -Force -Path $Destino | Out-Null
@@ -407,7 +473,7 @@ try {
       Espelhar (Join-Path $origemPacote 'runtime\mariadb') (Join-Path $Destino 'runtime\mariadb')
       Escrever-Ok "MariaDB $versaoMariadb copiado"
     }
-    foreach ($pasta in @('scripts', 'supervisorio', 'manuais')) {
+    foreach ($pasta in @('scripts', 'supervisorio', 'icones', 'manuais')) {
       if (Test-Path (Join-Path $origemPacote $pasta)) { Espelhar (Join-Path $origemPacote $pasta) (Join-Path $Destino $pasta) }
     }
     Get-ChildItem -LiteralPath $origemPacote -File | Where-Object { $_.Extension -in '.bat', '.txt' } |
@@ -634,13 +700,57 @@ $envXml
   if ($SemFirewall) { Write-Host '   Pulado (-SemFirewall).' }
   else { Liberar-Firewall $portaLoja $portaMes -simular:$simular }
 
-  Escrever-Passo '8. Endereços'
+  # ------------------------------------------------------------------------------------------------------------
+  Escrever-Passo '8. Supervisório BlueplantX'
+  $supervisorioOk = $false; $supervisorioPendente = $false; $supervisorioFalhou = $false
+  if ($SemSupervisorio) {
+    Write-Host '   Pulado (-SemSupervisorio).'
+  } elseif (-not (BlueplantX-Instalado)) {
+    Escrever-Aviso "o BlueplantX 10.1 não está instalado ($PASTA_BLUEPLANT_BP): supervisório não instalado."
+    Write-Host '   Instale o BlueplantX 10.1.5 (Altus), ative a licença de Runtime e rode o instalar.bat de novo.'
+    $supervisorioPendente = $true
+  } else {
+    $argumentos = @{ JuntoComLojaMes = $true; Passo = '8'; PortaLoja = $portaLoja; PortaMes = $portaMes }
+    foreach ($k in @('ComServico', 'SemFirewall', 'Substituir', 'ManterSolucao')) {
+      if ((Get-Variable -Name $k -ValueOnly)) { $argumentos[$k] = $true }
+    }
+    if ($simular) { $argumentos.WhatIf = $true }
+    & (Join-Path $PSScriptRoot 'instalar-supervisorio.ps1') @argumentos
+    if ($LASTEXITCODE -eq 0) { $supervisorioOk = $true } else { $supervisorioFalhou = $true }
+  }
+
+  # ------------------------------------------------------------------------------------------------------------
+  Escrever-Passo '9. Atalhos na área de trabalho'
+  if ($SemAtalhos) {
+    Write-Host '   Pulado (-SemAtalhos).'
+  } else {
+    $pastaAtalhosFinal = if ($PastaAtalhos) { $PastaAtalhos } else { [Environment]::GetFolderPath('CommonDesktopDirectory') }
+    $pastaIcones = Join-Path $Destino 'icones'
+    if ($simular -and -not (Test-Path -LiteralPath $pastaIcones)) { $pastaIcones = Join-Path $origemPacote 'icones' }
+    # Supervisório: instalado agora ou antes (o script de abertura está lá); sem ele, o atalho não é criado
+    $abrirSupervisorio = Join-Path $PASTA_APOIO_SUPERVISORIO 'abrir-supervisorio.ps1'
+    if (-not ($supervisorioOk -or (Test-Path -LiteralPath $abrirSupervisorio))) { $abrirSupervisorio = $null }
+    Criar-Atalhos $pastaAtalhosFinal $pastaIcones "http://localhost:$portaLoja/" "http://localhost:$portaMes/" $abrirSupervisorio -simular:$simular
+  }
+
+  Escrever-Passo '10. Endereços'
   Mostrar-Enderecos $portaLoja $portaMes
+  if ($supervisorioOk) { Write-Host '   Supervisório:  telas pelo atalho AUPRO4000 Supervisório; navegador http://localhost:3101/html5/' }
   Write-Host ''
-  Write-Host '   Abrir no navegador: abrir.bat     Parar: parar.bat     Desinstalar: desinstalar.bat (os dados ficam)'
+  Write-Host '   Abrir: atalhos na área de trabalho ou abrir.bat     Parar: parar.bat     Desinstalar: desinstalar.bat (os dados ficam)'
   Write-Host "   Os serviços sobem sozinhos com o Windows. Logs: $PASTA_LOGS"
   if ($pastaBackupMigracao) { Write-Host "   Backup do Docker: $pastaBackupMigracao (o volume do Docker também ficou guardado)" }
+  if ($supervisorioPendente) {
+    Write-Host ''
+    Escrever-Aviso 'falta o supervisório: instale o BlueplantX 10.1.5 e rode o instalar.bat de novo.'
+  }
+  if ($supervisorioFalhou) {
+    Write-Host ''
+    Escrever-Erro 'o supervisório não ficou instalado por completo (veja o passo 8). A Loja e o MES estão instalados; corrija e rode o instalar.bat de novo.'
+  }
   if (-not $simular -and -not ($okLoja -and $okMes)) { $codigoFinal = 1 }
+  elseif ($supervisorioFalhou) { $codigoFinal = 1 }
+  elseif ($supervisorioPendente -and -not $simular) { $codigoFinal = 3 }
 } catch {
   Escrever-Erro $_.Exception.Message
   $codigoFinal = 1

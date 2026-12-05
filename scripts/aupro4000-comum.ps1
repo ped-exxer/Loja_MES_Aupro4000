@@ -14,6 +14,15 @@ $SERVICO_MES = 'AUPRO4000-MES'
 $SERVICO_LOJA = 'AUPRO4000-Loja'
 $SERVICOS_APP = @($SERVICO_LOJA, $SERVICO_MES, $SERVICO_GATEWAY)      # ordem de parar
 $PROJETO_COMPOSE = 'loja-mes-aupro4000'
+# Supervisório BlueplantX (Altus) e atalhos da área de trabalho
+$PASTA_BLUEPLANT = 'C:\Program Files\Altus\BlueplantX'
+$PASTA_BLUEPLANT_BP = Join-Path $PASTA_BLUEPLANT 'bp-10'
+$PASTA_APOIO_SUPERVISORIO = 'C:\Users\Public\Documents\Blueplant\AUPRO4000'   # abrir-supervisorio.ps1 (usado pelos atalhos)
+$SERVICO_SUPERVISORIO = 'TStartup-AUPRO4000_Supervisorio'
+$ARQUIVO_SOLUCAO_SUPERVISORIO = 'C:\Users\Public\Documents\Blueplant\Solutions\AUPRO4000_Supervisorio.dbsln'
+$ATALHO_LOJA = 'AUPRO4000 Loja.url'
+$ATALHO_MES = 'AUPRO4000 MES.url'
+$ATALHO_SUPERVISORIO = 'AUPRO4000 Supervisório.lnk'
 
 function Escrever-Passo($texto) { Write-Host ''; Write-Host "== $texto" -ForegroundColor Cyan }
 function Escrever-Ok($texto) { Write-Host "   OK: $texto" -ForegroundColor Green }
@@ -193,6 +202,62 @@ function Esperar-Http($nome, $url, $minutos = 3) {
     } catch { }
     if ((Get-Date) -gt $limite) { Escrever-Erro "$nome não respondeu em $url"; return $false }
     Start-Sleep -Seconds 2
+  }
+}
+
+function BlueplantX-Instalado { return (Test-Path -LiteralPath (Join-Path $PASTA_BLUEPLANT_BP 'TRichClient.exe')) }
+
+# Atalhos na área de trabalho ($pasta): Loja e MES (.url, abrem no navegador padrão) e Supervisório (.lnk, abre as
+# telas do BlueplantX pelo $abrirSupervisorio). Sem URL ou sem script, aquele atalho não é criado (e um antigo sai).
+# Ícones de $pastaIcones (loja.ico, mes.ico, supervisorio.ico), se existirem. Rodar de novo recria (não duplica).
+function Criar-Atalhos($pasta, $pastaIcones, $urlLoja, $urlMes, $abrirSupervisorio, [switch]$simular) {
+  $atalhos = @(
+    @{ Nome = $ATALHO_LOJA; Url = $urlLoja; Icone = 'loja.ico' },
+    @{ Nome = $ATALHO_MES; Url = $urlMes; Icone = 'mes.ico' },
+    @{ Nome = $ATALHO_SUPERVISORIO; Script = $abrirSupervisorio; Icone = 'supervisorio.ico' }
+  )
+  if (-not $simular) { New-Item -ItemType Directory -Force -Path $pasta | Out-Null }
+  foreach ($a in $atalhos) {
+    $caminho = Join-Path $pasta $a.Nome
+    $titulo = $a.Nome -replace '\.(url|lnk)$', ''
+    $icone = if ($pastaIcones) { Join-Path $pastaIcones $a.Icone } else { '' }
+    $temIcone = $icone -and (Test-Path -LiteralPath $icone)
+    $destino = if ($a.Contains('Url')) { $a.Url } else { $a.Script }
+    if (-not $destino) {
+      if (Test-Path -LiteralPath $caminho) {
+        if ($simular) { Escrever-Simulacao "o atalho '$titulo' seria removido" } else { Remove-Item -LiteralPath $caminho -Force }
+      }
+      continue
+    }
+    if ($simular) { Escrever-Simulacao "atalho '$titulo' em $pasta -> $destino$(if ($temIcone) { " (ícone $icone)" })"; continue }
+    if ($a.Contains('Url')) {
+      $linhas = @('[InternetShortcut]', "URL=$destino")
+      if ($temIcone) { $linhas += "IconFile=$icone"; $linhas += 'IconIndex=0' }
+      # .url é um INI em ANSI (o Windows não lê UTF-8 nele)
+      [IO.File]::WriteAllLines($caminho, [string[]]$linhas, [Text.Encoding]::Default)
+    } else {
+      $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+      $w = New-Object -ComObject WScript.Shell
+      $l = $w.CreateShortcut($caminho)
+      $l.TargetPath = $ps
+      $l.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$destino`""
+      $l.WorkingDirectory = Split-Path -Parent $destino
+      $l.Description = 'Abre as telas do supervisório BlueplantX da AUPRO4000'
+      $l.WindowStyle = 7
+      if ($temIcone) { $l.IconLocation = "$icone,0" }
+      $l.Save()
+    }
+    Escrever-Ok "atalho '$titulo' -> $destino"
+  }
+}
+
+function Remover-Atalhos($pasta, [switch]$simular) {
+  foreach ($nome in @($ATALHO_LOJA, $ATALHO_MES, $ATALHO_SUPERVISORIO)) {
+    $caminho = Join-Path $pasta $nome
+    if (-not (Test-Path -LiteralPath $caminho)) { continue }
+    if ($simular) { Escrever-Simulacao "o atalho $caminho seria removido"; continue }
+    Remove-Item -LiteralPath $caminho -Force
+    Escrever-Ok "atalho removido: $caminho"
   }
 }
 

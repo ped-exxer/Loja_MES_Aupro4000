@@ -1,30 +1,48 @@
-﻿# Instalador do supervisório BlueplantX da AUPRO4000 no PC da bancada (chamado pelo instalar-supervisorio.bat e pelo
-# instalar.bat -Supervisorio).
-# Este PC precisa só do BlueplantX 10.1 e da rede até o CLP; a Loja e o MES ficam no PC servidor (serviços do Windows) e são
-# abertos pelo navegador. Também serve para o caso "mesmo PC" (Loja/MES e supervisório juntos).
+﻿# Instalador do supervisório BlueplantX da AUPRO4000. Chamado pelo instalar.bat: na instalação completa do PC do
+# equipamento (Loja, MES e supervisório no mesmo PC, com -JuntoComLojaMes, já como administrador) e no
+# instalar.bat -SoSupervisorio (PC separado, só o supervisório; também pelo instalar-supervisorio.bat).
+# Este PC precisa do BlueplantX 10.1 e da rede até o CLP.
 #   1. confere o BlueplantX 10.1 (C:\Program Files\Altus\BlueplantX\bp-10) e lembra da licença de Runtime
 #   2. copia a solução (supervisorio\AUPRO4000_Supervisorio.dbsln) para a pasta de soluções do BlueplantX;
 #      se já houver uma diferente, pergunta e guarda a antiga com data e hora
-#   3. partida automática: serviço do Windows TStartup-AUPRO4000_Supervisorio (perfil Production, porta 3101) e
-#      atalho do cliente (telas) na Inicialização do usuário; com -SemServico, só um atalho que roda o TStartup
+#   3. partida automática (padrão, sem serviço): atalho na Inicialização (de todos os usuários com -JuntoComLojaMes;
+#      senão, do usuário) que roda o abrir-supervisorio.ps1: sobe o Runtime (TStartup, perfil Production, porta 3101)
+#      na sessão do usuário e abre as telas. Funciona sem licença de Runtime (avaliação: o Runtime para a cada ~4 h;
+#      reabre-se pelo atalho da área de trabalho). Um serviço TStartup-AUPRO4000_Supervisorio de instalação anterior
+#      é removido. Com -ComServico (só com licença): o Runtime vira serviço do Windows e o atalho só abre as telas;
+#      se o serviço não abrir a porta em 90 s, volta para o modo sem serviço.
+#      Sozinho (-SoSupervisorio): também os atalhos na área de trabalho do usuário (Supervisório; Loja e MES com
+#      -ServidorLojaMes)
 #   4. libera a porta 3101 no Firewall do Windows (clientes de outros PCs e cliente HTML5; perfis Domínio, Privado e Público)
 #   5. testa a rede até o CLP (10.0.100.20, porta 102)
-#   6. mostra como abrir o supervisório e os endereços da Loja e do MES
+#   6. mostra como abrir o supervisório (e, sozinho, os endereços da Loja e do MES)
 # Os passos 3 (serviço) e 4 pedem administrador (janela do Windows); o resto roda com o usuário.
 #
 # Parâmetros:
-#   -ServidorLojaMes <ip>  IP do PC da Loja/MES: mostra http://<ip>:8080 e :8081 e testa se respondem
-#   -SemServico            sem serviço: atalho do TStartup na Inicialização (o supervisório sobe quando o usuário entra)
-#   -SemFirewall           não mexe no firewall
-#   -Substituir            substitui a solução existente sem perguntar (a antiga é guardada com data e hora)
-#   -WhatIf                só mostra o que seria feito (nada é copiado, criado nem instalado)
-#   -SoAdmin               uso interno: só a parte de administrador (o próprio instalador se chama assim)
+#   -ServidorLojaMes <ip>          IP do PC da Loja/MES: mostra http://<ip>:8080 e :8081 e testa se respondem
+#   -PortaLoja <n>, -PortaMes <n>  portas da Loja e do MES nesse PC (padrão 8080 e 8081)
+#   -ComServico                    Runtime como serviço do Windows (sobe antes do login; precisa da licença de Runtime)
+#   -SemFirewall                   não mexe no firewall
+#   -SemAtalhos                    não cria atalhos na área de trabalho
+#   -Substituir                    substitui a solução existente sem perguntar (a antiga é guardada com data e hora)
+#   -WhatIf                        só mostra o que seria feito (nada é copiado, criado nem instalado)
+#   -SemServico                    aceito (é o padrão)
+#   -JuntoComLojaMes, -ManterSolucao, -Passo, -SoAdmin, -Solucao   uso interno (instalar.ps1 e a parte de administrador)
+#
+# Códigos de saída: 0 instalado; 1 erro (ou BlueplantX não instalado).
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
   [string]$ServidorLojaMes = '',
+  [int]$PortaLoja = 8080,
+  [int]$PortaMes = 8081,
+  [switch]$ComServico,
   [switch]$SemServico,
   [switch]$SemFirewall,
+  [switch]$SemAtalhos,
   [switch]$Substituir,
+  [switch]$JuntoComLojaMes,
+  [switch]$ManterSolucao,
+  [string]$Passo = '',
   [switch]$SoAdmin,
   [string]$Solucao = ''
 )
@@ -33,35 +51,32 @@ $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
 $simular = [bool]$WhatIfPreference
 $WhatIfPreference = $false   # a simulação é feita pelo próprio script (evita os "What if" dos cmdlets)
+. (Join-Path $PSScriptRoot 'aupro4000-comum.ps1')
+# Padrão: sem serviço (sem licença de Runtime, o BlueplantX não roda como serviço). -SoAdmin recebe -SemServico direto.
+if (-not $SoAdmin) { $SemServico = [switch](-not $ComServico) }
+if ($Passo) {
+  # dentro da instalação completa: "== 8.1. BlueplantX"
+  function Escrever-Passo($texto) { Write-Host ''; Write-Host "== $Passo.$texto" -ForegroundColor Cyan }
+}
 
 $nomeSolucao = 'AUPRO4000_Supervisorio'
-$nomeServico = "TStartup-$nomeSolucao"
+$nomeServico = $SERVICO_SUPERVISORIO
 $porta = 3101                       # perfil Production (cliente Rich, cliente HTML5 e MCP do Runtime)
 $ipClp = '10.0.100.20'
 $portaClp = 102
-$pastaBlueplant = 'C:\Program Files\Altus\BlueplantX'
-$pastaBp = Join-Path $pastaBlueplant 'bp-10'
-$pastaSolucoes = 'C:\Users\Public\Documents\Blueplant\Solutions'
-$pastaApoio = 'C:\Users\Public\Documents\Blueplant\AUPRO4000'   # script que abre o cliente (usado pelo atalho)
+$pastaBlueplant = $PASTA_BLUEPLANT
+$pastaBp = $PASTA_BLUEPLANT_BP
+$pastaApoio = $PASTA_APOIO_SUPERVISORIO   # script que abre o cliente (usado pelos atalhos)
 $origem = Join-Path $raiz "supervisorio\$nomeSolucao.dbsln"
-$destino = Join-Path $pastaSolucoes "$nomeSolucao.dbsln"
+$destino = $ARQUIVO_SOLUCAO_SUPERVISORIO
 if ($Solucao) { $destino = $Solucao }
 $tstartup = Join-Path $pastaBp 'net10.0\TStartup.exe'          # a solução é .NET 10
 $trichclient = Join-Path $pastaBp 'TRichClient.exe'
 $tmanage = Join-Path $pastaBlueplant 'TManageServices.exe'
-$nomeAtalho = 'AUPRO4000 Supervisório.lnk'
+$nomeAtalho = $ATALHO_SUPERVISORIO
 $regraFirewall = 'AUPRO4000-Supervisorio'
-
-function Escrever-Passo($texto) { Write-Host ''; Write-Host "== $texto" -ForegroundColor Cyan }
-function Escrever-Ok($texto) { Write-Host "   OK: $texto" -ForegroundColor Green }
-function Escrever-Simulacao($texto) { Write-Host "   simulação: $texto" -ForegroundColor DarkCyan }
-function Escrever-Aviso($texto) { Write-Host "   ATENÇÃO: $texto" -ForegroundColor Yellow }
-function Escrever-Erro($texto) { Write-Host "   ERRO: $texto" -ForegroundColor Red }
-
-function Testar-Admin {
-  $id = [Security.Principal.WindowsIdentity]::GetCurrent()
-  return ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-}
+$esperaServico = 90                 # segundos esperando o Runtime do serviço abrir a porta
+$CODIGO_SEM_SERVICO = 4             # -SoAdmin: o serviço não subiu (sem licença?) e foi removido
 
 # Porta TCP aberta em até $ms milissegundos (mais rápido que o Test-NetConnection quando não há resposta).
 function Testar-Porta($ip, $p, $ms = 3000) {
@@ -77,7 +92,7 @@ function Runtime-Escutando { return [bool](Get-NetTCPConnection -LocalPort $port
 
 # ---------------------------------------------------------------------------------------------------------------
 # Parte de administrador: firewall e serviço. Roda direto (se já for administrador) ou numa janela elevada.
-function Liberar-Firewall {
+function Liberar-Firewall-Supervisorio {
   $existente = Get-NetFirewallRule -Name $regraFirewall -ErrorAction SilentlyContinue
   if ($simular) {
     if ($existente) { Escrever-Simulacao "a regra '$regraFirewall' seria atualizada (entrada, TCP $porta, Domínio, Privado e Público)" }
@@ -121,8 +136,8 @@ function Remover-Servico {
 function Instalar-Servico {
   if ($simular) {
     Escrever-Simulacao "TManageServices.exe /installtstartup /solution:`"$destino`" /silent  (serviço '$nomeServico', perfil Production)"
-    Escrever-Simulacao "o serviço seria iniciado e o instalador esperaria a porta $porta"
-    return
+    Escrever-Simulacao "o serviço seria iniciado e o instalador esperaria a porta $porta (até $esperaServico s; sem resposta, cairia para o modo sem serviço)"
+    return $true
   }
   # Refazer a instalação reinstala o serviço (o caminho da solução pode ter mudado).
   Remover-Servico
@@ -132,37 +147,50 @@ function Instalar-Servico {
   Set-Service -Name $nomeServico -StartupType Automatic
   if ($s.Status -ne 'Running') { Start-Service -Name $nomeServico }
   Escrever-Ok "serviço '$nomeServico' instalado (automático) e iniciado"
-  $limite = (Get-Date).AddMinutes(2)
+  # Sem licença de Runtime (avaliação), o BlueplantX não sobe como serviço (sessão 0, sem como mostrar o aviso da
+  # licença): a porta nunca abre. Espera curta; sem resposta, quem chamou cai para o modo sem serviço.
+  Write-Host "   esperando o Runtime abrir a porta $porta (até $esperaServico s)..."
+  $limite = (Get-Date).AddSeconds($esperaServico)
   while (-not (Runtime-Escutando)) {
-    if ((Get-Date) -gt $limite) { throw "o serviço iniciou, mas a porta $porta não abriu em 2 minutos (veja os TraceLogs)" }
+    if ((Get-Date) -gt $limite -or (Get-Service -Name $nomeServico).Status -eq 'Stopped') { return $false }
     Start-Sleep -Seconds 3
   }
   Escrever-Ok "Runtime no ar (porta $porta)"
+  return $true
 }
 
 if ($SoAdmin) {
   try {
     if (-not $simular -and -not (Testar-Admin)) { throw 'é preciso rodar como administrador.' }
-    if (-not $SemFirewall) { Escrever-Passo 'Firewall do Windows'; Liberar-Firewall }
+    if (-not $SemFirewall) { Escrever-Passo 'Firewall do Windows'; Liberar-Firewall-Supervisorio }
     Escrever-Passo 'Serviço do Windows'
-    if ($SemServico) { Remover-Servico } else { Instalar-Servico }
-    if (-not $simular) { Start-Sleep -Seconds 3 }
+    if ($SemServico) { Remover-Servico }
+    elseif (-not (Instalar-Servico)) {
+      Escrever-Aviso "o Runtime não subiu como serviço (a porta $porta não abriu em $esperaServico s). Sem licença de Runtime, o BlueplantX não roda como serviço."
+      Write-Host '   O serviço sai e o supervisório passa a subir na sessão do usuário, pelo atalho da Inicialização.'
+      Remover-Servico
+      if (-not $JuntoComLojaMes) { Start-Sleep -Seconds 5 }
+      exit $CODIGO_SEM_SERVICO
+    }
+    if (-not $simular -and -not $JuntoComLojaMes) { Start-Sleep -Seconds 3 }
     exit 0
   } catch {
     Escrever-Erro $_.Exception.Message
-    Start-Sleep -Seconds 10
+    if (-not $JuntoComLojaMes) { Start-Sleep -Seconds 10 }
     exit 1
   }
 }
 
 # ---------------------------------------------------------------------------------------------------------------
-Write-Host 'AUPRO4000: instalação do supervisório BlueplantX' -ForegroundColor White
-if ($simular) { Write-Host '(simulação: nada será copiado, criado nem instalado)' -ForegroundColor DarkCyan }
+if (-not $JuntoComLojaMes) {
+  Write-Host 'AUPRO4000: instalação do supervisório BlueplantX' -ForegroundColor White
+  if ($simular) { Write-Host '(simulação: nada será copiado, criado nem instalado)' -ForegroundColor DarkCyan }
+}
 
 Escrever-Passo '1. BlueplantX'
 if (-not (Test-Path -LiteralPath $pastaBp)) {
   Escrever-Erro "o BlueplantX não está instalado (não achei $pastaBp)."
-  Write-Host '   Instale o BlueplantX 10.1.5 (Altus) e rode o instalar-supervisorio.bat de novo.'
+  Write-Host '   Instale o BlueplantX 10.1.5 (Altus) e rode o instalar.bat de novo.'
   exit 1
 }
 $versao = ''
@@ -175,7 +203,8 @@ foreach ($exe in @($tstartup, $trichclient, $tmanage)) {
   if (-not (Test-Path -LiteralPath $exe)) { Escrever-Erro "não achei $exe (instalação incompleta?)."; exit 1 }
 }
 Escrever-Aviso 'licença de Runtime: sem licença, o BlueplantX roda em avaliação e para o Runtime a cada ~4 horas.'
-Write-Host '   Ative a licença no BlueplantX (Server Information / Licença) antes de usar na aula.'
+Write-Host "   Para reabrir: atalho '$($ATALHO_SUPERVISORIO -replace '\.lnk$','')' na área de trabalho. Com a licença ativada"
+Write-Host '   (BlueplantX, Server Information / Licença), o Runtime pode virar serviço do Windows: instalar.bat -ComServico.'
 
 Escrever-Passo '2. Solução'
 if (-not (Test-Path -LiteralPath $origem)) { Escrever-Erro "não achei a solução do pacote: $origem"; exit 1 }
@@ -188,8 +217,11 @@ if (Test-Path -LiteralPath $destino) {
     $copiar = $false
   } else {
     Escrever-Aviso "já existe outra versão da solução em $destino."
-    if ($simular) {
-      Escrever-Simulacao 'perguntaria se substitui (a antiga seria guardada com data e hora)'
+    if ($ManterSolucao) {
+      Write-Host '   Mantida a solução atual.'; $copiar = $false
+    } elseif ($simular) {
+      if ($Substituir) { Escrever-Simulacao 'seria substituída (-Substituir; a antiga seria guardada com data e hora)' }
+      else { Escrever-Simulacao 'perguntaria se substitui (a antiga seria guardada com data e hora)' }
     } elseif (-not $Substituir) {
       $r = Read-Host '   Substituir pela do pacote? A atual é guardada com data e hora. (S/N)'
       if ($r -notmatch '^[sS]') { Write-Host '   Mantida a solução atual.'; $copiar = $false }
@@ -198,10 +230,19 @@ if (Test-Path -LiteralPath $destino) {
 }
 if ($copiar) {
   $servicoAtual = Get-Service -Name $nomeServico -ErrorAction SilentlyContinue
-  if ((Runtime-Escutando) -or ($servicoAtual -and $servicoAtual.Status -eq 'Running')) {
+  $servicoRodando = $servicoAtual -and $servicoAtual.Status -eq 'Running'
+  if ((Runtime-Escutando) -or $servicoRodando) {
     if ($simular) {
-      Escrever-Simulacao "o supervisório está rodando (porta $porta): a cópia pediria parar antes (parar-supervisorio.bat)"
-    } else {
+      if ($servicoRodando -and ((Testar-Admin) -or $JuntoComLojaMes)) { Escrever-Simulacao "o serviço '$nomeServico' seria parado antes da cópia (é reinstalado no passo 4)" }
+      else { Escrever-Simulacao "o supervisório está rodando (porta $porta): a cópia pediria parar antes (parar-supervisorio.bat)" }
+    } elseif ($servicoRodando -and (Testar-Admin)) {
+      # como administrador: para o serviço (ele é reinstalado no passo 4, com a solução nova)
+      Stop-Service -Name $nomeServico -Force
+      (Get-Service -Name $nomeServico).WaitForStatus('Stopped', [TimeSpan]::FromSeconds(60))
+      Escrever-Ok "serviço '$nomeServico' parado para trocar a solução"
+      Start-Sleep -Seconds 2
+    }
+    if (-not $simular -and (Runtime-Escutando)) {
       Escrever-Erro "o supervisório está rodando neste PC (porta $porta). Pare antes com o parar-supervisorio.bat e rode de novo."
       exit 1
     }
@@ -223,7 +264,10 @@ if ($copiar) {
 }
 
 Escrever-Passo '3. Partida automática'
-$pastaInicializar = [Environment]::GetFolderPath('Startup')
+# Na instalação completa (administrador, PC do equipamento): Inicialização de todos os usuários; o atalho antigo do
+# usuário sai, para as telas não abrirem duas vezes.
+$pastaInicializarUsuario = [Environment]::GetFolderPath('Startup')
+$pastaInicializar = if ($JuntoComLojaMes) { [Environment]::GetFolderPath('CommonStartup') } else { $pastaInicializarUsuario }
 $atalho = Join-Path $pastaInicializar $nomeAtalho
 $abrir = Join-Path $pastaApoio 'abrir-supervisorio.ps1'
 $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
@@ -235,55 +279,96 @@ function Criar-Atalho($caminho, $alvo, $argumentos, $pasta, $descricao, $janela 
   $l.IconLocation = "$trichclient,0"
   $l.Save()
 }
+if ($JuntoComLojaMes) {
+  $atalhoUsuario = Join-Path $pastaInicializarUsuario $nomeAtalho
+  if ((Test-Path -LiteralPath $atalhoUsuario) -and $atalhoUsuario -ne $atalho) {
+    if ($simular) { Escrever-Simulacao "o atalho antigo do usuário ($atalhoUsuario) seria removido" }
+    else { Remove-Item -LiteralPath $atalhoUsuario -Force; Escrever-Ok "atalho antigo do usuário removido ($atalhoUsuario)" }
+  }
+}
+$argumentos = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$abrir`""
 if ($SemServico) {
-  Write-Host '   Modo sem serviço: o supervisório (servidor e telas) sobe quando o usuário entra no Windows.'
-  $argumentos = "/solution:`"$destino`" /profile:Production"
-  if ($simular) { Escrever-Simulacao "atalho '$atalho' -> TStartup.exe $argumentos" }
-  else {
-    Criar-Atalho $atalho $tstartup $argumentos (Split-Path -Parent $tstartup) 'Supervisório BlueplantX da AUPRO4000 (TStartup, perfil Production)'
-    Escrever-Ok "atalho na Inicialização: $atalho"
-  }
+  Write-Host '   Modo sem serviço (padrão): ao entrar no Windows, o atalho sobe o Runtime (TStartup, perfil Production)'
+  Write-Host '   e abre as telas. Sem licença de Runtime (avaliação), o Runtime para a cada ~4 h: reabra pelo atalho'
+  Write-Host "   '$($nomeAtalho -replace '\.lnk$','')' da área de trabalho."
 } else {
-  Write-Host "   Modo serviço: o Runtime sobe com o Windows (serviço '$nomeServico');"
+  Write-Host "   Modo serviço (-ComServico): o Runtime sobe com o Windows (serviço '$nomeServico');"
   Write-Host '   as telas (cliente) abrem quando o usuário entra, pelo atalho na Inicialização.'
-  $argumentos = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$abrir`""
-  if ($simular) {
-    Escrever-Simulacao "copiaria o abrir-supervisorio.ps1 para $pastaApoio"
-    Escrever-Simulacao "atalho '$atalho' -> espera a porta $porta e abre o TRichClient.exe /ip1:127.0.0.1 /port1:$porta"
-  } else {
-    New-Item -ItemType Directory -Force -Path $pastaApoio | Out-Null
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'abrir-supervisorio.ps1') -Destination $abrir -Force
-    Criar-Atalho $atalho $ps $argumentos $pastaApoio 'Abre as telas do supervisório BlueplantX da AUPRO4000' 7
-    Escrever-Ok "atalho na Inicialização: $atalho"
+}
+if ($simular) {
+  Escrever-Simulacao "atalho '$atalho' -> abrir-supervisorio.ps1 (sobe o Runtime se preciso e abre o TRichClient.exe /ip1:127.0.0.1 /port1:$porta)"
+} else {
+  New-Item -ItemType Directory -Force -Path $pastaApoio | Out-Null
+  Criar-Atalho $atalho $ps $argumentos $pastaApoio 'Abre o supervisório BlueplantX da AUPRO4000 (Runtime e telas)' 7
+  Escrever-Ok "atalho na Inicialização: $atalho"
+}
+# script de abertura (atalhos da Inicialização e da área de trabalho; abrir-supervisorio.bat usa o do pacote)
+if ($simular) { Escrever-Simulacao "copiaria o abrir-supervisorio.ps1 para $pastaApoio" }
+else {
+  New-Item -ItemType Directory -Force -Path $pastaApoio | Out-Null
+  Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'abrir-supervisorio.ps1') -Destination $abrir -Force
+}
+if (-not $JuntoComLojaMes -and -not $SemAtalhos) {
+  # sozinho (PC separado): atalhos na área de trabalho do usuário; os ícones ficam junto do script de abertura
+  $pastaIcones = Join-Path $pastaApoio 'icones'
+  $origemIcones = Join-Path $raiz 'icones'
+  if (-not $simular -and (Test-Path -LiteralPath $origemIcones)) {
+    New-Item -ItemType Directory -Force -Path $pastaIcones | Out-Null
+    Copy-Item -Path (Join-Path $origemIcones '*.ico') -Destination $pastaIcones -Force
   }
+  if ($simular) { $pastaIcones = $origemIcones }
+  $urlLoja = $null; $urlMes = $null
+  if ($ServidorLojaMes) { $urlLoja = "http://${ServidorLojaMes}:$PortaLoja/"; $urlMes = "http://${ServidorLojaMes}:$PortaMes/" }
+  Criar-Atalhos ([Environment]::GetFolderPath('Desktop')) $pastaIcones $urlLoja $urlMes $abrir -simular:$simular
 }
 
 Escrever-Passo '4. Serviço e firewall (administrador)'
 $precisaAdmin = (-not $SemFirewall) -or (-not $SemServico) -or [bool](Get-Service -Name $nomeServico -ErrorAction SilentlyContinue)
+$codigoAdmin = 0
 if (-not $precisaAdmin) {
   Write-Host '   Nada a fazer (-SemServico e -SemFirewall).'
 } else {
   $args2 = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-SoAdmin', '-Solucao', "`"$destino`"")
   if ($SemServico) { $args2 += '-SemServico' }
   if ($SemFirewall) { $args2 += '-SemFirewall' }
+  $semServicoAgora = $false
   if ($simular) {
-    & $PSCommandPath -SoAdmin -Solucao $destino -SemServico:$SemServico -SemFirewall:$SemFirewall -WhatIf
+    & $PSCommandPath -SoAdmin -Solucao $destino -SemServico:$SemServico -SemFirewall:$SemFirewall -JuntoComLojaMes:$JuntoComLojaMes -WhatIf
   } elseif (Testar-Admin) {
-    & $PSCommandPath -SoAdmin -Solucao $destino -SemServico:$SemServico -SemFirewall:$SemFirewall
-    if ($LASTEXITCODE -ne 0) { Escrever-Aviso 'a parte de administrador falhou (veja acima).' }
+    & $PSCommandPath -SoAdmin -Solucao $destino -SemServico:$SemServico -SemFirewall:$SemFirewall -JuntoComLojaMes:$JuntoComLojaMes
+    if ($LASTEXITCODE -eq $CODIGO_SEM_SERVICO) { $semServicoAgora = $true }
+    elseif ($LASTEXITCODE -ne 0) { Escrever-Aviso 'a parte de administrador falhou (veja acima).'; $codigoAdmin = 1 }
   } else {
     Write-Host '   Pedindo permissão de administrador (confirme na janela do Windows)...'
     try {
       $p = Start-Process powershell -Verb RunAs -PassThru -ArgumentList $args2
       if (-not $p.WaitForExit(300000)) { throw 'sem resposta em 5 minutos' }
-      if ($p.ExitCode -ne 0) { throw "código $($p.ExitCode)" }
-      if (-not $SemFirewall) { Escrever-Ok "porta $porta liberada (regra '$regraFirewall', perfis Domínio, Privado e Público)" }
-      if (-not $SemServico) { Escrever-Ok "serviço '$nomeServico' instalado e rodando" }
+      if (-not $SemFirewall -and $p.ExitCode -in 0, $CODIGO_SEM_SERVICO) { Escrever-Ok "porta $porta liberada (regra '$regraFirewall', perfis Domínio, Privado e Público)" }
+      if ($p.ExitCode -eq $CODIGO_SEM_SERVICO) {
+        $semServicoAgora = $true
+        Escrever-Aviso "o Runtime não subiu como serviço (a porta $porta não abriu em $esperaServico s): sem licença de Runtime, o BlueplantX não roda como serviço. O serviço foi removido."
+      } elseif ($p.ExitCode -ne 0) { throw "código $($p.ExitCode)" }
+      elseif (-not $SemServico) { Escrever-Ok "serviço '$nomeServico' instalado e rodando" }
     } catch {
       Escrever-Aviso "a parte de administrador não foi feita ($($_.Exception.Message))."
       Write-Host '   Rode num PowerShell aberto como administrador:'
-      Write-Host "   powershell -NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -SoAdmin$(if ($SemServico) {' -SemServico'})$(if ($SemFirewall) {' -SemFirewall'})"
+      Write-Host "   powershell -NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -SoAdmin -Solucao `"$destino`"$(if ($SemServico) {' -SemServico'})$(if ($SemFirewall) {' -SemFirewall'})"
+      $codigoAdmin = 1
     }
+  }
+  if ($semServicoAgora) {
+    # o atalho da Inicialização (abrir-supervisorio.ps1) já sobe o Runtime sem o serviço
+    $SemServico = [switch]$true
+    Escrever-Ok "modo sem serviço: o atalho da Inicialização sobe o Runtime e as telas ($atalho)"
+    Write-Host '   Confira a licença de Runtime e rode o instalar.bat -ComServico de novo para voltar ao serviço.'
+  }
+}
+if ($SemServico) {
+  if ($simular) { Escrever-Simulacao 'subiria o supervisório agora, na sessão do usuário (atalho da Inicialização), se não estiver no ar' }
+  elseif (-not (Runtime-Escutando)) {
+    # sobe já, como o usuário (pelo Explorer: fora da janela de administrador)
+    Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList "`"$atalho`""
+    Escrever-Ok 'supervisório iniciado na sessão do usuário (Runtime e telas; pode levar 1 ou 2 minutos)'
   }
 }
 Escrever-Passo "5. Rede até o CLP ($ipClp, porta $portaClp)"
@@ -299,33 +384,37 @@ if (Testar-Porta $ipClp $portaClp) {
   if ($naRede.Count -eq 0) {
     Write-Host '   Este PC não tem IP na rede da bancada (10.0.100.x, máscara 255.255.255.0).'
     Write-Host '   Ligue o cabo na rede da bancada e dê um IP fixo livre, ex.: 10.0.100.110 (não use .20 CLP,'
-    Write-Host '   .22 medidor de energia, .23 IO-Link nem o IP do PC da Loja/MES).'
+    Write-Host '   .22 medidor de energia nem .23 IO-Link).'
   } else {
     Write-Host "   IP deste PC na rede da bancada: $(($naRede | ForEach-Object IPAddress) -join ', '). Confira cabo, CLP ligado e ping $ipClp."
   }
 }
 
 Escrever-Passo '6. Como abrir'
+$titulo = $nomeAtalho -replace '\.lnk$', ''
 if (-not $SemServico) {
-  Write-Host "   Telas: atalho '$($nomeAtalho -replace '\.lnk$','')' (abre sozinho ao entrar no Windows) ou abrir-supervisorio.bat"
+  Write-Host "   Telas: abrem sozinhas ao entrar no Windows; depois, atalho '$titulo' na área de trabalho ou abrir-supervisorio.bat"
 } else {
-  Write-Host "   Telas: entre de novo no Windows ou dê dois cliques no atalho '$($nomeAtalho -replace '\.lnk$','')' na Inicialização"
+  Write-Host "   Runtime e telas: sobem ao entrar no Windows; para reabrir (ou depois das ~4 h da avaliação), atalho '$titulo'"
+  Write-Host '   na área de trabalho ou abrir-supervisorio.bat'
 }
 Write-Host "   Navegador (HTML5): http://localhost:$porta/html5/"
 foreach ($ip in $ips) { Write-Host ("   De outro PC:       http://{0}:{1}/html5/    ({2})" -f $ip.IPAddress, $porta, $ip.InterfaceAlias) }
 Write-Host '   Parar: parar-supervisorio.bat     Remover a partida automática: parar-supervisorio.bat -Remover'
-Write-Host ''
-if ($ServidorLojaMes) {
-  Write-Host "   Loja: http://${ServidorLojaMes}:8080     MES: http://${ServidorLojaMes}:8081"
-  foreach ($s in @(@{ N = 'Loja'; P = 8080 }, @{ N = 'MES'; P = 8081 })) {
-    $url = "http://${ServidorLojaMes}:$($s.P)/api/saude"
-    try {
-      $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 5
-      if ($r.StatusCode -eq 200) { Escrever-Ok "$($s.N) responde ($url)" } else { throw "HTTP $($r.StatusCode)" }
-    } catch { Escrever-Aviso "$($s.N) não respondeu em $url (o PC da Loja/MES está ligado e na mesma rede?)" }
+if (-not $JuntoComLojaMes) {
+  Write-Host ''
+  if ($ServidorLojaMes) {
+    Write-Host "   Loja: http://${ServidorLojaMes}:$PortaLoja     MES: http://${ServidorLojaMes}:$PortaMes"
+    foreach ($s in @(@{ N = 'Loja'; P = $PortaLoja }, @{ N = 'MES'; P = $PortaMes })) {
+      $url = "http://${ServidorLojaMes}:$($s.P)/api/saude"
+      try {
+        $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 5
+        if ($r.StatusCode -eq 200) { Escrever-Ok "$($s.N) responde ($url)" } else { throw "HTTP $($r.StatusCode)" }
+      } catch { Escrever-Aviso "$($s.N) não respondeu em $url (o PC da Loja/MES está ligado e na mesma rede?)" }
+    }
+  } else {
+    Write-Host "   Loja e MES: no navegador, http://<ip-do-PC-da-Loja/MES>:$PortaLoja (Loja) e :$PortaMes (MES)."
+    Write-Host '   Para mostrar, testar e criar os atalhos: instalar.bat -SoSupervisorio -ServidorLojaMes <ip>'
   }
-} else {
-  Write-Host '   Loja e MES: no navegador, http://<ip-do-PC-da-Loja/MES>:8080 (Loja) e :8081 (MES).'
-  Write-Host '   Para mostrar e testar os endereços: instalar-supervisorio.bat -ServidorLojaMes <ip>'
 }
-exit 0
+exit $codigoAdmin

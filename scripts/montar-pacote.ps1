@@ -5,7 +5,8 @@
 #      fixados abaixo, os publicados pelo mariadb.org e pelo GitHub)
 #   2. npm ci e build das duas telas (Vite)
 #   3. copia só o necessário para dist\pacote\AUPRO4000-<versão> (back-end .ts sem os testes, telas compiladas,
-#      dependências de produção, Node, MariaDB sem os arquivos de desenvolvimento, WinSW, scripts, supervisório)
+#      dependências de produção, Node, MariaDB sem os arquivos de desenvolvimento, WinSW, scripts, supervisório,
+#      ícones dos atalhos)
 #   4. gera dist\AUPRO4000-instalador-<versão>.zip e mostra o tamanho
 # Nada disso vai para o git (dist\ está no .gitignore).
 #
@@ -194,7 +195,7 @@ try {
   Copy-Item $exeWinsw -Destination (Join-Path $rWinsw 'WinSW-x64.exe')
   Escrever-Ok 'runtime copiado (Node, MariaDB, WinSW)'
 
-  # instalador, supervisório, manuais
+  # instalador, supervisório, ícones, manuais
   New-Item -ItemType Directory -Force -Path (Join-Path $pasta 'scripts') | Out-Null
   foreach ($arquivo in @('aupro4000-comum.ps1', 'instalar.ps1', 'parar.ps1', 'desinstalar.ps1', 'abrir.ps1', 'backup.ps1',
       'instalar-supervisorio.ps1', 'parar-supervisorio.ps1', 'abrir-supervisorio.ps1', 'configurar-mcp-blueplant.ps1')) {
@@ -205,6 +206,7 @@ try {
     Copy-Item $bat -Destination $pasta
   }
   Copiar-Pasta 'supervisorio' (Join-Path $pasta 'supervisorio')
+  Copiar-Pasta 'icones' (Join-Path $pasta 'icones')   # dos atalhos (gerados por scripts\gerar-icones.ps1)
   Copiar-Pasta 'docs\pdf' (Join-Path $pasta 'manuais')
   $commitCompleto = ''
   try { $commitCompleto = (git rev-parse HEAD 2>$null) } catch { }

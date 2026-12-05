@@ -50,7 +50,7 @@ const MANUAIS = [
     html: path.join(outDir, 'supervisorio.html'),
     pdf: path.join(pdfDir, 'AUPRO4000 - Instalação do supervisório.pdf'),
     titulo: 'Instalação do supervisório',
-    subtitulo: 'Supervisório BlueplantX da bancada AUPRO4000: instalar no PC da bancada, partida automática, portas e acesso à Loja e ao MES',
+    subtitulo: 'Supervisório BlueplantX da bancada AUPRO4000: instalar no PC do equipamento junto com a Loja e o MES, partida automática, licença, atalhos e portas',
     kicker: 'Guia de instalação',
   },
 ];

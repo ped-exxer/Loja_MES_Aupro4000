@@ -1,12 +1,13 @@
 ﻿# Para o supervisório BlueplantX da AUPRO4000 neste PC (chamado pelo parar-supervisorio.bat).
 #   - com serviço (TStartup-AUPRO4000_Supervisorio): para o serviço (pede administrador)
-#   - sem serviço (TStartup aberto pelo usuário ou pelo atalho): fecha o cliente e o Runtime do BlueplantX
+#   - sem serviço (o padrão; TStartup aberto pelo atalho ou pelo usuário): fecha o cliente e o Runtime do BlueplantX
 #     (TRichClient, TStartup, TServer, TRunModule...; o Designer fica aberto)
 # Use para deixar UM só supervisório ligado ao CLP (por exemplo, parar o do PC da Loja/MES depois que o do PC da
 # bancada estiver no ar).
 #
 # Parâmetros:
-#   -Remover   também tira a partida automática: remove o serviço, o atalho da Inicialização e o script de abertura
+#   -Remover   também tira a partida automática: remove o serviço, os atalhos da Inicialização e da área de trabalho
+#              (do usuário e de todos os usuários) e o script de abertura
 #              (a solução e a regra do firewall ficam; a regra se remove com -RemoverFirewall)
 #   -RemoverFirewall  remove também a regra 'AUPRO4000-Supervisorio' do firewall
 #   -WhatIf    só mostra o que seria feito
@@ -27,6 +28,9 @@ $porta = 3101
 $tmanage = 'C:\Program Files\Altus\BlueplantX\TManageServices.exe'
 $regraFirewall = 'AUPRO4000-Supervisorio'
 $atalho = Join-Path ([Environment]::GetFolderPath('Startup')) 'AUPRO4000 Supervisório.lnk'
+$atalhoTodos = Join-Path ([Environment]::GetFolderPath('CommonStartup')) 'AUPRO4000 Supervisório.lnk'
+$atalhoMesa = Join-Path ([Environment]::GetFolderPath('Desktop')) 'AUPRO4000 Supervisório.lnk'
+$atalhoMesaTodos = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'AUPRO4000 Supervisório.lnk'
 $pastaApoio = 'C:\Users\Public\Documents\Blueplant\AUPRO4000'
 # Processos do Runtime e do cliente (não inclui o Designer nem os servidores MCP).
 $processos = @('TRichClient', 'TSmartClient', 'TStartup', 'TServer', 'TRunModule', 'TReportServer', 'TRemoteDevice', 'T.Kernel.Internal1')
@@ -57,6 +61,14 @@ function Parte-Admin {
       }
     }
   }
+  if ($Remover) {
+    # atalhos de todos os usuários (criados pelo instalar.bat)
+    foreach ($alvo in @($atalhoTodos, $atalhoMesaTodos)) {
+      if (Test-Path -LiteralPath $alvo) {
+        if ($simular) { Escrever-Simulacao "removeria $alvo" } else { Remove-Item -LiteralPath $alvo -Force; Escrever-Ok "removido: $alvo" }
+      }
+    }
+  }
   if ($RemoverFirewall -and (Get-NetFirewallRule -Name $regraFirewall -ErrorAction SilentlyContinue)) {
     if ($simular) { Escrever-Simulacao "a regra '$regraFirewall' seria removida" }
     else { Remove-NetFirewallRule -Name $regraFirewall; Escrever-Ok "regra '$regraFirewall' removida" }
@@ -77,7 +89,8 @@ $codigo = 0
 # 1. Serviço e firewall (administrador, só se houver o que fazer)
 $temServico = [bool](Get-Service -Name $nomeServico -ErrorAction SilentlyContinue)
 $temRegra = $RemoverFirewall -and [bool](Get-NetFirewallRule -Name $regraFirewall -ErrorAction SilentlyContinue)
-if ($temServico -or $temRegra) {
+$temAtalhoTodos = $Remover -and ((Test-Path -LiteralPath $atalhoTodos) -or (Test-Path -LiteralPath $atalhoMesaTodos))
+if ($temServico -or $temRegra -or $temAtalhoTodos) {
   if ($simular -or (Testar-Admin)) {
     try { Parte-Admin } catch { Escrever-Erro $_.Exception.Message; $codigo = 1 }
   } else {
@@ -89,11 +102,12 @@ if ($temServico -or $temRegra) {
       $p = Start-Process powershell -Verb RunAs -PassThru -ArgumentList $a
       if (-not $p.WaitForExit(180000)) { throw 'sem resposta em 3 minutos' }
       if ($p.ExitCode -ne 0) { throw "código $($p.ExitCode)" }
-      Escrever-Ok "serviço '$nomeServico' parado$(if ($Remover) {' e removido'})"
-    } catch { Escrever-Erro "o serviço não foi parado ($($_.Exception.Message))."; $codigo = 1 }
+      if ($temServico) { Escrever-Ok "serviço '$nomeServico' parado$(if ($Remover) {' e removido'})" }
+      if ($temAtalhoTodos) { Escrever-Ok 'atalhos de todos os usuários removidos' }
+    } catch { Escrever-Erro "a parte de administrador não foi feita ($($_.Exception.Message))."; $codigo = 1 }
   }
 } else {
-  Write-Host "   Sem serviço '$nomeServico' neste PC."
+  Write-Host "   Sem serviço '$nomeServico' neste PC (o padrão: o Runtime roda na sessão do usuário)."
 }
 
 # 2. Runtime e cliente abertos pelo usuário (TStartup manual ou atalho)
@@ -110,12 +124,12 @@ if ($abertos.Count -eq 0) {
 
 # 3. Partida automática do usuário
 if ($Remover) {
-  foreach ($alvo in @($atalho, (Join-Path $pastaApoio 'abrir-supervisorio.ps1'))) {
+  foreach ($alvo in @($atalho, $atalhoMesa, (Join-Path $pastaApoio 'abrir-supervisorio.ps1'))) {
     if (Test-Path -LiteralPath $alvo) {
       if ($simular) { Escrever-Simulacao "removeria $alvo" } else { Remove-Item -LiteralPath $alvo -Force; Escrever-Ok "removido: $alvo" }
     }
   }
-} elseif (Test-Path -LiteralPath $atalho) {
+} elseif ((Test-Path -LiteralPath $atalho) -or (Test-Path -LiteralPath $atalhoTodos)) {
   Write-Host "   O atalho da Inicialização continua: o supervisório volta ao entrar no Windows (para tirar: -Remover)."
 }
 

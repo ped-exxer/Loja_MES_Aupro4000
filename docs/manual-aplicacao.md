@@ -112,11 +112,14 @@ O detalhe está no [Guia de instalação](instalacao.md). No Windows, sem Docker
 
 1. No PC de desenvolvimento, `scripts\montar-pacote.ps1` gera o pacote offline
    (`dist\AUPRO4000-instalador-<versão>.zip`, uns 80 MB, com o Node 24, o MariaDB e o WinSW dentro).
-2. No PC da escola, extraia o zip e dê dois cliques no **`instalar.bat`**. Ele pede permissão de administrador uma
-   vez, copia o programa para `C:\Program Files\AUPRO4000`, cria o banco (senhas geradas na hora), instala os
-   quatro serviços, espera a Loja e o MES responderem, cria as regras de firewall **AUPRO4000-Loja** e
-   **AUPRO4000-MES** (perfis Domínio, Privado e Público) e mostra os endereços na rede.
-3. **`abrir.bat`** abre as duas telas; **`parar.bat`** para os serviços; **`backup.bat`** exporta as duas bases;
+2. No PC do equipamento (o PC da bancada, que roda tudo), extraia o zip e dê dois cliques no **`instalar.bat`**. Ele
+   pede permissão de administrador uma vez, copia o programa para `C:\Program Files\AUPRO4000`, cria o banco (senhas
+   geradas na hora), instala os quatro serviços, espera a Loja e o MES responderem, cria as regras de firewall
+   **AUPRO4000-Loja** e **AUPRO4000-MES** (perfis Domínio, Privado e Público), instala o supervisório BlueplantX (se
+   o BlueplantX 10.1 já estiver instalado; senão avisa, e basta rodar o `instalar.bat` de novo depois), cria na área
+   de trabalho os atalhos **AUPRO4000 Loja**, **AUPRO4000 MES** e **AUPRO4000 Supervisório** e mostra os endereços na
+   rede.
+3. Os atalhos (ou o **`abrir.bat`**) abrem as telas; **`parar.bat`** para os serviços; **`backup.bat`** exporta as duas bases;
    **`desinstalar.bat`** remove os serviços e o programa (os dados ficam). Rodar o `instalar.bat` de um pacote novo
    atualiza, mantendo o banco e a configuração.
 
@@ -130,7 +133,8 @@ Observações:
 - Portas: `instalar.bat -PortaLoja <n> -PortaMes <n>` (ficam gravadas na configuração da instalação).
 - As regras do firewall valem nos três perfis (Domínio, Privado e Público): a rede Wi-Fi da bancada fica como
   Pública no Windows, sem precisar mudar o perfil da rede.
-- Outras opções do `instalar.bat`: `-Supervisorio` (o supervisório BlueplantX), `-Docker` (o modo Docker Compose,
+- Outras opções do `instalar.bat`: `-SemSupervisorio` (só Loja, MES e banco), `-SoSupervisorio` (só o supervisório,
+  num PC separado), `-SemAtalhos`, `-Docker` (o modo Docker Compose,
   na pasta do projeto), `-MigrarDoDocker` (traz os dados de uma instalação Docker), `-Restaurar <pasta>` (importa um
   backup), `-SemFirewall` e `-WhatIf` (só mostra o que faria).
 

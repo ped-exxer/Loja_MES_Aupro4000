@@ -1,14 +1,18 @@
 # Guia de instalação
 
-A AUPRO4000 roda **offline**, num PC da escola na mesma rede da bancada. São **dois sistemas, em dois endereços**:
-a **Loja** (vitrine, pedidos, faturas, catálogo) e o **MES** (fila, bancada, qualidade, indicadores, configuração da
-bancada). Uma instalação atende uma bancada.
+A AUPRO4000 roda **offline**, no **PC do equipamento** (o PC da bancada), que roda tudo. São **dois sistemas, em
+dois endereços**: a **Loja** (vitrine, pedidos, faturas, catálogo) e o **MES** (fila, bancada, qualidade, indicadores,
+configuração da bancada), mais o **supervisório BlueplantX** (a supervisão do processo). Uma instalação atende uma
+bancada.
+
+**Um `instalar.bat` instala tudo no PC do equipamento**: Loja, MES, gateway, banco e supervisório, com uma permissão
+de administrador só, e cria na área de trabalho os atalhos **AUPRO4000 Loja**, **AUPRO4000 MES** e **AUPRO4000
+Supervisório**. Supervisório num PC separado é a exceção (`instalar.bat -SoSupervisorio`, seção 2.3).
 
 Para a aula em si (o que preparar, o roteiro, os experimentos com o simulador e os problemas comuns), veja o
 [Guia da aula](guia-aula.md), em PDF em [pdf/AUPRO4000 - Guia da aula.pdf](<pdf/AUPRO4000 - Guia da aula.pdf>).
 
-O supervisório BlueplantX (no PC da bancada, com o `instalar.bat -Supervisorio` ou o `instalar-supervisorio.bat`)
-tem guia próprio: [Instalação do supervisório](supervisorio.md), em PDF em [pdf/AUPRO4000 - Instalação do supervisório.pdf](<pdf/AUPRO4000 - Instalação do supervisório.pdf>).
+O supervisório BlueplantX (licença, partida, portas, problemas) tem guia próprio: [Instalação do supervisório](supervisorio.md), em PDF em [pdf/AUPRO4000 - Instalação do supervisório.pdf](<pdf/AUPRO4000 - Instalação do supervisório.pdf>).
 
 ```
  navegador ──▶ Loja :8080 ──HTTP──▶ MES :8081 ──HTTP──▶ gateway (127.0.0.1:4000) ──S7 PUT/GET (porta 102)──▶ CLP
@@ -17,8 +21,8 @@ tem guia próprio: [Instalação do supervisório](supervisorio.md), em PDF em [
 ```
 
 **Instalação padrão: serviços do Windows, sem Docker.** Um pacote offline (um zip) traz tudo: o programa, o Node 24,
-o MariaDB e o WinSW. O `instalar.bat` instala quatro serviços que sobem sozinhos com o Windows. O **Docker Compose**
-continua como alternativa (seção 2.9).
+o MariaDB e o WinSW. O `instalar.bat` instala quatro serviços que sobem sozinhos com o Windows e o supervisório (o
+BlueplantX é instalado à parte, antes). O **Docker Compose** continua como alternativa (seção 2.9).
 
 | Serviço do Windows | O quê | Porta |
 |---|---|---|
@@ -29,7 +33,7 @@ continua como alternativa (seção 2.9).
 
 | Pasta | O quê |
 |---|---|
-| `C:\Program Files\AUPRO4000` | o programa (`app`, `runtime\node`, `runtime\mariadb`, `runtime\winsw`, `servicos`, scripts e `.bat`). A atualização troca tudo aqui |
+| `C:\Program Files\AUPRO4000` | o programa (`app`, `runtime\node`, `runtime\mariadb`, `runtime\winsw`, `servicos`, `icones`, scripts e `.bat`). A atualização troca tudo aqui |
 | `C:\ProgramData\AUPRO4000\mariadb` | os dados do banco (a atualização não mexe) |
 | `C:\ProgramData\AUPRO4000\config\aupro4000.env` | portas e senhas do banco desta instalação (geradas na primeira vez; só administradores leem) |
 | `C:\ProgramData\AUPRO4000\logs` | logs dos serviços e do instalador |
@@ -44,6 +48,9 @@ continua como alternativa (seção 2.9).
 - Portas livres: 8080 (Loja) e 8081 (MES) para a rede; 3306 e 4000 só neste PC (se estiverem ocupadas, o instalador
   escolhe a próxima livre).
 - Rede com a CPU S7-1200 da bancada (só para usar a bancada física; com o simulador, não precisa).
+- Para o supervisório: o **BlueplantX 10.1.5** (Altus) instalado antes. Sem ele, o `instalar.bat` instala o resto,
+  avisa e termina com o código 3; depois de instalar o BlueplantX, basta rodar o `instalar.bat` de novo. Sem licença
+  de Runtime, o supervisório roda em **avaliação** e para a cada ~4 horas ([supervisorio.md](supervisorio.md)).
 - O PC fica ligado durante a aula: é ele que serve a Loja e o MES para os outros computadores da sala.
 
 ## 2. Instalar no Windows (serviços)
@@ -62,7 +69,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\montar-pacote.ps1
 2. `npm ci` e build das duas telas (Vite).
 3. Copia só o necessário: o back-end `.ts` (sem os testes), as telas compiladas, as dependências de produção, o
    `node.exe`, o MariaDB sem os arquivos de desenvolvimento, o WinSW, os `.bat` e scripts, a solução do
-   supervisório e os manuais em PDF.
+   supervisório, os ícones dos atalhos (`icones\`, gerados por `scripts\gerar-icones.ps1`) e os manuais em PDF.
 4. Gera `dist\AUPRO4000-instalador-<versão>.zip` e mostra o tamanho (uns 80 MB). A versão é a data e o commit
    (`-modificado` se havia mudança não commitada); `-Versao <texto>` escolhe outra.
 
@@ -72,8 +79,8 @@ começo do script.
 
 ### 2.2 Instalar: `instalar.bat`
 
-No PC da escola: copie o zip, **extraia** (botão direito → Extrair tudo), entre na pasta e dê dois cliques no
-**`instalar.bat`**. A janela do Windows pede permissão de administrador **uma vez**; confirme. A instalação roda numa
+No PC do equipamento: instale antes o BlueplantX 10.1.5 (para o supervisório), copie o zip, **extraia** (botão
+direito → Extrair tudo), entre na pasta e dê dois cliques no **`instalar.bat`**. A janela do Windows pede permissão de administrador **uma vez**; confirme. A instalação roda numa
 janela minimizada e tudo aparece na janela do `instalar.bat`, passo a passo (`== 1. ...`), com o resultado em `OK:`
 (verde), `ATENÇÃO:` (amarelo) ou `ERRO:` (vermelho):
 
@@ -97,30 +104,55 @@ janela minimizada e tudo aparece na janela do `instalar.bat`, passo a passo (`==
 7. **Firewall.** Cria ou atualiza as regras `AUPRO4000-Loja` e `AUPRO4000-MES` (entrada, TCP, perfis **Domínio**,
    **Privado** e **Público**; nomes fixos, não duplicam: rodar de novo atualiza a porta e os perfis). O perfil
    Público entra porque a rede Wi-Fi da bancada fica classificada como Pública no Windows.
-8. **Endereços.** Neste PC e na rede (um par por placa de rede).
+8. **Supervisório BlueplantX** (`8.1` a `8.6`, o mesmo do [guia do supervisório](supervisorio.md)): confere o
+   BlueplantX 10.1, copia a solução (se houver outra diferente, pergunta **antes** da janela de administrador e
+   guarda a antiga com data e hora), cria o atalho na **Inicialização de todos os usuários** (sobe o Runtime na
+   sessão do usuário e abre as telas; sem serviço do Windows, porque sem licença de Runtime o BlueplantX não roda
+   como serviço), libera a porta 3101 e testa a rede até o CLP. Um serviço `TStartup-AUPRO4000_Supervisorio` de uma
+   instalação anterior é removido. Sem o BlueplantX, pula e avisa.
+9. **Atalhos na área de trabalho** (a Área de Trabalho Pública, `C:\Users\Public\Desktop`: valem para todos os
+   usuários). Rodar de novo recria, sem duplicar:
 
-Termina com **código 0** quando a Loja e o MES responderam, **1** em erro (a mensagem diz o passo) e o código do
-Windows quando a permissão de administrador é negada. O log de cada instalação fica em
+   | Atalho | Abre | Ícone |
+   |---|---|---|
+   | **AUPRO4000 Loja** (`.url`) | `http://localhost:8080/` no navegador padrão | `icones\loja.ico` (L sobre o roxo Exxer) |
+   | **AUPRO4000 MES** (`.url`) | `http://localhost:8081/` no navegador padrão | `icones\mes.ico` (M) |
+   | **AUPRO4000 Supervisório** (`.lnk`, só com o supervisório instalado) | as telas do BlueplantX; se o Runtime estiver parado (depois de ligar o PC ou das ~4 h da avaliação), sobe o Runtime antes; se as telas já estiverem abertas, traz para a frente | `icones\supervisorio.ico` (S) |
+
+   Os ícones ficam em `C:\Program Files\AUPRO4000\icones`; as portas são as da instalação.
+10. **Endereços.** Neste PC e na rede (um par por placa de rede).
+
+Termina com **código 0** quando a Loja e o MES responderam e o supervisório ficou instalado, **1** em erro (a
+mensagem diz o passo; se só o supervisório falhou, a Loja e o MES ficam instalados), **3** quando a Loja e o MES
+ficaram instalados mas falta o supervisório (BlueplantX não instalado) e o código do Windows quando a permissão de
+administrador é negada. O log de cada instalação fica em
 `C:\ProgramData\AUPRO4000\logs\instalar-<data-hora>.log`.
 
 Na pasta instalada ficam os mesmos `.bat`: `abrir.bat` (abre as duas telas), `parar.bat`, `backup.bat`,
-`desinstalar.bat` e o próprio `instalar.bat` (refaz os serviços sem copiar nada).
+`desinstalar.bat` e o próprio `instalar.bat` (refaz os serviços sem copiar nada). Rodar o `instalar.bat` de novo é
+seguro: atualiza, completa o que faltou (o supervisório, por exemplo) e não duplica serviços, regras nem atalhos.
 
 ### 2.3 Opções do `instalar.bat`
 
 | Opção | O que faz |
 |---|---|
-| (nenhuma) ou `-Servidor` | A instalação nativa acima |
-| `-Supervisorio` | Instala o supervisório BlueplantX ([supervisorio.md](supervisorio.md)); repassa `-ServidorLojaMes <ip>`, `-SemServico`, `-SemFirewall`, `-Substituir` e `-WhatIf` |
-| `-Docker` | O modo Docker Compose (seção 2.9), na pasta do projeto |
+| (nenhuma) | A instalação completa do PC do equipamento acima (Loja, MES, banco, supervisório, atalhos) |
+| `-SemSupervisorio` | Só a Loja, o MES, o gateway e o banco (e os atalhos da Loja e do MES) |
+| `-SoSupervisorio` | Só o supervisório, num **PC separado** da Loja/MES ([supervisorio.md](supervisorio.md)); com `-ServidorLojaMes <ip>` mostra, testa e cria atalhos da Loja e do MES desse PC. O `instalar-supervisorio.bat` é o mesmo que `instalar.bat -SoSupervisorio` |
+| `-ComServico` | Supervisório com o Runtime como serviço do Windows (só com a licença de Runtime ativada; se o serviço não abrir a porta 3101 em 90 s, volta para o modo sem serviço) |
+| `-Substituir` | Troca a solução do supervisório sem perguntar (a antiga é guardada com data e hora) |
+| `-SemAtalhos` | Não cria os atalhos na área de trabalho |
+| `-Docker` | O modo Docker Compose (seção 2.9), na pasta do projeto (sem supervisório e sem atalhos) |
 | `-PortaLoja <n>`, `-PortaMes <n>` | Portas da Loja e do MES (1 a 65535). Na instalação nativa ficam gravadas na configuração |
 | `-Destino <pasta>` | Pasta do programa (padrão `C:\Program Files\AUPRO4000`) |
 | `-MigrarDoDocker` | Traz os dados da instalação Docker (seção 2.8) |
 | `-Restaurar <pasta>` | Importa `loja.sql` e `mes.sql` dessa pasta (um backup) no MariaDB, **substituindo** as bases |
-| `-SemFirewall` | Não mexe no firewall (quando a TI cuida dele, ou só este PC usa a Loja e o MES) |
-| `-WhatIf` | Só mostra o que seria feito (não pede administrador, não muda nada) |
+| `-SemFirewall` | Não mexe no firewall, nem da Loja/MES nem do supervisório (quando a TI cuida dele, ou só este PC usa os sistemas) |
+| `-WhatIf` | Só mostra o que seria feito (não pede administrador, não muda nada); vale em todos os modos, inclusive `-Docker` |
 
-Exemplos: `instalar.bat -PortaLoja 8090 -PortaMes 8091`, `instalar.bat -WhatIf`, `instalar.bat -Supervisorio -ServidorLojaMes 10.0.100.101`.
+Exemplos: `instalar.bat -WhatIf`, `instalar.bat -PortaLoja 8090 -PortaMes 8091`, `instalar.bat -SemSupervisorio`,
+`instalar.bat -SoSupervisorio -ServidorLojaMes 10.0.100.101`. `-Servidor` e `-Supervisorio` (nomes antigos) ainda
+são aceitos: o primeiro é o mesmo que sem opção, o segundo o mesmo que `-SoSupervisorio`.
 
 ### 2.4 Portas e configuração
 
@@ -166,10 +198,12 @@ Exemplos: `instalar.bat -PortaLoja 8090 -PortaMes 8091`, `instalar.bat -WhatIf`,
 - **Atualizar** para uma versão nova: extraia o pacote novo e rode o `instalar.bat` dele. Ele para os serviços,
   troca o programa, refaz os serviços e sobe tudo de novo; o **banco e a configuração ficam** (o MariaDB só é
   trocado se a versão do pacote for outra, e aí o instalador roda o `mariadb-upgrade`). Faça um `backup.bat` antes.
-- **Desinstalar:** `desinstalar.bat` para e remove os quatro serviços, as regras do firewall e a pasta do programa.
+- **Desinstalar:** `desinstalar.bat` para e remove os quatro serviços, as regras do firewall, os três atalhos da
+  área de trabalho e a pasta do programa.
   **Os dados ficam** em `C:\ProgramData\AUPRO4000` (banco, configuração, logs, backups): instalar de novo reaproveita
   tudo. Para apagar também os dados, sem volta: `desinstalar.bat -ApagarDados` (pede para digitar `APAGAR`).
-  `-WhatIf` mostra o que seria feito. O supervisório não é tocado (`parar-supervisorio.bat -Remover`).
+  `-WhatIf` mostra o que seria feito. O supervisório não é tocado (`parar-supervisorio.bat -Remover` tira a
+  partida automática dele; o `abrir-supervisorio.bat` continua abrindo as telas).
 
 ### 2.7 Logs e serviços
 
@@ -234,6 +268,10 @@ clara (nada fica gravado pela metade). Quando o MES volta, a Loja retoma de onde
 | `ERRO: MES não respondeu em http://localhost:8081/api/saude` (ou a Loja) | Veja `AUPRO4000-MES.err.log` e `.out.log` em `C:\ProgramData\AUPRO4000\logs` |
 | `ERRO: a pasta C:\ProgramData\AUPRO4000\mariadb não está vazia e não tem my.ini` | Sobrou uma base incompleta: mova a pasta para outro lugar e instale de novo |
 | A página abre neste PC, mas não nos outros | Seção 2.5 |
+| `ATENÇÃO: o BlueplantX 10.1 não está instalado` (código 3) | A Loja e o MES ficaram instalados. Instale o BlueplantX 10.1.5 e rode o `instalar.bat` de novo |
+| `ERRO: o supervisório não ficou instalado por completo` | Veja o passo 8 ([supervisorio.md](supervisorio.md), "Problemas comuns") e rode o `instalar.bat` de novo |
+| O supervisório para depois de umas 4 horas | Licença de Runtime em avaliação: reabra pelo atalho **AUPRO4000 Supervisório** ([supervisorio.md](supervisorio.md)) |
+| Atalho sem o ícone (ícone em branco) | O Windows guarda os ícones em cache: rode o `instalar.bat` de novo ou reinicie a sessão do Windows |
 | Docker: `ERRO: o Docker Desktop não está instalado` / `não ficou pronto em 4 minutos` | Instale o Docker Desktop (WSL 2), abra uma vez e espere "Engine running"; ou use a instalação nativa |
 | Docker: `ERRO: o docker compose falhou` | Leia as mensagens acima. "port is already allocated": troque as portas no `.env`. Sem internet na primeira subida, as imagens não baixam |
 
