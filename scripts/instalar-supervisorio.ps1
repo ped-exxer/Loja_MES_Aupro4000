@@ -4,9 +4,10 @@
 # Este PC precisa do BlueplantX 10.1 e da rede até o CLP.
 #   1. confere o BlueplantX 10.1 (C:\Program Files\Altus\BlueplantX\bp-10) e lembra da licença de Runtime
 #   2. copia a solução (supervisorio\AUPRO4000_Supervisorio.dbsln) para a pasta de soluções do BlueplantX;
-#      se já houver uma diferente, pergunta e guarda a antiga com data e hora
+#      se já houver uma diferente, pergunta e guarda a antiga com data e hora; inclui a pasta nas pastas de busca
+#      do Solution Center (MachineSettings\SearchPaths.txt), para a solução aparecer nele
 #   3. partida automática (padrão, sem serviço): atalho na Inicialização (de todos os usuários com -JuntoComLojaMes;
-#      senão, do usuário) que roda o abrir-supervisorio.ps1: sobe o Runtime (TStartup, perfil Production, porta 3101)
+#      senão, do usuário) que roda o abrir-supervisorio.ps1: sobe o Runtime (TStartup /profile:0 = Production, porta 3101)
 #      na sessão do usuário e abre as telas. Funciona sem licença de Runtime (avaliação: o Runtime para a cada ~4 h;
 #      reabre-se pelo atalho da área de trabalho). Um serviço TStartup-AUPRO4000_Supervisorio de instalação anterior
 #      é removido. Com -ComServico (só com licença): o Runtime vira serviço do Windows e o atalho só abre as telas;
@@ -135,13 +136,13 @@ function Remover-Servico {
 
 function Instalar-Servico {
   if ($simular) {
-    Escrever-Simulacao "TManageServices.exe /installtstartup /solution:`"$destino`" /silent  (serviço '$nomeServico', perfil Production)"
+    Escrever-Simulacao "TManageServices.exe /installtstartup /solution:`"$destino`" /profile:0 /silent  (serviço '$nomeServico', perfil Production)"
     Escrever-Simulacao "o serviço seria iniciado e o instalador esperaria a porta $porta (até $esperaServico s; sem resposta, cairia para o modo sem serviço)"
     return $true
   }
   # Refazer a instalação reinstala o serviço (o caminho da solução pode ter mudado).
   Remover-Servico
-  $codigo = Rodar-TManage @('/installtstartup', "/solution:$destino", '/silent')
+  $codigo = Rodar-TManage @('/installtstartup', "/solution:$destino", '/profile:0', '/silent')
   $s = Get-Service -Name $nomeServico -ErrorAction SilentlyContinue
   if ($codigo -ne 0 -or -not $s) { throw "o TManageServices não instalou o serviço '$nomeServico' (código $codigo)" }
   Set-Service -Name $nomeServico -StartupType Automatic
@@ -262,6 +263,27 @@ if ($copiar) {
     Escrever-Ok "solução copiada para $destino"
   }
 }
+# a pasta da solução nas pastas de busca do Solution Center (MachineSettings\SearchPaths.txt): sem ela, a solução
+# não aparece no BlueplantX (o Runtime sobe pelo caminho completo mesmo assim)
+$pastaSolucoes = Split-Path -Parent $destino
+try {
+  $jaEstava = $false
+  $arqBusca = Join-Path $PASTA_DOC_BLUEPLANT 'MachineSettings\SearchPaths.txt'
+  if (Test-Path -LiteralPath $arqBusca) {
+    $jaEstava = [bool](Get-Content -LiteralPath $arqBusca | Where-Object { (($_ -split ',')[0]).TrimEnd('\') -ieq $pastaSolucoes.TrimEnd('\') })
+  }
+  Registrar-PastaSolucoesBlueplant $pastaSolucoes -simular:$simular | Out-Null
+  if (-not $simular) {
+    if ($jaEstava) { Escrever-Ok "a pasta $pastaSolucoes já está nas pastas de soluções do BlueplantX (Solution Center)" }
+    else { Escrever-Ok "pasta $pastaSolucoes incluída nas pastas de soluções do BlueplantX ($arqBusca)" }
+  }
+} catch {
+  Escrever-Aviso "não consegui incluir $pastaSolucoes nas pastas de soluções do BlueplantX ($($_.Exception.Message))."
+  Write-Host "   No BlueplantX (Solution Center), adicione a pasta $pastaSolucoes para ver a solução lá."
+}
+if (-not $simular -and -not (Test-Path -LiteralPath $destino)) {
+  Escrever-Erro "a solução não está em $destino depois da cópia."; exit 1
+}
 
 Escrever-Passo '3. Partida automática'
 # Na instalação completa (administrador, PC do equipamento): Inicialização de todos os usuários; o atalho antigo do
@@ -288,7 +310,7 @@ if ($JuntoComLojaMes) {
 }
 $argumentos = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$abrir`""
 if ($SemServico) {
-  Write-Host '   Modo sem serviço (padrão): ao entrar no Windows, o atalho sobe o Runtime (TStartup, perfil Production)'
+  Write-Host '   Modo sem serviço (padrão): ao entrar no Windows, o atalho sobe o Runtime (TStartup /profile:0, Production)'
   Write-Host '   e abre as telas. Sem licença de Runtime (avaliação), o Runtime para a cada ~4 h: reabra pelo atalho'
   Write-Host "   '$($nomeAtalho -replace '\.lnk$','')' da área de trabalho."
 } else {
@@ -307,6 +329,10 @@ if ($simular) { Escrever-Simulacao "copiaria o abrir-supervisorio.ps1 para $past
 else {
   New-Item -ItemType Directory -Force -Path $pastaApoio | Out-Null
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'abrir-supervisorio.ps1') -Destination $abrir -Force
+  # caminho completo da solução, lido pelo abrir-supervisorio.ps1 (TStartup /solution:"<caminho>")
+  [IO.File]::WriteAllText((Join-Path $pastaApoio 'solucao.txt'), "$destino`r`n")
+  # o log do abrir-supervisorio.ps1 fica nesta pasta: qualquer usuário do PC pode escrever nela
+  try { & icacls.exe $pastaApoio /grant '*S-1-5-32-545:(OI)(CI)M' /Q | Out-Null } catch { }
 }
 if (-not $JuntoComLojaMes -and -not $SemAtalhos) {
   # sozinho (PC separado): atalhos na área de trabalho do usuário; os ícones ficam junto do script de abertura
@@ -366,9 +392,25 @@ if (-not $precisaAdmin) {
 if ($SemServico) {
   if ($simular) { Escrever-Simulacao 'subiria o supervisório agora, na sessão do usuário (atalho da Inicialização), se não estiver no ar' }
   elseif (-not (Runtime-Escutando)) {
-    # sobe já, como o usuário (pelo Explorer: fora da janela de administrador)
+    # sobe já, como o usuário (pelo Explorer: fora da janela de administrador). O abrir-supervisorio.ps1 só deixa
+    # uma cópia rodar: se o usuário clicar no atalho enquanto isso, não sobe outro Runtime nem mostra erro duas vezes.
     Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList "`"$atalho`""
-    Escrever-Ok 'supervisório iniciado na sessão do usuário (Runtime e telas; pode levar 1 ou 2 minutos)'
+    $esperaAbrir = 180
+    Write-Host "   supervisório iniciado na sessão do usuário; esperando o Runtime abrir a porta $porta (até $esperaAbrir s)..."
+    $limite = (Get-Date).AddSeconds($esperaAbrir)
+    while (-not (Runtime-Escutando) -and (Get-Date) -lt $limite) { Start-Sleep -Seconds 3 }
+    if (Runtime-Escutando) {
+      Escrever-Ok "Runtime do supervisório no ar (porta $porta; as telas abrem em seguida)"
+    } else {
+      $logAbrir = Join-Path $pastaApoio 'abrir-supervisorio.log'
+      Escrever-Erro "o Runtime do supervisório não abriu a porta $porta em $esperaAbrir s."
+      Write-Host "   Veja o log $logAbrir e os logs do BlueplantX em $(Join-Path $PASTA_DOC_BLUEPLANT 'TraceLogs')."
+      Write-Host "   Confira no BlueplantX (Solution Center) se a solução $nomeSolucao roda (Run Production) e a licença."
+      Write-Host '   Se o BlueplantX acabou de ser instalado, reinicie o PC: o supervisório sobe ao entrar no Windows.'
+      $codigoAdmin = 1
+    }
+  } else {
+    Escrever-Ok "Runtime do supervisório já está no ar (porta $porta)"
   }
 }
 Escrever-Passo "5. Rede até o CLP ($ipClp, porta $portaClp)"

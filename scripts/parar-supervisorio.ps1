@@ -31,7 +31,7 @@ $atalho = Join-Path ([Environment]::GetFolderPath('Startup')) 'AUPRO4000 Supervi
 $atalhoTodos = Join-Path ([Environment]::GetFolderPath('CommonStartup')) 'AUPRO4000 Supervisório.lnk'
 $atalhoMesa = Join-Path ([Environment]::GetFolderPath('Desktop')) 'AUPRO4000 Supervisório.lnk'
 $atalhoMesaTodos = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'AUPRO4000 Supervisório.lnk'
-$pastaApoio = 'C:\Users\Public\Documents\Blueplant\AUPRO4000'
+$pastaApoio = Join-Path ([Environment]::GetFolderPath('CommonDocuments')) 'Blueplant\AUPRO4000'
 # Processos do Runtime e do cliente (não inclui o Designer nem os servidores MCP).
 $processos = @('TRichClient', 'TSmartClient', 'TStartup', 'TServer', 'TRunModule', 'TReportServer', 'TRemoteDevice', 'T.Kernel.Internal1')
 
@@ -113,6 +113,10 @@ if ($temServico -or $temRegra -or $temAtalhoTodos) {
 # 2. Runtime e cliente abertos pelo usuário (TStartup manual ou atalho)
 $abertos = @(Get-Process -Name $processos -ErrorAction SilentlyContinue | Where-Object {
     try { $_.Path -like 'C:\Program Files\Altus\BlueplantX\*' } catch { $false } })
+# o TServer e os módulos (TRunModule) do BlueplantX 10.1 rodam como "dotnet ...\TServer.dll" (os MCP ficam)
+$abertos += @(Get-CimInstance Win32_Process -Filter "Name='dotnet.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -match 'Altus\\BlueplantX\\.*\\(TServer|TRunModule)\.dll' } |
+    ForEach-Object { [pscustomobject]@{ Name = $(if ($_.CommandLine -match 'TServer\.dll') { 'TServer' } else { 'TRunModule' }); Id = $_.ProcessId } })
 if ($abertos.Count -eq 0) {
   Write-Host '   Nenhum Runtime ou cliente do BlueplantX aberto pelo usuário.'
 } elseif ($simular) {
@@ -124,7 +128,7 @@ if ($abertos.Count -eq 0) {
 
 # 3. Partida automática do usuário
 if ($Remover) {
-  foreach ($alvo in @($atalho, $atalhoMesa, (Join-Path $pastaApoio 'abrir-supervisorio.ps1'))) {
+  foreach ($alvo in @($atalho, $atalhoMesa, (Join-Path $pastaApoio 'abrir-supervisorio.ps1'), (Join-Path $pastaApoio 'solucao.txt'))) {
     if (Test-Path -LiteralPath $alvo) {
       if ($simular) { Escrever-Simulacao "removeria $alvo" } else { Remove-Item -LiteralPath $alvo -Force; Escrever-Ok "removido: $alvo" }
     }

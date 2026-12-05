@@ -84,9 +84,9 @@ supervisório e os atalhos, sem mexer no que já está instalado.
 | Passo | O quê |
 |---|---|
 | 8.1 BlueplantX | Confere a instalação (`bp-10`), a versão 10.1.x e os programas usados; lembra da licença |
-| 8.2 Solução | Copia `AUPRO4000_Supervisorio.dbsln` para `C:\Users\Public\Documents\Blueplant\Solutions`. Se já houver uma **igual**, mantém; se houver uma **diferente**, pergunta (antes da janela de administrador) e guarda a antiga como `AUPRO4000_Supervisorio.dbsln.antes-<data-hora>`. Com o supervisório rodando, não copia: pede para parar antes |
-| 8.3 Partida automática | Atalho **AUPRO4000 Supervisório** na Inicialização **de todos os usuários** (`shell:common startup`) e o script de abertura em `C:\Users\Public\Documents\Blueplant\AUPRO4000` |
-| 8.4 Firewall e serviço | Com administrador: regra de firewall `AUPRO4000-Supervisorio`; remove um serviço `TStartup-AUPRO4000_Supervisorio` de instalação anterior (ou o instala, com `-ComServico`); sobe o supervisório na sessão do usuário |
+| 8.2 Solução | Copia `AUPRO4000_Supervisorio.dbsln` para `C:\Users\Public\Documents\Blueplant\Solutions`. Se já houver uma **igual**, mantém; se houver uma **diferente**, pergunta (antes da janela de administrador) e guarda a antiga como `AUPRO4000_Supervisorio.dbsln.antes-<data-hora>`. Com o supervisório rodando, não copia: pede para parar antes. Inclui a pasta nas pastas de busca do Solution Center (`MachineSettings\SearchPaths.txt`), para a solução aparecer no BlueplantX |
+| 8.3 Partida automática | Atalho **AUPRO4000 Supervisório** na Inicialização **de todos os usuários** (`shell:common startup`) e o script de abertura em `C:\Users\Public\Documents\Blueplant\AUPRO4000` (com `solucao.txt`, o caminho completo da solução) |
+| 8.4 Firewall e serviço | Com administrador: regra de firewall `AUPRO4000-Supervisorio`; remove um serviço `TStartup-AUPRO4000_Supervisorio` de instalação anterior (ou o instala, com `-ComServico`); sobe o supervisório na sessão do usuário e espera a porta 3101 abrir (até 180 s; se não abrir, mostra onde ver o log) |
 | 8.5 Rede | Testa o CLP em 10.0.100.20, porta 102. Se não responder, diz se o PC tem IP na rede 10.0.100.x |
 | 8.6 Como abrir | Atalho, `abrir-supervisorio.bat` e o endereço do cliente HTML5 |
 
@@ -116,8 +116,11 @@ Refazer a instalação é seguro: a solução igual fica, os atalhos e a regra d
 
 - Ao entrar no Windows, o atalho **AUPRO4000 Supervisório** da Inicialização roda o
   `C:\Users\Public\Documents\Blueplant\AUPRO4000\abrir-supervisorio.ps1`: se o Runtime não estiver no ar, sobe o
-  `TStartup.exe /solution:"...\AUPRO4000_Supervisorio.dbsln" /profile:Production` (perfil Production, porta 3101)
-  e depois abre as telas (cliente `TRichClient`).
+  `TStartup.exe /solution:"<caminho completo>\AUPRO4000_Supervisorio.dbsln" /profile:0` (0 = Production, porta 3101)
+  e depois abre as telas (cliente `TRichClient`). Antes, põe a pasta do .NET (`C:\Program Files\dotnet`) no PATH:
+  o TStartup chama o `dotnet` (.NET 10) pelo PATH e, sem ele, fica parado sem abrir a porta. Só uma cópia do script
+  roda por vez. O que ele fez (e, se falhar, os logs do BlueplantX) fica em
+  `C:\Users\Public\Documents\Blueplant\AUPRO4000\abrir-supervisorio.log`.
 - O supervisório existe enquanto o usuário estiver logado. Fechar as telas não para o Runtime.
 - É o padrão porque, **sem licença de Runtime**, o BlueplantX não sobe como serviço do Windows: o serviço inicia,
   mas a porta 3101 nunca abre (o Runtime em avaliação precisa da sessão do usuário).
@@ -141,7 +144,7 @@ não abrir a porta 3101 em 90 s (sem licença, por exemplo), o instalador o remo
 
 ```
 cd "C:\Program Files\Altus\BlueplantX"
-.\TManageServices.exe /installtstartup /solution:"C:\Users\Public\Documents\Blueplant\Solutions\AUPRO4000_Supervisorio.dbsln" /silent
+.\TManageServices.exe /installtstartup /solution:"C:\Users\Public\Documents\Blueplant\Solutions\AUPRO4000_Supervisorio.dbsln" /profile:0 /silent
 Start-Service TStartup-AUPRO4000_Supervisorio
 # para remover:
 .\TManageServices.exe /uninstalltstartup /solution:"AUPRO4000_Supervisorio" /silent

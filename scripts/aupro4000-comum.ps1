@@ -17,9 +17,43 @@ $PROJETO_COMPOSE = 'loja-mes-aupro4000'
 # Supervisório BlueplantX (Altus) e atalhos da área de trabalho
 $PASTA_BLUEPLANT = 'C:\Program Files\Altus\BlueplantX'
 $PASTA_BLUEPLANT_BP = Join-Path $PASTA_BLUEPLANT 'bp-10'
-$PASTA_APOIO_SUPERVISORIO = 'C:\Users\Public\Documents\Blueplant\AUPRO4000'   # abrir-supervisorio.ps1 (usado pelos atalhos)
+# Pasta pública do BlueplantX (MachineSettings, Solutions, TraceLogs): <Documentos Públicos>\Blueplant, detectada
+# (a que tem MachineSettings; normalmente C:\Users\Public\Documents\Blueplant).
+function Obter-PastaDocBlueplant {
+  $base = [Environment]::GetFolderPath('CommonDocuments')
+  if (-not $base) { $base = 'C:\Users\Public\Documents' }
+  foreach ($n in 'Blueplant', 'BlueplantX', 'FrameworX') {
+    $p = Join-Path $base $n
+    if (Test-Path -LiteralPath (Join-Path $p 'MachineSettings')) { return $p }
+  }
+  return (Join-Path $base 'Blueplant')
+}
+$PASTA_DOC_BLUEPLANT = Obter-PastaDocBlueplant
+$PASTA_APOIO_SUPERVISORIO = Join-Path $PASTA_DOC_BLUEPLANT 'AUPRO4000'   # abrir-supervisorio.ps1 e solucao.txt (atalhos)
 $SERVICO_SUPERVISORIO = 'TStartup-AUPRO4000_Supervisorio'
-$ARQUIVO_SOLUCAO_SUPERVISORIO = 'C:\Users\Public\Documents\Blueplant\Solutions\AUPRO4000_Supervisorio.dbsln'
+$ARQUIVO_SOLUCAO_SUPERVISORIO = Join-Path $PASTA_DOC_BLUEPLANT 'Solutions\AUPRO4000_Supervisorio.dbsln'
+
+# Pastas onde o Solution Center do BlueplantX procura soluções: MachineSettings\SearchPaths.txt, uma por linha
+# ("<pasta>\,True,True"). Garante que $pasta está na lista (sem ela, a solução não aparece no Solution Center; o
+# Runtime sobe mesmo assim, pelo caminho completo). Devolve $true se a pasta já estava ou foi incluída.
+function Registrar-PastaSolucoesBlueplant($pasta, [switch]$simular) {
+  $arquivo = Join-Path $PASTA_DOC_BLUEPLANT 'MachineSettings\SearchPaths.txt'
+  $pastaN = $pasta.TrimEnd('\') + '\'
+  $linhas = @()
+  if (Test-Path -LiteralPath $arquivo) { $linhas = @(Get-Content -LiteralPath $arquivo | Where-Object { $_.Trim() }) }
+  foreach ($l in $linhas) { if ((($l -split ',')[0]).TrimEnd('\') -ieq $pasta.TrimEnd('\')) { return $true } }
+  if ($simular) { Escrever-Simulacao "incluiria $pastaN nas pastas de soluções do BlueplantX ($arquivo)"; return $true }
+  if ($linhas.Count -eq 0) {
+    # arquivo novo: mantém também as pastas padrão do usuário (as que o BlueplantX criaria)
+    $docs = [Environment]::GetFolderPath('MyDocuments')
+    if (-not $docs -and $env:USERPROFILE) { $docs = Join-Path $env:USERPROFILE 'Documents' }
+    if ($docs) { $linhas = @("$docs\Blueplant\Solutions\,True,True", "$docs\Blueplant\Demos\,True,False") }
+  }
+  $linhas += "$pastaN,True,True"
+  New-Item -ItemType Directory -Force -Path (Split-Path -Parent $arquivo) | Out-Null
+  [IO.File]::WriteAllLines($arquivo, [string[]]$linhas)
+  return $true
+}
 $ATALHO_LOJA = 'AUPRO4000 Loja.url'
 $ATALHO_MES = 'AUPRO4000 MES.url'
 $ATALHO_SUPERVISORIO = 'AUPRO4000 Supervisório.lnk'
