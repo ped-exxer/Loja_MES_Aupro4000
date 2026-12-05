@@ -407,8 +407,6 @@ gateway lê e escreve um DB direto, por deslocamento de byte.
 Limites:
 
 - O MES escreve **só** nos bytes 0–23 do DB `MES`, num pedido só. Nunca escreve no DB `MB_Simulador`.
-- Com o PUT/GET ligado, **qualquer computador da rede** lê e escreve a memória do CLP. Mantenha a bancada numa rede só
-  do laboratório, sem acesso da internet.
 
 ### O DB MES
 

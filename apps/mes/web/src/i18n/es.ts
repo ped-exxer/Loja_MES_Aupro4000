@@ -220,8 +220,6 @@ export const es: typeof pt = {
     gateway: 'Gateway',
     assinaturaOk: 'Firma del DB MES verificada',
     assinaturaRuim: 'El DB elegido no tiene la firma del DB MES',
-    avisoPutGet:
-      'Con PUT/GET activado en la CPU, cualquier computadora de la red lee y escribe la memoria del PLC. En un banco de escuela es aceptable; mantenga el banco en una red solo del laboratorio.',
     reiniciar: 'Reiniciar el MES',
     reiniciarTexto: 'Borra solo las órdenes y los registros del MES; la configuración del banco queda. Los pedidos de la Tienda quedan sin la producción: para recomenzar la clase entera, use "Reiniciar la clase" en la Tienda.',
     reiniciarConfirma: 'Se borrarán todas las órdenes y registros del MES. No se puede deshacer.',

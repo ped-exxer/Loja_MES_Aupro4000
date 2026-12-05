@@ -223,8 +223,6 @@ export const pt = {
     gateway: 'Gateway',
     assinaturaOk: 'Assinatura do DB MES conferida',
     assinaturaRuim: 'O DB escolhido não tem a assinatura do DB MES',
-    avisoPutGet:
-      'Com o PUT/GET ligado na CPU, qualquer computador da rede lê e escreve a memória do CLP. Numa bancada de escola é aceitável; mantenha a bancada numa rede só do laboratório.',
     reiniciar: 'Reiniciar o MES',
     reiniciarTexto: 'Apaga só as ordens e os registros do MES; a configuração da bancada fica. Os pedidos da Loja ficam sem a produção: para recomeçar a aula inteira, use "Reiniciar a aula" na Loja.',
     reiniciarConfirma: 'Todas as ordens e registros do MES serão apagados. Não dá para desfazer.',

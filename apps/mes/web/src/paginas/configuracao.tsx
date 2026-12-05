@@ -130,7 +130,6 @@ export function Configuracao() {
             )}
             {numeroCampo('margemPrazoMin', t.configuracao.margem, t.configuracao.margemDica)}
           </div>
-          {s7 && <Aviso tom="atencao">{t.configuracao.avisoPutGet}</Aviso>}
           <MensagemErro erro={acao.erro} campos={CAMPOS} />
           {achados && (
             <Aviso tom="info">

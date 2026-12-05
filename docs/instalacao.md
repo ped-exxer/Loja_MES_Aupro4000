@@ -245,9 +245,6 @@ Veja [programa-clp.md](programa-clp.md). Em resumo:
 - Para o MES (e a vitrine) mostrarem temperatura e nível ao vivo, informe também o número do DB `MB_Simulador` (o
   "Procurar" acha os dois). Na CPU da bancada: DB `MES` = DB40 e DB `MB_Simulador` = DB41 (os padrões).
 
-> **Atenção (segurança):** com o PUT/GET ligado, **qualquer computador da rede** lê e escreve a memória do CLP.
-> Numa bancada de escola é aceitável, mas mantenha a bancada numa rede só do laboratório, sem acesso da internet.
-
 ## 5. Rede
 
 - Só a **Loja** e o **MES** publicam portas no PC (8080 e 8081). O `gateway` e o `banco` ficam só na rede interna do

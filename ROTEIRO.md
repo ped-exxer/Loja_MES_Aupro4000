@@ -240,9 +240,6 @@ Um `docker compose up` num PC da escola, na mesma rede da bancada, sobe tudo:
 runtime 6ES7823-0BA00-2BA0, uma por CPU) e sem programar bloco de comunicação no CLP: o gateway lê e escreve um DB
 direto. O mesmo protocolo já é usado pelo Simmaq 3DX com esta bancada.
 
-**Cuidado conhecido:** com o PUT/GET ligado, qualquer cliente da rede lê e escreve a memória da CPU. Numa bancada de
-escola é aceitável; o guia de instalação tem que dizer isso.
-
 ### 6.1 O que a CPU precisa
 
 - Propriedades da CPU: **"Permit access with PUT/GET communication from remote partner"** marcado, configuração de

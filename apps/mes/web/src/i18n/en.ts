@@ -220,8 +220,6 @@ export const en: typeof pt = {
     gateway: 'Gateway',
     assinaturaOk: 'MES DB signature verified',
     assinaturaRuim: 'The chosen DB does not have the MES DB signature',
-    avisoPutGet:
-      'With PUT/GET enabled on the CPU, any computer on the network can read and write the PLC memory. On a school bench this is acceptable; keep the bench on a lab-only network.',
     reiniciar: 'Restart the MES',
     reiniciarTexto: 'Deletes only the MES orders and records; the bench configuration is kept. Store orders are left without production: to restart the whole class, use "Restart the class" in the Store.',
     reiniciarConfirma: 'All MES orders and records will be deleted. This cannot be undone.',
