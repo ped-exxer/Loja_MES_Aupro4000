@@ -258,7 +258,11 @@ A estimativa do tempo de ciclo usa valores provisórios (`packages/dominio/src/c
   CLP**.
 - **Alarme**: o intertravamento ativo publicado pelo CLP (tabela de códigos mais adiante).
 - **Progresso da OP**: dois indicadores ao vivo, **TIT-104** (temperatura no TQ-01) e **LIT-101** (nível no TQ-02),
-  cada um com uma barra contra a meta da receita da OP em produção. Sem OP em produção, mostram só o valor, sem meta.
+  cada um com uma barra de 0 % a 100 % até a meta da receita da OP em produção. A temperatura conta a partir de
+  onde a OP partiu (a primeira leitura gravada dela) e diz o sentido, **Aquecendo** ou **Resfriando**: numa OP que
+  precisa resfriar, a barra começa vazia e enche à medida que a água esfria. Enquanto a temperatura de partida não é
+  conhecida, o TIT-104 mostra só o valor e a meta, sem barra. O nível parte do TQ-02 vazio, então a barra é o nível
+  sobre a meta. Sem OP em produção, mostram só o valor, sem meta.
   O MES guarda uma amostra a cada 2 s na OP em produção (curva no detalhe da OP e no certificado).
 - A linha **Detalhes do processo** aponta o supervisório BlueplantX, onde ficam pressão, vazão, malhas PID,
   tendências e alarmes de processo.

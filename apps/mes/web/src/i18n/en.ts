@@ -123,6 +123,8 @@ export const en: typeof pt = {
     alarme: 'Alarm',
     etapas: 'Batch stages',
     progressoOp: 'Work order progress',
+    sentido: { aquecendo: 'Heating', resfriando: 'Cooling' },
+    progressoAteMeta: 'progress toward the target',
     semMeta: 'No work order in production: no target',
     tq01: 'Temperature in TQ-01',
     tq02Nivel: 'Level in TQ-02',

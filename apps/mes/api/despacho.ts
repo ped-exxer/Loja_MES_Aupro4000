@@ -87,6 +87,11 @@ export type EstadoBancada = {
   /** °C ao vivo no TQ-02 (TE-105a) e no reservatório (TE-105b), escritos pelo CLP no DB MES. */
   temperaturaTq02: number | null;
   temperaturaReservatorio: number | null;
+  /**
+   * °C no TQ-01 (TIT-104) quando a OP em execução começou: a primeira leitura gravada dela (mes_leitura). A tela
+   * mede daqui o progresso até a meta (aquecendo ou resfriando); null enquanto não houver leitura da OP.
+   */
+  temperaturaInicio: number | null;
   atualizadoEm: number;
 };
 
@@ -104,6 +109,8 @@ export class Despachante {
   private ultimaConfereGateway = 0;
   private ultimaConcluidaTratada = 0;
   private ultimaLeitura: LeituraGateway | null = null;
+  /** Temperatura de partida da OP em execução (da primeira leitura gravada dela), guardada quando encontrada. */
+  private inicioOp: { numeroOp: number; temperatura: number } | null = null;
   /** Último `Alarme` registrado (para registrar só as mudanças); null = ainda não conferido com os registros. */
   private ultimoAlarme: number | null = null;
   private avisos = new Map<string, { texto: string; em: number }>();
@@ -112,7 +119,7 @@ export class Despachante {
   private bancada: EstadoBancada = {
     conectado: false, clpVivo: false, comunicacaoPerdida: false, erro: null, erroDetalhe: null, driver: null, estadoClp: null, etapa: null,
     opExecucao: null, alarme: null, disponivel: null, processo: null, temperaturaTq02: null, temperaturaReservatorio: null,
-    atualizadoEm: 0,
+    temperaturaInicio: null, atualizadoEm: 0,
   };
 
   constructor(mes: Mes) {
@@ -182,6 +189,7 @@ export class Despachante {
     this.ultimaConcluidaTratada = 0;
     this.ultimaConfereGateway = 0;
     this.ultimoAlarme = null;
+    this.inicioOp = null;
   }
 
   private tique(): Promise<void> {
@@ -253,6 +261,7 @@ export class Despachante {
       processo: r.processo,
       temperaturaTq02: r.leitura.TemperaturaTq02,
       temperaturaReservatorio: r.leitura.TemperaturaReservatorio,
+      temperaturaInicio: this.inicioOp && this.inicioOp.numeroOp === r.leitura.OpExecucao ? this.inicioOp.temperatura : null,
       atualizadoEm: agora,
     };
 
@@ -271,6 +280,7 @@ export class Despachante {
 
     await this.verificarConclusao(r);
     await this.amostrar(r, agora);
+    await this.acharInicio(r.leitura.OpExecucao);
 
     // próximo pedido disponível ao CLP
     const desejado = await this.escolherProximo(cfg, agora);
@@ -415,6 +425,15 @@ export class Despachante {
     if (o?.situacao.estado !== 'em_producao') return;
     this.ultimaAmostra = agora;
     await repo.inserirLeitura(this.banco, n, r.processo);
+  }
+
+  /** A temperatura de partida da OP em execução: a primeira leitura gravada dela (sobrevive a reiniciar o MES). */
+  private async acharInicio(n: number): Promise<void> {
+    if (n === 0 || this.inicioOp?.numeroOp === n) return;
+    const t = await repo.primeiraTemperatura(this.banco, n);
+    if (t === null) return;
+    this.inicioOp = { numeroOp: n, temperatura: t };
+    this.bancada = { ...this.bancada, temperaturaInicio: t };
   }
 
   private async escolherProximo(cfg: Configuracao, agora: number): Promise<number> {

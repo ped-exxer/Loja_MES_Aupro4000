@@ -241,6 +241,12 @@ export async function inserirLeitura(c: Conexao, numeroOp: number, a: Omit<Amost
   );
 }
 
+/** Temperatura (TIT-104) da primeira leitura gravada de uma OP: de onde ela partiu; null se ainda não há leitura. */
+export async function primeiraTemperatura(c: Conexao, numeroOp: number): Promise<number | null> {
+  const [l] = await linhas<{ temperatura: number }>(c, 'SELECT temperatura FROM mes_leitura WHERE numero_op = ? ORDER BY id LIMIT 1', [numeroOp]);
+  return l ? l.temperatura : null;
+}
+
 /**
  * Série temporal de uma OP, em ordem. Uma batelada normal tem algumas centenas de amostras (uma a cada 2 s); uma
  * que ficou horas parada na bancada teria milhares: aí valem as `limite` mais recentes.

@@ -1,7 +1,7 @@
 // Telas do MES: fila, bancada, qualidade (só leitura), indicadores, detalhe da OP.
 
 import { useEffect, useRef, useState } from 'react';
-import { FAIXAS, ORIGEM_LOJA } from '@aupro/dominio';
+import { FAIXAS, ORIGEM_LOJA, progressoAteMeta, type ProgressoMeta } from '@aupro/dominio';
 import { useIdioma, type Textos } from '../i18n/index.ts';
 import { useBancada } from '../bancada.ts';
 import {
@@ -345,10 +345,14 @@ export function Bancada() {
       {/* o progresso da OP contra a meta da receita; o resto do processo é do supervisório */}
       {p ? (
         <section className="instrumentos" aria-label={t.bancada.progressoOp}>
-          <Indicador tag="TIT-104" nome={t.bancada.tq01} valor={p.temperatura} texto={fmtNum(p.temperatura, idioma)} unidade={t.unidades.celsius}
-            meta={receita?.temperatura} textoMeta={receita ? fmtNumAte(receita.temperatura, idioma) : ''} tom="temperatura" />
-          <Indicador tag="LIT-101" nome={t.bancada.tq02Nivel} valor={p.nivel} texto={fmtNum(p.nivel, idioma)} unidade={t.unidades.litros}
-            meta={receita?.volume} textoMeta={receita ? fmtNum(receita.volume, idioma, 1) : ''} tom="nivel" />
+          {/* temperatura: do ponto de partida da OP até a meta, aquecendo ou resfriando; sem partida conhecida, só valor e meta */}
+          <Indicador tag="TIT-104" nome={t.bancada.tq01} texto={fmtNum(p.temperatura, idioma)} unidade={t.unidades.celsius}
+            meta={receita?.temperatura} textoMeta={receita ? fmtNumAte(receita.temperatura, idioma) : ''} tom="temperatura"
+            progresso={receita ? progressoAteMeta(b.temperaturaInicio, p.temperatura, receita.temperatura) : null} />
+          {/* nível: o TQ-02 parte vazio a cada OP, então o progresso é o nível sobre a meta */}
+          <Indicador tag="LIT-101" nome={t.bancada.tq02Nivel} texto={fmtNum(p.nivel, idioma)} unidade={t.unidades.litros}
+            meta={receita?.volume} textoMeta={receita ? fmtNum(receita.volume, idioma, 1) : ''} tom="nivel"
+            progresso={receita && receita.volume > 0 ? { sentido: null, fracao: Math.min(1, Math.max(0, p.nivel / receita.volume)) } : null} />
         </section>
       ) : (
         <Aviso tom="info">{t.bancada.semProcesso}</Aviso>
@@ -385,11 +389,17 @@ export function Bancada() {
   );
 }
 
-/** Uma grandeza da OP em produção contra a meta da receita; sem OP, só o valor, sem barra nem meta. */
-function Indicador({ tag, nome, valor, texto, unidade, meta, textoMeta, tom }: {
-  tag: string; nome: string; valor: number; texto: string; unidade: string; meta: number | undefined; textoMeta: string; tom: 'temperatura' | 'nivel';
+/**
+ * Uma grandeza da OP em produção contra a meta da receita. Com progresso, a barra vai do ponto de partida (0 %) à
+ * meta (100 %) e diz o sentido (aquecendo/resfriando); sem ele, só o valor e a meta; sem OP, só o valor.
+ */
+function Indicador({ tag, nome, texto, unidade, meta, textoMeta, tom, progresso }: {
+  tag: string; nome: string; texto: string; unidade: string; meta: number | undefined; textoMeta: string; tom: 'temperatura' | 'nivel';
+  progresso: ProgressoMeta | null;
 }) {
-  const { t } = useIdioma();
+  const { t, idioma } = useIdioma();
+  const alvo = meta === undefined ? t.bancada.semMeta : `${t.comum.meta} ${textoMeta} ${unidade}`;
+  const sentido = progresso?.sentido ? t.bancada.sentido[progresso.sentido] : null;
   return (
     <div className="instrumento">
       <span className="tag">{tag}</span>
@@ -397,8 +407,11 @@ function Indicador({ tag, nome, valor, texto, unidade, meta, textoMeta, tom }: {
       <div className="valor">
         {texto} <span className="unidade">{unidade}</span>
       </div>
-      {meta !== undefined && <Progresso valor={valor} max={meta} tom={tom} rotulo={nome} />}
-      <div className="alvo">{meta === undefined ? t.bancada.semMeta : `${t.comum.meta} ${textoMeta} ${unidade}`}</div>
+      {meta !== undefined && progresso && <Progresso valor={progresso.fracao * 100} max={100} tom={tom} rotulo={`${nome}: ${t.bancada.progressoAteMeta}`} />}
+      <div className="alvo">
+        {alvo}
+        {meta !== undefined && progresso && ` · ${sentido ? `${sentido} · ` : ''}${fmtPct(progresso.fracao, idioma)}`}
+      </div>
     </div>
   );
 }

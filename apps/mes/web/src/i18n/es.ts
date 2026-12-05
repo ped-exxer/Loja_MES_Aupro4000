@@ -123,6 +123,8 @@ export const es: typeof pt = {
     alarme: 'Alarma',
     etapas: 'Etapas del lote',
     progressoOp: 'Progreso de la OP',
+    sentido: { aquecendo: 'Calentando', resfriando: 'Enfriando' },
+    progressoAteMeta: 'progreso hacia la meta',
     semMeta: 'Sin OP en producción: sin meta',
     tq01: 'Temperatura en el TQ-01',
     tq02Nivel: 'Nivel en el TQ-02',

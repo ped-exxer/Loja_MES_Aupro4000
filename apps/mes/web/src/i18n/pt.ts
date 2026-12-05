@@ -126,6 +126,8 @@ export const pt = {
     alarme: 'Alarme',
     etapas: 'Etapas da batelada',
     progressoOp: 'Progresso da OP',
+    sentido: { aquecendo: 'Aquecendo', resfriando: 'Resfriando' },
+    progressoAteMeta: 'progresso até a meta',
     semMeta: 'Sem OP em produção: sem meta',
     tq01: 'Temperatura no TQ-01',
     tq02Nivel: 'Nível no TQ-02',

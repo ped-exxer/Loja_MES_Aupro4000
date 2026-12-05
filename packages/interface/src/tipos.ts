@@ -22,6 +22,8 @@ export type Bancada = {
   processo: Processo | null;
   temperaturaTq02: number | null;
   temperaturaReservatorio: number | null;
+  /** °C no TQ-01 quando a OP em execução começou (primeira leitura gravada dela); null se ainda não se sabe. */
+  temperaturaInicio: number | null;
   atualizadoEm: number;
 };
 
