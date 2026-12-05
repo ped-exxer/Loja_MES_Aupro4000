@@ -88,10 +88,11 @@ export function fonteDbTia(): string {
   return [
     '// DB MES da Loja/MES AUPRO4000. Gerado por packages/contrato-clp (npm run db-mes): nao editar a mao.',
     '// Sem "Optimized block access": o MES le e escreve por deslocamento de byte (S7 PUT/GET).',
+    '// Retentivo (o DB inteiro; sem NON_RETAIN, como o TIA exporta um DB padrao retentivo): o eco (EcoSeq) e o fim',
+    '// da OP (OpConcluida e o bloco dela) sobrevivem a queda de energia.',
     'DATA_BLOCK "MES"',
     "{ S7_Optimized_Access := 'FALSE' }",
     'VERSION : 0.2',
-    'NON_RETAIN',
     '   STRUCT',
     corpo,
     '   END_STRUCT;',

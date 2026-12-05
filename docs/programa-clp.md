@@ -14,6 +14,8 @@ blocks from source*. Esse arquivo é gerado a partir de `packages/contrato-clp` 
 deslocamentos à mão: se o layout precisar mudar, mude no contrato e gere de novo.
 
 - O DB tem que ficar **sem** "Optimized block access" (o arquivo já declara isso).
+- O DB é **retentivo**, inteiro (o arquivo já declara isso: não tem `NON_RETAIN`): o eco (`EcoSeq`) e o fim da OP (`OpConcluida` e o bloco dela) sobrevivem à queda de energia. Não marque o
+  DB como não retentivo; a CPU tem memória retentiva de sobra para os 102 bytes.
 - O número do DB pode ser qualquer um. A Loja acha o DB pela assinatura (botão "Procurar" na Configuração), e o
   gateway confere a assinatura antes de escrever.
 - Nas propriedades da CPU: **"Permit access with PUT/GET communication from remote partner"**.

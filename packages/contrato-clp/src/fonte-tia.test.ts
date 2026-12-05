@@ -15,9 +15,13 @@ test('as variáveis em sequência caem exatamente nos deslocamentos do contrato'
   assert.equal(pos, TAMANHO_DB);
 });
 
-test('a fonte declara o DB sem acesso otimizado e com a assinatura', () => {
+test('a fonte declara o DB sem acesso otimizado, retentivo e com a assinatura', () => {
   const fonte = fonteDbTia();
   assert.match(fonte, /S7_Optimized_Access := 'FALSE'/);
+  // retentivo, o DB inteiro (eco e fim da OP sobrevivem à queda de energia): num DB sem acesso otimizado a
+  // retenção é do bloco, e o TIA a exporta sem atributo (só o não retentivo leva NON_RETAIN)
+  assert.doesNotMatch(fonte, /^\s*NON_RETAIN/m);
+  assert.match(fonte, /VERSION : 0\.2\r\n   STRUCT/);
   assert.match(fonte, /Assinatura := 16#4D45;/);
   assert.match(fonte, /AssinaturaValor := 4000\.75;/);
   assert.match(fonte, /Reservado1 : Array\[0\.\.3\] of Word;/); // bytes 24–31

@@ -247,7 +247,10 @@ escola é aceitável; o guia de instalação tem que dizer isso.
 
 - Propriedades da CPU: **"Permit access with PUT/GET communication from remote partner"** marcado, configuração de
   hardware carregada. Sem isso, toda leitura volta com o erro 16#8104.
-- Um DB **`MES`** **sem** "Optimized block access" (senão as variáveis não têm deslocamento em bytes).
+- Um DB **`MES`** **sem** "Optimized block access" (senão as variáveis não têm deslocamento em bytes) **e
+  retentivo** (o DB inteiro, 102 bytes): o eco (`EcoSeq`) e o fim da OP (`OpConcluida` e o bloco dela) sobrevivem à queda de energia. Sem isso,
+  depois de faltar energia o DB voltaria aos valores iniciais (0), e o MES não saberia mais qual pedido o CLP pegou
+  nem receberia o resultado da última batelada. A fonte gerada (`npm run db-mes`) já declara isso.
 - Rack 0, slot 1 (o padrão do S7-1200/1500), porta 102.
 - **Firmware:** qualquer S7-1200 com PUT/GET serve; conferir o da bancada mesmo assim.
 
@@ -265,7 +268,8 @@ escola é aceitável; o guia de instalação tem que dizer isso.
 
 ### 6.3 Proposta do DB `MES` (para discutir)
 
-Tudo **big-endian**, `Real` = float de 32 bits, `DInt` = inteiro de 32 bits. **[DECIDIDA]** número do DB: escolhido
+Tudo **big-endian**, `Real` = float de 32 bits, `DInt` = inteiro de 32 bits. DB sem acesso otimizado e
+**retentivo** (seção 6.1): depois de faltar energia, cada campo volta com o último valor, não com o inicial. **[DECIDIDA]** número do DB: escolhido
 na **tela de Configuração** da aplicação (junto com IP, rack, slot e driver). A tela tem um botão "procurar" que acha
 o DB pela assinatura (como o Simmaq acha o `MB_Simulador`), e o gateway confere a assinatura do DB escolhido antes
 de escrever.

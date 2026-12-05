@@ -240,7 +240,8 @@ Veja [programa-clp.md](programa-clp.md). Em resumo:
 
 - Propriedades da CPU → Protection & Security → **"Permit access with PUT/GET communication from remote partner"**
   marcado, e a configuração de hardware carregada. Sem isso, toda leitura volta com o erro 16#8104.
-- O DB `MES` ([clp/MES.db](clp/MES.db)) importado, **sem** "Optimized block access".
+- O DB `MES` ([clp/MES.db](clp/MES.db)) importado, **sem** "Optimized block access" e retentivo (como o arquivo
+  declara).
 - Para o MES (e a vitrine) mostrarem temperatura e nível ao vivo, informe também o número do DB `MB_Simulador` (o
   "Procurar" acha os dois). Na CPU da bancada: DB `MES` = DB40 e DB `MB_Simulador` = DB41 (os padrões).
 

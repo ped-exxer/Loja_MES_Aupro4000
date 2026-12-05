@@ -399,7 +399,7 @@ gateway lê e escreve um DB direto, por deslocamento de byte.
 | Rack / slot | **0 / 1** (S7-1200) |
 | IP da CPU | O do PLC_1 na PROFINET: 10.0.100.20 (seção "Redes e endereços") |
 | Na CPU | Propriedades → Protection & Security → **"Permit access with PUT/GET communication from remote partner"** marcado, e a configuração de hardware carregada. Sem isso, toda leitura volta com o erro 16#8104 |
-| DB `MES` | **Sem** "Optimized block access" (senão as variáveis não têm deslocamento em bytes). O número pode ser qualquer um: o MES acha o DB pela assinatura |
+| DB `MES` | **Sem** "Optimized block access" (senão as variáveis não têm deslocamento em bytes) e **retentivo** (o DB inteiro): o eco (`EcoSeq`) e o fim da OP (`OpConcluida` e o bloco dela) sobrevivem à queda de energia. O número pode ser qualquer um: o MES acha o DB pela assinatura |
 | Ordem dos bytes | Big-endian (a do S7). `Real` = float de 32 bits, `DInt` = inteiro de 32 bits |
 
 Limites:
@@ -631,8 +631,9 @@ na 40063); 14–15 reservados.
 1. Na raiz do projeto: `npm run db-mes`. Gera `docs/clp/MES.db` (fonte SCL de DB, em ASCII) a partir de
    `packages/contrato-clp`. Não edite o arquivo à mão: se o layout mudar, mude o contrato e gere de novo.
 2. No TIA Portal, no PLC_1: **External source files → Add new external file** → escolha o `MES.db` → clique com o
-   botão direito → **Generate blocks from source**. Nasce o DB `"MES"`, já com `S7_Optimized_Access := 'FALSE'`, a
-   assinatura nos valores iniciais e os códigos de `Alarme` e `Resultado` nos comentários.
+   botão direito → **Generate blocks from source**. Nasce o DB `"MES"`, já com `S7_Optimized_Access := 'FALSE'`,
+   retentivo (sem `NON_RETAIN`; o eco (`EcoSeq`) e o fim da OP (`OpConcluida` e o bloco dela) sobrevivem à queda de energia), a assinatura nos valores iniciais e os
+   códigos de `Alarme` e `Resultado` nos comentários.
 3. O número do DB é livre (o TIA dá o próximo livre). Compile e carregue o PLC_1.
 4. Na CPU: **Permit access with PUT/GET communication from remote partner**, e carregue a configuração de hardware.
 5. No MES → Configuração: Fábrica **Bancada (S7)**, IP 10.0.100.20, rack 0, slot 1 (o padrão) → **Procurar DBs
