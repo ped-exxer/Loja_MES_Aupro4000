@@ -1,12 +1,13 @@
-﻿# Instalador do supervisório BlueplantX da AUPRO4000 no PC da bancada (chamado pelo instalar-supervisorio.bat).
-# Este PC precisa só do BlueplantX 10.1 e da rede até o CLP; a Loja e o MES ficam no PC servidor (Docker) e são
+﻿# Instalador do supervisório BlueplantX da AUPRO4000 no PC da bancada (chamado pelo instalar-supervisorio.bat e pelo
+# instalar.bat -Supervisorio).
+# Este PC precisa só do BlueplantX 10.1 e da rede até o CLP; a Loja e o MES ficam no PC servidor (serviços do Windows) e são
 # abertos pelo navegador. Também serve para o caso "mesmo PC" (Loja/MES e supervisório juntos).
 #   1. confere o BlueplantX 10.1 (C:\Program Files\Altus\BlueplantX\bp-10) e lembra da licença de Runtime
 #   2. copia a solução (supervisorio\AUPRO4000_Supervisorio.dbsln) para a pasta de soluções do BlueplantX;
 #      se já houver uma diferente, pergunta e guarda a antiga com data e hora
 #   3. partida automática: serviço do Windows TStartup-AUPRO4000_Supervisorio (perfil Production, porta 3101) e
 #      atalho do cliente (telas) na Inicialização do usuário; com -SemServico, só um atalho que roda o TStartup
-#   4. libera a porta 3101 no Firewall do Windows (clientes de outros PCs e cliente HTML5; perfis Privado e Domínio)
+#   4. libera a porta 3101 no Firewall do Windows (clientes de outros PCs e cliente HTML5; perfis Domínio, Privado e Público)
 #   5. testa a rede até o CLP (10.0.100.20, porta 102)
 #   6. mostra como abrir o supervisório e os endereços da Loja e do MES
 # Os passos 3 (serviço) e 4 pedem administrador (janela do Windows); o resto roda com o usuário.
@@ -79,19 +80,19 @@ function Runtime-Escutando { return [bool](Get-NetTCPConnection -LocalPort $port
 function Liberar-Firewall {
   $existente = Get-NetFirewallRule -Name $regraFirewall -ErrorAction SilentlyContinue
   if ($simular) {
-    if ($existente) { Escrever-Simulacao "a regra '$regraFirewall' seria atualizada (entrada, TCP $porta, Privado e Domínio)" }
-    else { Escrever-Simulacao "a regra '$regraFirewall' seria criada (entrada, TCP $porta, Privado e Domínio)" }
+    if ($existente) { Escrever-Simulacao "a regra '$regraFirewall' seria atualizada (entrada, TCP $porta, Domínio, Privado e Público)" }
+    else { Escrever-Simulacao "a regra '$regraFirewall' seria criada (entrada, TCP $porta, Domínio, Privado e Público)" }
     return
   }
   if ($existente) {
     Set-NetFirewallRule -Name $regraFirewall -NewDisplayName 'AUPRO4000 Supervisório (BlueplantX)' -Enabled True `
-      -Direction Inbound -Action Allow -Profile Domain, Private
+      -Direction Inbound -Action Allow -Profile Domain, Private, Public
     Get-NetFirewallRule -Name $regraFirewall | Get-NetFirewallPortFilter | Set-NetFirewallPortFilter -Protocol TCP -LocalPort $porta
     Escrever-Ok "regra '$regraFirewall' atualizada (TCP $porta)"
   } else {
     New-NetFirewallRule -Name $regraFirewall -DisplayName 'AUPRO4000 Supervisório (BlueplantX)' `
       -Description 'Runtime do supervisório da AUPRO4000, perfil Production: clientes de outros PCs e cliente HTML5' `
-      -Direction Inbound -Action Allow -Protocol TCP -LocalPort $porta -Profile Domain, Private | Out-Null
+      -Direction Inbound -Action Allow -Protocol TCP -LocalPort $porta -Profile Domain, Private, Public | Out-Null
     Escrever-Ok "regra '$regraFirewall' criada (TCP $porta)"
   }
 }
@@ -276,7 +277,7 @@ if (-not $precisaAdmin) {
       $p = Start-Process powershell -Verb RunAs -PassThru -ArgumentList $args2
       if (-not $p.WaitForExit(300000)) { throw 'sem resposta em 5 minutos' }
       if ($p.ExitCode -ne 0) { throw "código $($p.ExitCode)" }
-      if (-not $SemFirewall) { Escrever-Ok "porta $porta liberada (regra '$regraFirewall', perfis Privado e Domínio)" }
+      if (-not $SemFirewall) { Escrever-Ok "porta $porta liberada (regra '$regraFirewall', perfis Domínio, Privado e Público)" }
       if (-not $SemServico) { Escrever-Ok "serviço '$nomeServico' instalado e rodando" }
     } catch {
       Escrever-Aviso "a parte de administrador não foi feita ($($_.Exception.Message))."
@@ -285,13 +286,6 @@ if (-not $precisaAdmin) {
     }
   }
 }
-try {
-  foreach ($rede in @(Get-NetConnectionProfile -ErrorAction Stop | Where-Object { $_.NetworkCategory -eq 'Public' })) {
-    Escrever-Aviso "a rede '$($rede.Name)' ($($rede.InterfaceAlias)) está como Pública: a regra do firewall não vale nela."
-    Write-Host "   Para torná-la Privada (como administrador): Set-NetConnectionProfile -InterfaceIndex $($rede.InterfaceIndex) -NetworkCategory Private"
-  }
-} catch { }
-
 Escrever-Passo "5. Rede até o CLP ($ipClp, porta $portaClp)"
 $ips = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object {
     $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' -and

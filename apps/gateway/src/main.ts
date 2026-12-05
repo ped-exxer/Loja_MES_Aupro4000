@@ -14,6 +14,8 @@ import { CONFIGURACAO_PADRAO, ErroGateway, Servico } from './servico.ts';
 import { FALHAS_SIMULADAS, alarmeSimulavel, type FalhaSimulada } from './simulado.ts';
 
 const PORTA = Number(process.env.PORTA ?? 4000);
+// endereço em que escuta: no contêiner, todos (só a rede interna do Compose o alcança); na instalação nativa, 127.0.0.1
+const HOST = process.env.HOST ?? '0.0.0.0';
 
 // até o MES mandar a configuração dele: a CPU da bancada (CLP_* do ambiente mudam o padrão; DRIVER, o nome antigo)
 const padrao = conexaoClpDoAmbiente({ CLP_DRIVER: process.env.DRIVER, ...process.env });
@@ -100,7 +102,7 @@ const servidor = createServer((req, res) => {
   });
 });
 
-// Encerramento limpo (docker stop): para de aceitar pedidos, fecha a conexão com o CLP e sai. As conexões HTTP
+// Encerramento limpo (docker stop; parada do serviço do Windows, que manda Ctrl+C): para de aceitar pedidos, fecha a conexão com o CLP e sai. As conexões HTTP
 // paradas (keep-alive do MES) são fechadas na hora, senão o servidor esperaria por elas.
 let encerrando = false;
 const encerrar = () => {
@@ -115,4 +117,4 @@ const encerrar = () => {
 process.on('SIGTERM', encerrar);
 process.on('SIGINT', encerrar);
 
-servidor.listen(PORTA, '0.0.0.0', () => console.log(`gateway na porta ${PORTA}, driver ${servico.config.driver}`));
+servidor.listen(PORTA, HOST, () => console.log(`gateway em ${HOST}:${PORTA}, driver ${servico.config.driver}`));

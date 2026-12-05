@@ -1,6 +1,7 @@
 @echo off
-rem Instala e sobe a Loja e o MES da AUPRO4000 (Docker Desktop) e libera o acesso da rede.
-rem Pede permissao de administrador so para o firewall. Detalhes: docs\instalacao.md
+rem Instala a Loja e o MES da AUPRO4000. Sem opcao (ou -Servidor): servicos do Windows, sem Docker (pacote offline;
+rem pede permissao de administrador uma vez). -Supervisorio: supervisorio BlueplantX. -Docker: modo antigo (Docker Desktop).
+rem Rodar de novo atualiza e mantem o banco e a configuracao. Detalhes: docs\instalacao.md
 cd /d "%~dp0"
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\instalar.ps1" %*
 set CODIGO=%ERRORLEVEL%
