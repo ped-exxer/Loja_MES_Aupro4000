@@ -791,8 +791,9 @@ O FB1 comanda cada inversor pelo telegrama padrão 1 (no inversor: p0922 = 1, en
 | NIST_A | inversor → CLP | Velocidade real, 16384 = 100 % |
 
 Além do telegrama, as saídas %Q0.0 (FY102) e %Q0.3 (FY105) ligam a DI0 de cada inversor como **permissão de
-hardware** (OFF2). O CLP liga a saída junto com a marcha; sem ela o inversor fica em OFF2. Depois que a permissão
-aparece, o inversor só parte com uma nova borda de ON.
+hardware** (OFF2; no inversor `p0845[0] = r722.0`, porque com p0922 = 1 o p0844 fica preso em r2090.1). O CLP
+liga a saída junto com a marcha; sem ela o inversor fica em OFF2. Depois que a permissão aparece, o inversor só
+parte com uma nova borda de ON.
 
 ### Instrumentos IO-Link (AL1306)
 
@@ -885,7 +886,7 @@ Previsto, a implementar no projeto TIA (o responsável do projeto escreve; nada 
 | Mapa 40001–40066 do `MB_Simulador` | Simmaq 3DX, `docs/05-comunicacao-modbus.md` (só leitura); o que o MES usa dele: `apps/gateway/src/s7.ts` |
 | Drivers, intervalos (0,5 s, 2 s, 5 s) e rotas do gateway | `apps/gateway/src/*.ts`, `apps/mes/api/despacho.ts`, `apps/loja/api/mudancas.ts` e `cliente-mes.ts` |
 | Telas (nomes de menus e botões) | Textos da interface em `apps/loja/web/src/i18n/pt.ts` e `apps/mes/web/src/i18n/pt.ts` |
-| Instalador | `instalar.bat`, `parar.bat`, `abrir.bat`, `scripts/instalar.ps1`, `scripts/abrir.ps1`, `.env.example`, `docker-compose.yml` |
+| Instalador | `instalar.bat`, `parar.bat`, `abrir.bat`, `scripts/instalar.ps1`, `scripts/abrir.ps1`, `scripts/parar.ps1`, `.env.example`, `docker-compose.yml` |
 | Programa do CLP: blocos, chamadas do OB1, intertravamentos, `DB_IHM`, tags e endereços de E/S | Fontes SCL e export da versão didática do projeto TIA (`AUPRO4000_V21_Fontes\prog\didatico_depois\`: `sources\`, `blocks\`, `plc_tags.tsv`, `blocks_list.tsv`) |
 | Malhas do OB30 e números dos DBs PID | Export do projeto TIA de 03/12/2026 (`AUPRO4000_V21_Fontes\export\ANALISE.md`) e `OB_30_Cyclic interrupt.xml` |
 | Hardware, fiação, intertravamentos por fio, IPs | `AUPRO4000_V21_Fontes\export\PROJETO_ELETRICO.md` (projeto elétrico 208450 REV3 e lista de IPs da bancada) |
@@ -903,7 +904,6 @@ Previsto, a implementar no projeto TIA (o responsável do projeto escreve; nada 
 | TE-105a e TE-105b trocados | No programa do CLP, o canal 1 do conversor X0.4 (`TT105a`) é a temperatura do **reservatório** e o canal 2 (`TT105b`) a do **TQ-02**; no P&ID e no contrato, TE-105a = TQ-02 e TE-105b = reservatório. Qual é a ligação real e qual nome vale? | Projetista da bancada / responsável pelo CLP |
 | Escravos PROFIBUS PA | Na última verificação registrada, os Vivace (endereços 10 a 14) estavam com erro e os valores em 0; os inversores (3 e 4) comunicavam. Conferir o estado atual | Responsável do projeto, na bancada |
 | Sentido dos contatos | LSL-105, FSL-102 e falha dos inversores (`DB_IHM.Param`) ainda a conferir no campo | Responsável do projeto, na bancada |
-| Parâmetro da permissão OFF2 | O comentário do FC5 e das tags diz `p0844 = r0722.0`; o comissionamento registrou `p0845[0] = r722.0` (com p0922 = 1 o p0844 fica preso). Corrigir o comentário? | Responsável pelo programa do CLP |
 | Escalas IO-Link e da FV-105 | Confirmar modelo ifm e IODD de cada instrumento; valores brutos da FV-105 (`FV105_Raw_0`/`_100`); ordem dos bits da torre; o AL1306 ainda precisava receber o nome PROFINET | Responsável do projeto |
 | Nível do TQ-02 | Offset −270 e fator 0,046913 L herdados da máquina antiga | Responsável do projeto, na bancada |
 | Tempos da estimativa de ciclo | Medir na bancada (aquecer, resfriar, pressurizar, devolver) e ajustar `packages/dominio/src/ciclo.ts`; a potência do resistor TZ-104 não é conhecida (decisão 10 do ROTEIRO, aberta) | Projetista da bancada |
