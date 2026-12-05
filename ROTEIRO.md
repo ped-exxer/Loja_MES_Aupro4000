@@ -317,7 +317,7 @@ procura o DB que tem esses valores.
 lugar só, `packages/contrato-clp/src/codigos.ts`, de onde saem o simulador, o MES e os comentários do `MES.db`; o
 detalhe está em [docs/programa-clp.md](docs/programa-clp.md), seção 6.
 
-| `Alarme` | Intertravamento (P&ID v2 e folha 4) | | `Resultado` | Motivo da recusa |
+| `Alarme` | Intertravamento (P&ID v2 e folha 4; 12–14: supervisão do programa do CLP) | | `Resultado` | Motivo da recusa |
 |---|---|---|---|---|
 | 0 | nenhum | | 0 | aceito |
 | 1 | emergência | | 1 | fora da faixa (genérico, ou mais de um campo) |
@@ -328,11 +328,15 @@ detalhe está em [docs/programa-clp.md](docs/programa-clp.md), seção 6.
 | 6 | LSL do reservatório: sem água | | 6 | bancada em falha |
 | 7 | LSH-101: TQ-02 cheio | | | |
 | 8 | LSL-101: TQ-02 sem nível | | | |
-| 9 | PTT-106: falta de ar de instrumento | | | |
+| 9 | PTT-106: falta de ar de instrumento (reservado: o CLP ainda não lê o PTT-106) | | | |
 | 10 | FY-102: falha do inversor da B1 | | | |
 | 11 | FY-105: falha do inversor do M1 | | | |
+| 12 | instrumento PROFIBUS PA das malhas da OP com status ruim | | | |
+| 13 | conflito de malhas: mais de uma pedindo a B1 | | | |
+| 14 | etapa passou do tempo-limite (fica até o operador retomar) | | | |
 
-`Alarme` é o que está ativo agora (com mais de um, o de menor código) e volta a 0 quando passa. O MES não decide
+`Alarme` é o que está ativo agora (com mais de um, o de menor código) e volta a 0 quando passa (o 14 só quando o
+operador retoma). O MES não decide
 nada com ele: mostra na tela da Bancada, registra o começo e o fim (registros `alarme` e `alarme_fim`, com o
 código) e sugere o motivo ao apontar a parada (cada alarme tem um motivo em `MOTIVOS_PARADA`). O código da recusa
 fica na OP recusada (`ordem.recusa`) e no registro `clp_recusou`. As telas traduzem os códigos.
@@ -492,7 +496,10 @@ mesmo script recebe as duas URLs e confere também a Loja recusando o pedido com
    do CLP) e de `Alarme`: tabela proposta na seção 6.3, a partir dos intertravamentos do P&ID versão 2, e já usada
    pelo simulador, pelo MES e pelo `MES.db` (`packages/contrato-clp/src/codigos.ts`). Falta quem escreve o programa
    do CLP confirmar os códigos e dizer quando cada alarme atua (limites do PTT-106 e das chaves, pendentes em
-   `docs/instrumentos-notas.md`).
+   `docs/instrumentos-notas.md`). Os códigos 12 (instrumento PROFIBUS PA com status ruim), 13 (conflito de malhas
+   pela B1) e 14 (tempo-limite da etapa), que o programa do CLP já publica, foram incluídos a pedido do usuário em
+   2026-12-05; seguem a confirmar com o programa do CLP, como os demais. O 9 (PTT-106) fica reservado: o CLP ainda
+   não lê o PTT-106.
 10. **[ABERTA]** Parâmetros da estimativa de ciclo (`packages/dominio/src/ciclo.ts`: 60 s pressurizar, 1,4 s/°C/L
     aquecer, 8 s/°C/L resfriar, 240 s devolver, TQ-01 de 10 L): medir na bancada e ajustar. A potência do resistor
     TZ-104 ainda não é conhecida (pergunta enviada ao projetista).

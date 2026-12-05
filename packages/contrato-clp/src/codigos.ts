@@ -4,8 +4,10 @@
 
 /**
  * `Alarme` (Word, byte 46): o intertravamento ATIVO na bancada; 0 = nenhum. Com mais de um ativo, o CLP publica o
- * de menor código (a tabela está em ordem de gravidade). Volta a 0 quando a condição some.
- * Cada código é um intertravamento do P&ID versão 2 ou uma entrada da folha 4 do projeto elétrico.
+ * de menor código (a tabela está em ordem de gravidade). Volta a 0 quando a condição some (o 14, tempo-limite da
+ * etapa, fica até o operador retomar).
+ * De 1 a 11, cada código é um intertravamento do P&ID versão 2 ou uma entrada da folha 4 do projeto elétrico; de 12 a
+ * 14, supervisões que o programa do CLP já publica (incluídas a pedido do usuário em 2026-12-05).
  */
 export const ALARME = {
   nenhum: 0,
@@ -25,12 +27,21 @@ export const ALARME = {
   nivelAltoTq02: 7,
   /** LSL-101: TQ-02 sem nível quando deveria ter produto (envase que não chega, descarga aberta). */
   nivelBaixoTq02: 8,
-  /** PTT-106: falta de ar de instrumento (a FV-102 e a FV-105 não se mexem). */
+  /**
+   * PTT-106: falta de ar de instrumento (a FV-102 e a FV-105 não se mexem). RESERVADO: o programa do CLP ainda não
+   * lê o PTT-106 e não publica este código por enquanto.
+   */
   faltaArInstrumento: 9,
   /** FY-102: falha do inversor da bomba B1. */
   falhaInversorB1: 10,
   /** FY-105: falha do inversor do ventilador M1. */
   falhaInversorM1: 11,
+  /** Instrumento PROFIBUS PA das malhas da OP com status ruim. */
+  instrumentoRuim: 12,
+  /** Mais de uma malha pedindo a bomba B1 ao mesmo tempo. */
+  conflitoMalhasB1: 13,
+  /** A etapa passou do tempo-limite; fica até o operador retomar. */
+  tempoLimiteEtapa: 14,
 } as const;
 
 export type NomeAlarme = keyof typeof ALARME;
@@ -93,9 +104,12 @@ const TIA_ALARME: { readonly [K in NomeAlarme]: string } = {
   nivelBaixoReservatorio: 'LSL reservatorio sem agua',
   nivelAltoTq02: 'LSH-101 TQ-02 cheio',
   nivelBaixoTq02: 'LSL-101 TQ-02 sem nivel',
-  faltaArInstrumento: 'PTT-106 falta de ar de instrumento',
+  faltaArInstrumento: 'PTT-106 falta de ar de instrumento (reservado, sem leitura no CLP)',
   falhaInversorB1: 'FY-102 falha do inversor da B1',
   falhaInversorM1: 'FY-105 falha do inversor do M1',
+  instrumentoRuim: 'instrumento PROFIBUS PA da OP com status ruim',
+  conflitoMalhasB1: 'mais de uma malha pedindo a B1',
+  tempoLimiteEtapa: 'etapa passou do tempo-limite (ate o operador retomar)',
 };
 
 const TIA_RECUSA: { readonly [K in NomeRecusa]: string } = {

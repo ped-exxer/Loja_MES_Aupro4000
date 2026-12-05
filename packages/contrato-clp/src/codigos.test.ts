@@ -20,7 +20,7 @@ test('os números da tabela não mudam sem querer (o programa do CLP usa os mesm
   assert.deepEqual(ALARME, {
     nenhum: 0, emergencia: 1, pressaoAltaTq01: 2, temperaturaAltaTq01: 3, nivelBaixoTq01: 4, semVazaoB1: 5,
     nivelBaixoReservatorio: 6, nivelAltoTq02: 7, nivelBaixoTq02: 8, faltaArInstrumento: 9, falhaInversorB1: 10,
-    falhaInversorM1: 11,
+    falhaInversorM1: 11, instrumentoRuim: 12, conflitoMalhasB1: 13, tempoLimiteEtapa: 14,
   });
   assert.deepEqual(RECUSA, {
     aceito: 0, foraDaFaixa: 1, volumeForaDaFaixa: 2, temperaturaForaDaFaixa: 3, vazaoForaDaFaixa: 4,

@@ -131,6 +131,9 @@ export const MOTIVOS_PARADA = [
   'falta_ar', // PTT-106
   'falha_b1', // inversor FY-102
   'falha_m1', // inversor FY-105
+  'instrumento_ruim', // PROFIBUS PA das malhas da OP com status ruim
+  'conflito_b1', // mais de uma malha pedindo a B1
+  'tempo_limite', // etapa passou do tempo-limite
   'troca_turno',
   'manutencao',
   'setup',
@@ -152,4 +155,7 @@ export const MOTIVO_DO_ALARME: { readonly [codigo: number]: MotivoParada } = {
   [ALARME.faltaArInstrumento]: 'falta_ar',
   [ALARME.falhaInversorB1]: 'falha_b1',
   [ALARME.falhaInversorM1]: 'falha_m1',
+  [ALARME.instrumentoRuim]: 'instrumento_ruim',
+  [ALARME.conflitoMalhasB1]: 'conflito_b1',
+  [ALARME.tempoLimiteEtapa]: 'tempo_limite',
 };

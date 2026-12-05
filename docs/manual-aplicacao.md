@@ -526,9 +526,12 @@ nenhum. O MES registra o início e o fim de cada alarme na OP em produção e su
 | 6 | `nivelBaixoReservatorio` | LSL do reservatório: sem água |
 | 7 | `nivelAltoTq02` | LSH-101: TQ-02 cheio |
 | 8 | `nivelBaixoTq02` | LSL-101: TQ-02 sem nível quando deveria ter produto |
-| 9 | `faltaArInstrumento` | PTT-106: falta de ar de instrumento |
+| 9 | `faltaArInstrumento` | PTT-106: falta de ar de instrumento (reservado: o CLP ainda não lê o PTT-106) |
 | 10 | `falhaInversorB1` | FY-102: falha do inversor da bomba B1 |
 | 11 | `falhaInversorM1` | FY-105: falha do inversor do ventilador M1 |
+| 12 | `instrumentoRuim` | Instrumento PROFIBUS PA das malhas da OP com status ruim |
+| 13 | `conflitoMalhasB1` | Mais de uma malha pedindo a bomba B1 |
+| 14 | `tempoLimiteEtapa` | A etapa passou do tempo-limite; fica até o operador retomar |
 
 `Resultado` (Int, byte 36), do pedido que o CLP pegou:
 

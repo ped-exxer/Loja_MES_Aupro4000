@@ -142,7 +142,8 @@ precisar de outro código, mude lá e gere o `MES.db` de novo.
 ### 6.1 `Alarme` (Word, byte 46)
 
 O intertravamento **ativo agora**; **0 quando não há nenhum**. Com mais de um ativo, publique o de **menor código**
-(a tabela está em ordem de gravidade). Quando a condição some, volte a 0. Não é um histórico: quem guarda o
+(a tabela está em ordem de gravidade). Quando a condição some, volte a 0 (o 14, tempo-limite da etapa, só quando o
+operador retoma). Não é um histórico: quem guarda o
 histórico é o MES, que registra cada mudança.
 
 | Código | Nome no contrato | O que é | No P&ID / projeto elétrico |
@@ -156,9 +157,12 @@ histórico é o MES, que registra cada mudança.
 | 6 | `nivelBaixoReservatorio` | Reservatório sem água | LSL do reservatório |
 | 7 | `nivelAltoTq02` | TQ-02 cheio | LSH-101 |
 | 8 | `nivelBaixoTq02` | TQ-02 sem nível quando deveria ter produto | LSL-101 |
-| 9 | `faltaArInstrumento` | Falta de ar de instrumento | PTT-106 |
+| 9 | `faltaArInstrumento` | Falta de ar de instrumento (reservado: o programa ainda não lê o PTT-106) | PTT-106 |
 | 10 | `falhaInversorB1` | Falha do inversor da bomba B1 | FY-102 (`%I1.2`) |
 | 11 | `falhaInversorM1` | Falha do inversor do ventilador M1 | FY-105 (`%I1.3`) |
+| 12 | `instrumentoRuim` | Instrumento PROFIBUS PA das malhas da OP com status ruim | Vivace (PROFIBUS PA) |
+| 13 | `conflitoMalhasB1` | Mais de uma malha pedindo a bomba B1 | Malhas do OB30 |
+| 14 | `tempoLimiteEtapa` | A etapa passou do tempo-limite; fica até o operador retomar | — |
 
 - Quando publicar cada um (limite do PTT-106, em que momento o LSL-101 é falha e não o estado normal do tanque vazio)
   é do programa do CLP; o P&ID não dá esses valores (pendências em `docs/instrumentos-notas.md`).
