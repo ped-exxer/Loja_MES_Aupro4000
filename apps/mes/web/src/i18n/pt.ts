@@ -129,6 +129,7 @@ export const pt = {
     estadoClp: 'Estado do CLP',
     semProducao: 'Nenhuma batelada em produção',
     disponivel: 'Próxima disponível ao CLP',
+    filaRetida: 'O CLP recusou o último pedido porque a bancada está em falha. A fila fica retida: o próximo pedido só é oferecido ao CLP quando a falha passar.',
     alarme: 'Alarme',
     etapas: 'Etapas da batelada',
     progressoOp: 'Progresso da OP',

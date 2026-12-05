@@ -58,7 +58,10 @@ export const RECUSA = {
   temperaturaForaDaFaixa: 3,
   vazaoForaDaFaixa: 4,
   pressaoForaDaFaixa: 5,
-  /** A bancada estava em falha (intertravamento ativo) quando o CLP pegou o pedido. */
+  /**
+   * Produção ligada pelo operador e bancada em falha (intertravamento ativo) quando o CLP pegou o pedido. Com a
+   * produção desligada o CLP não pega o pedido. A recusa por faixa (1–5) tem prioridade.
+   */
   bancadaEmFalha: 6,
 } as const;
 

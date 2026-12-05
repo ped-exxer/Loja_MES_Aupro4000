@@ -145,6 +145,35 @@ test('falha "alarme": publica o intertravamento, fica em falha, para a batelada 
   assert.equal(leitura(clp).OpExecucao, 8);
 });
 
+test('produção habilitada e bancada em falha: pega e recusa com Resultado 6; a faixa tem prioridade', () => {
+  const clp = new ClpSimulado({ aleatorio: () => 0.5 });
+  const vida = { v: 0 };
+  clp.producaoHabilitada = true;
+  clp.falha = 'alarme';
+  rodar(clp, 100, vida, pedido);
+  let l = leitura(clp);
+  assert.equal(l.EcoSeq, 1, 'com a produção ligada, o pedido é pego mesmo em falha');
+  assert.equal(l.Resultado, RECUSA.bancadaEmFalha);
+  assert.equal(l.OpExecucao, 0);
+  assert.equal(l.Estado, ESTADO_CLP.emFalha);
+
+  rodar(clp, 100, vida, { ...pedido, SeqPedido: 2, SpTemperatura: 90 });
+  assert.equal(leitura(clp).Resultado, RECUSA.temperaturaForaDaFaixa, 'fora da faixa: o motivo é a faixa, não a falha');
+
+  // a falha passou: o próximo pedido é aceito
+  clp.falha = 'nenhuma';
+  rodar(clp, 100, vida, { ...pedido, SeqPedido: 3, NumeroOp: 8 });
+  l = leitura(clp);
+  assert.equal(l.Resultado, RECUSA.aceito);
+  assert.equal(l.OpExecucao, 8);
+
+  // produção desligada: em falha, não pega (o pedido continua disponível)
+  const parado = new ClpSimulado({ aleatorio: () => 0.5 });
+  parado.falha = 'alarme';
+  rodar(parado, 500, { v: 0 }, pedido);
+  assert.equal(leitura(parado).EcoSeq, 0);
+});
+
 test('só os alarmes da tabela servem para a falha "alarme"', () => {
   assert.ok(alarmeSimulavel(ALARME.falhaInversorB1));
   assert.ok(!alarmeSimulavel(ALARME.nenhum));

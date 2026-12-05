@@ -4,12 +4,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import Fastify, { type FastifyInstance } from 'fastify';
-import { ALARME, CONEXAO_CLP_PADRAO, TEMPO_VIDA_MS, tabelaAlarmes } from '@aupro/contrato-clp';
+import { ALARME, CONEXAO_CLP_PADRAO, ESTADO_CLP, RECUSA, TEMPO_VIDA_MS, tabelaAlarmes } from '@aupro/contrato-clp';
 import type { PedidoOrdem } from '@aupro/dominio';
 import { registrarRotasAdministracao } from './administracao.ts';
 import { ErroGateway, criarClienteGateway, detalheDoMotivo, falhaDeRede, motivoDaFalha } from './cliente-gateway.ts';
 import { validarConfiguracao, type Configuracao } from './configuracao.ts';
-import { alarmeAtivoDe, eventosDeAlarme, gatewaySemResposta } from './despacho.ts';
+import { alarmeAtivoDe, eventosDeAlarme, filaRetida, gatewaySemResposta } from './despacho.ts';
 import { MOTIVOS_PARADA, MOTIVO_DO_ALARME } from './esquema.ts';
 import { registrarRotasIntegracao } from './integracao.ts';
 import type { Mes, ResultadoEmissao } from './nucleo.ts';
@@ -265,6 +265,23 @@ test('alarmeAtivoDe: o MES que sobe com um alarme já registrado não o registra
   // o alarme continua ativo depois de o MES reiniciar: nada a registrar; se passou enquanto o MES estava fora, só o fim
   assert.deepEqual(eventosDeAlarme(alarmeAtivoDe({ tipo: 'alarme', detalhe: 'Alarme 2' }), 2), []);
   assert.deepEqual(eventosDeAlarme(alarmeAtivoDe({ tipo: 'alarme', detalhe: 'Alarme 2' }), 0), [{ tipo: 'alarme_fim', detalhe: 'Alarme 2' }]);
+});
+
+test('filaRetida: recusa por "bancada em falha" retém a fila enquanto a falha continua (sem laço de recusas)', () => {
+  const { pressaoAltaTq01: alarme, nenhum } = ALARME;
+  const { ocioso, emFalha } = ESTADO_CLP;
+  // recusa 6 com a bancada em falha (pelo Alarme ou pelo Estado): retém
+  assert.equal(filaRetida(false, RECUSA.bancadaEmFalha, alarme, emFalha), true);
+  assert.equal(filaRetida(false, RECUSA.bancadaEmFalha, nenhum, emFalha), true);
+  assert.equal(filaRetida(false, RECUSA.bancadaEmFalha, alarme, ocioso), true);
+  // continua retida nos ciclos seguintes, enquanto a falha continua; solta na primeira leitura sem falha
+  assert.equal(filaRetida(true, null, alarme, emFalha), true);
+  assert.equal(filaRetida(true, null, nenhum, ocioso), false);
+  // a falha já tinha passado quando a recusa chegou: não retém
+  assert.equal(filaRetida(false, RECUSA.bancadaEmFalha, nenhum, ocioso), false);
+  // recusa por faixa, ou só a falha (produção desligada: o CLP não pega), não retêm: a OP fica disponível ao CLP
+  assert.equal(filaRetida(false, RECUSA.temperaturaForaDaFaixa, alarme, emFalha), false);
+  assert.equal(filaRetida(false, null, alarme, emFalha), false);
 });
 
 test('gatewaySemResposta: a queda conta da última leitura boa, não do começo do ciclo que falhou', () => {

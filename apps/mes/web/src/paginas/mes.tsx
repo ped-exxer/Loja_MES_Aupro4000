@@ -333,6 +333,7 @@ export function Bancada() {
         </Aviso>
       )}
       {b.erro && !b.comunicacaoPerdida && <Aviso tom="atencao">{textoDoMotivo(b.erro, t, b.erroDetalhe)}</Aviso>}
+      {b.filaRetida && !semClp && <Aviso tom="atencao">{t.bancada.filaRetida}</Aviso>}
 
       <ol className="etapas" aria-label={t.bancada.etapas}>
         {ETAPAS.map((e) => (

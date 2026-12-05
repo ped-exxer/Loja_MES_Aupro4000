@@ -24,6 +24,8 @@ export type Bancada = {
   temperaturaReservatorio: number | null;
   /** °C no TQ-01 quando a OP em execução começou (primeira leitura gravada dela); null se ainda não se sabe. */
   temperaturaInicio: number | null;
+  /** O CLP recusou o último pedido por "bancada em falha" (Resultado 6) e a falha continua: o MES não oferece o próximo. */
+  filaRetida: boolean;
   atualizadoEm: number;
 };
 

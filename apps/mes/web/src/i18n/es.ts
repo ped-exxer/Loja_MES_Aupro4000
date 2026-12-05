@@ -126,6 +126,7 @@ export const es: typeof pt = {
     estadoClp: 'Estado del PLC',
     semProducao: 'Ningún lote en producción',
     disponivel: 'Próxima disponible para el PLC',
+    filaRetida: 'El PLC rechazó el último pedido porque el banco está en falla. La cola queda retenida: el próximo pedido solo se ofrece al PLC cuando la falla desaparezca.',
     alarme: 'Alarma',
     etapas: 'Etapas del lote',
     progressoOp: 'Progreso de la OP',

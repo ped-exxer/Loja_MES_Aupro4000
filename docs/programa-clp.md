@@ -40,14 +40,15 @@ O DB tem **102 bytes**. O programa do CLP **não escreve nos bytes 0–23**, e o
 
 ## 3. Pegar o pedido ("recebi")
 
-Quando a bancada estiver livre para começar uma batelada:
+Quando a bancada estiver livre para começar uma batelada e a **produção estiver habilitada** pelo operador:
 
 ```
 SE SeqPedido <> EcoSeq E NumeroOp <> 0 ENTÃO
     seq      := SeqPedido            // 1. copie o número do pedido primeiro
     receita  := NumeroOp e Sp*       // 2. copie os valores
     SE SeqPedido = seq ENTÃO         // 3. confira que o MES não trocou o pedido no meio da cópia
-        SE receita fora das faixas → Resultado := motivo (> 0, tabela da seção 6.2)
+        SE receita fora das faixas → Resultado := motivo (1 a 5, tabela da seção 6.2)
+        SENÃO SE bancada em falha  → Resultado := 6 (bancadaEmFalha); não começa nada
         SENÃO                        → Resultado := 0; OpExecucao := NumeroOp; começa a batelada
         EcoSeq := seq                // 4. ecoe a CÓPIA, no mesmo ciclo
     FIM   // senão: tente de novo no próximo ciclo
@@ -61,9 +62,16 @@ FIM
 - `NumeroOp = 0` quer dizer "nenhum pedido": não pegue nada.
 - Faixas (dupla checagem; o MES já validou): volume 2–20 L, temperatura 40–65 °C, vazão 1–6 L/min, pressão
   1,5–3 bar. O motivo da recusa vai em `Resultado`, pela tabela da seção 6.2.
-- **Bancada em falha** (intertravamento ativo): o melhor é **não pegar** o pedido. Ele continua disponível e você o
-  pega quando a falha passar; é o que o simulador faz. Recusar (`Resultado` = 6) é definitivo: a OP fica "recusada"
-  e só volta a ser produzida se alguém pedir de novo.
+- **Produção desligada** pelo operador: **não pegue** o pedido, nem com a bancada em falha. Ele continua disponível
+  ao CLP e é pego quando a produção for ligada.
+- **Produção ligada e bancada em falha** (intertravamento ativo, `Alarme` <> 0 ou `Estado` = 3): **pegue e recuse**
+  com `Resultado` = 6 (`bancadaEmFalha`). A recusa por faixa (1 a 5) tem prioridade: com a receita fora da faixa, o
+  motivo é a faixa. Recusar é definitivo: a OP fica "recusada" (com o motivo nas telas do MES e no acompanhamento
+  da Loja) e só volta a ser produzida se alguém pedir de novo (na Loja, **Produzir de novo**).
+- Ao recusar com 6, **mantenha a falha publicada** em `Alarme` (ou `Estado` = 3) enquanto ela durar. O MES não
+  oferece o pedido seguinte enquanto vê a bancada em falha depois de uma recusa 6 (a fila fica **retida**); sem
+  isso, cada OP da fila seria oferecida e recusada em seguida. Na primeira leitura sem falha, o MES volta a oferecer
+  o próximo pedido.
 
 ## 4. Durante a batelada
 
@@ -185,9 +193,10 @@ Do pedido que você pegou. Grave junto com o eco (`EcoSeq`), no mesmo ciclo.
 | 3 | `temperaturaForaDaFaixa` | Só `SpTemperatura` fora de 40–65 °C |
 | 4 | `vazaoForaDaFaixa` | Só `SpVazao` fora de 1–6 L/min |
 | 5 | `pressaoForaDaFaixa` | Só `SpPressao` fora de 1,5–3 bar |
-| 6 | `bancadaEmFalha` | A bancada estava em falha quando o pedido foi pego (prefira não pegar: seção 3) |
+| 6 | `bancadaEmFalha` | Produção ligada e bancada em falha quando o pedido foi pego (seção 3); a faixa (1–5) tem prioridade |
 
 O MES guarda o código na OP recusada e no registro `clp_recusou` (`Resultado <código>`); a tela mostra o motivo.
+Depois de um 6, o MES retém a fila enquanto a bancada continuar em falha (seção 3).
 
 ## 7. Como testar sem a Loja inteira
 

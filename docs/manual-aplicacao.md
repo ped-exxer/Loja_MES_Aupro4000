@@ -257,6 +257,8 @@ A estimativa do tempo de ciclo usa valores provisórios (`packages/dominio/src/c
 - **Estado do CLP** (ocioso, em produção, parado, em falha), a OP em produção, a etapa e a **próxima disponível ao
   CLP**.
 - **Alarme**: o intertravamento ativo publicado pelo CLP (tabela de códigos mais adiante).
+- **Fila retida**: o CLP recusou o último pedido porque a bancada está em falha (`Resultado` = 6); o próximo pedido
+  só é oferecido ao CLP quando a falha passar.
 - **Progresso da OP**: dois indicadores ao vivo, **TIT-104** (temperatura no TQ-01) e **LIT-101** (nível no TQ-02),
   cada um com uma barra de 0 % a 100 % até a meta da receita da OP em produção. A temperatura conta a partir de
   onde a OP partiu (a primeira leitura gravada dela) e diz o sentido, **Aquecendo** ou **Resfriando**: numa OP que
@@ -476,11 +478,12 @@ O MES entrega **um pedido por vez**. "Recebeu" é o momento em que o CLP **pega 
 O pseudocódigo do lado do CLP:
 
 ```
-SE bancada livre E SeqPedido <> EcoSeq E NumeroOp <> 0 ENTÃO
+SE bancada livre E produção ligada E SeqPedido <> EcoSeq E NumeroOp <> 0 ENTÃO
     seq     := SeqPedido               // 1. copie o número do pedido primeiro
     receita := NumeroOp e Sp*          // 2. copie os valores
     SE SeqPedido = seq ENTÃO           // 3. o MES não trocou o pedido no meio da cópia?
-        SE receita fora das faixas → Resultado := motivo (> 0)
+        SE receita fora das faixas → Resultado := motivo (1 a 5)
+        SENÃO SE bancada em falha  → Resultado := 6 (bancada em falha)
         SENÃO                        → Resultado := 0; OpExecucao := NumeroOp; começa a batelada
         EcoSeq := seq                  // 4. ecoe a CÓPIA, no mesmo ciclo
     FIM
@@ -489,8 +492,14 @@ FIM
 
 Regras:
 
-- Bancada em falha (intertravamento ativo): o melhor é **não pegar** o pedido; ele continua disponível. Recusar com
-  `Resultado` = 6 é definitivo.
+- Produção desligada pelo operador: o CLP **não pega** o pedido, nem com a bancada em falha; ele continua disponível
+  ao CLP.
+- Produção ligada e bancada em falha (intertravamento ativo): o CLP **pega e recusa** com `Resultado` = 6 (bancada em
+  falha). A recusa por faixa (1 a 5) tem prioridade. A recusa é definitiva: a OP fica **recusada**, com o motivo, e
+  na Loja o item pode ser produzido de novo (**Produzir de novo**).
+- Depois de uma recusa 6, o MES **retém a fila** enquanto a bancada continuar em falha (`Alarme` ≠ 0 ou `Estado` =
+  3): não oferece o pedido seguinte, para a fila não ser recusada inteira. Na primeira leitura sem falha, volta a
+  oferecer. Por isso o CLP deve manter a falha publicada enquanto ela durar.
 - O CLP confere as faixas de novo (dupla checagem), mesmo que o MES já tenha validado.
 
 ### Vida e queda de comunicação
@@ -544,7 +553,7 @@ nenhum. O MES registra o início e o fim de cada alarme na OP em produção e su
 | 3 | `temperaturaForaDaFaixa` | Só `SpTemperatura` fora de 40–65 °C |
 | 4 | `vazaoForaDaFaixa` | Só `SpVazao` fora de 1–6 L/min |
 | 5 | `pressaoForaDaFaixa` | Só `SpPressao` fora de 1,5–3 bar |
-| 6 | `bancadaEmFalha` | A bancada estava em falha quando o pedido foi pego |
+| 6 | `bancadaEmFalha` | Produção ligada e bancada em falha quando o pedido foi pego (a faixa, 1–5, tem prioridade) |
 
 ### O DB MB_Simulador (mapa Modbus 40001–40066)
 
@@ -861,7 +870,8 @@ da fase A (reg. 3000). Se um passo demorar mais de 10 s, o FB2 marca erro e mant
 Previsto, a implementar no projeto TIA (o responsável do projeto escreve; nada disso existe hoje):
 
 1. **DB `MES`**: importar o `docs/clp/MES.db` (seção "Gerar o MES.db e importar no TIA") e ligar o PUT/GET na CPU.
-2. **Sequência da batelada**: um bloco novo que, com a bancada livre e sem alarme, pega o pedido pelo aperto de mão e
+2. **Sequência da batelada**: um bloco novo que, com a bancada livre e a produção ligada, pega o pedido pelo aperto
+   de mão (em falha, recusa com `Resultado` = 6) e
    conduz as etapas (pressurizar com a B1 e o PIC-103; por rodada de até 10 L, aquecer pelo TIC-104 ou resfriar pela
    FV-105 e o M1 até a temperatura e transferir pelo FIC-102 na vazão pedida; aguardar; devolver pela VY-01),
    publicando `Estado`, `Etapa` e `OpExecucao`, e no fim o bloco da OP concluída com `OpConcluida` por último. O

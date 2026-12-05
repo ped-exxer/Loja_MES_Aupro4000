@@ -14,6 +14,7 @@ import {
   ESTADO_CLP,
   ETAPA,
   NENHUM_PEDIDO,
+  RECUSA,
   RESULTADO_ACEITO,
   RESULTADO_OP,
   TAMANHO_DB,
@@ -86,6 +87,12 @@ export class ClpSimulado {
   falha: FalhaSimulada = 'nenhuma';
   /** Intertravamento publicado enquanto a falha é `alarme`. */
   alarme: number = ALARME.pressaoAltaTq01;
+  /**
+   * Produção habilitada pelo operador (o botão da bancada). Desligada (padrão), a bancada em falha não pega o pedido:
+   * ele continua disponível. Ligada, a bancada em falha pega e RECUSA o pedido com `Resultado` = 6 (bancada em falha);
+   * a recusa por faixa (1–5) tem prioridade. Só nos testes, por enquanto (não há rota para ligá-la).
+   */
+  producaoHabilitada = false;
 
   private aleatorio: () => number;
   private leitura: ValoresLeitura = {
@@ -135,16 +142,20 @@ export class ClpSimulado {
     const emFalha = this.falha === 'alarme';
     this.leitura.Alarme = emFalha ? this.alarme : ALARME.nenhum;
 
-    // Livre: pega o pedido disponível (cópia e eco no mesmo ciclo). Sem vida do MES ou em falha, não pega pedido
-    // novo: o pedido continua disponível e é pego quando a falha passar.
+    // Livre: pega o pedido disponível (cópia e eco no mesmo ciclo). Sem vida do MES, não pega pedido novo. Em falha:
+    // com a produção desligada não pega (o pedido continua disponível e é pego quando a falha passar); com ela ligada,
+    // pega e recusa com "bancada em falha".
     const mesVivo = this.semVidaMesMs < TEMPO_VIDA_MS;
-    if (!this.batelada && !emFalha && mesVivo && escrita.SeqPedido !== this.leitura.EcoSeq && escrita.NumeroOp !== NENHUM_PEDIDO) {
+    const pega = !this.batelada && (!emFalha || this.producaoHabilitada) && mesVivo;
+    if (pega && escrita.SeqPedido !== this.leitura.EcoSeq && escrita.NumeroOp !== NENHUM_PEDIDO) {
       const receita: Receita = {
         volume: escrita.SpVolume, temperatura: escrita.SpTemperatura, vazao: escrita.SpVazao, pressao: escrita.SpPressao,
       };
       this.leitura.EcoSeq = escrita.SeqPedido;
-      // dupla checagem das faixas: o motivo da recusa vai em Resultado (tabela RECUSA do contrato)
-      this.leitura.Resultado = recusaPorFaixa(validarReceita(receita).map((e) => e.campo as keyof Receita));
+      // dupla checagem das faixas: o motivo da recusa vai em Resultado (tabela RECUSA do contrato); a faixa tem
+      // prioridade sobre a falha
+      const porFaixa = recusaPorFaixa(validarReceita(receita).map((e) => e.campo as keyof Receita));
+      this.leitura.Resultado = porFaixa !== RESULTADO_ACEITO ? porFaixa : emFalha ? RECUSA.bancadaEmFalha : RESULTADO_ACEITO;
       if (this.leitura.Resultado === RESULTADO_ACEITO) this.iniciar(escrita.NumeroOp, receita);
     }
 

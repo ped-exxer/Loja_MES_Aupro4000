@@ -126,6 +126,7 @@ export const en: typeof pt = {
     estadoClp: 'PLC status',
     semProducao: 'No batch in production',
     disponivel: 'Next available to the PLC',
+    filaRetida: 'The PLC refused the last order because the bench is in fault. The queue is on hold: the next order is offered to the PLC only when the fault clears.',
     alarme: 'Alarm',
     etapas: 'Batch stages',
     progressoOp: 'Work order progress',

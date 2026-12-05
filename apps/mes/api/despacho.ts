@@ -8,7 +8,9 @@
 
 import {
   ALARME,
+  ESTADO_CLP,
   NENHUM_PEDIDO,
+  RECUSA,
   RESULTADO_OP,
   TEMPO_VIDA_MS,
   aoLerEco,
@@ -67,6 +69,17 @@ export function gatewaySemResposta(ultimaResposta: number | null, primeiraFalha:
   return agora - (ultimaResposta ?? primeiraFalha) >= TEMPO_VIDA_MS;
 }
 
+/**
+ * A fila fica retida? Depois de o CLP recusar um pedido com "bancada em falha" (`Resultado` = 6: a produção estava
+ * ligada e a bancada em falha), o MES não oferece o próximo enquanto a bancada continuar em falha (`Alarme` <> 0 ou
+ * `Estado` = em falha). Sem isso, cada OP da fila seria oferecida e recusada em seguida, até a fila esvaziar. A
+ * retenção acaba na primeira leitura sem falha; aí o próximo pedido volta a ser oferecido.
+ */
+export function filaRetida(retida: boolean, resultadoRecusa: number | null, alarme: number, estado: number): boolean {
+  const emFalha = alarme !== ALARME.nenhum || estado === ESTADO_CLP.emFalha;
+  return emFalha && (retida || resultadoRecusa === RECUSA.bancadaEmFalha);
+}
+
 export type EstadoBancada = {
   /** O gateway respondeu no último ciclo. */
   conectado: boolean;
@@ -94,6 +107,11 @@ export type EstadoBancada = {
    * mede daqui o progresso até a meta (aquecendo ou resfriando); null enquanto não houver leitura da OP.
    */
   temperaturaInicio: number | null;
+  /**
+   * O CLP recusou o último pedido por "bancada em falha" e a falha continua: o MES não oferece o próximo (fica sem
+   * pedido disponível) até a falha passar.
+   */
+  filaRetida: boolean;
   atualizadoEm: number;
 };
 
@@ -115,13 +133,17 @@ export class Despachante {
   private inicioOp: { numeroOp: number; temperatura: number } | null = null;
   /** Último `Alarme` registrado (para registrar só as mudanças); null = ainda não conferido com os registros. */
   private ultimoAlarme: number | null = null;
+  /** Fila retida depois de uma recusa por "bancada em falha" (ver `filaRetida`). */
+  private retida = false;
+  /** Código da recusa que o aperto de mão trouxe neste ciclo (null = nenhuma). */
+  private recusaNoCiclo: number | null = null;
   private avisos = new Map<string, { texto: string; em: number }>();
   private emCurso: Promise<void> | null = null;
   private relogio: ReturnType<typeof setInterval> | null = null;
   private bancada: EstadoBancada = {
     conectado: false, clpVivo: false, comunicacaoPerdida: false, erro: null, erroDetalhe: null, driver: null, estadoClp: null, etapa: null,
     opExecucao: null, alarme: null, disponivel: null, processo: null, temperaturaTq02: null, temperaturaReservatorio: null,
-    temperaturaInicio: null, atualizadoEm: 0,
+    temperaturaInicio: null, filaRetida: false, atualizadoEm: 0,
   };
 
   constructor(mes: Mes) {
@@ -192,6 +214,8 @@ export class Despachante {
     this.ultimaConfereGateway = 0;
     this.ultimoAlarme = null;
     this.inicioOp = null;
+    this.retida = false;
+    this.recusaNoCiclo = null;
   }
 
   private tique(): Promise<void> {
@@ -265,6 +289,7 @@ export class Despachante {
       temperaturaTq02: r.leitura.TemperaturaTq02,
       temperaturaReservatorio: r.leitura.TemperaturaReservatorio,
       temperaturaInicio: this.inicioOp && this.inicioOp.numeroOp === r.leitura.OpExecucao ? this.inicioOp.temperatura : null,
+      filaRetida: this.retida,
       atualizadoEm: agora,
     };
 
@@ -286,8 +311,12 @@ export class Despachante {
     await this.amostrar(r, agora);
     await this.acharInicio(r.leitura.OpExecucao);
 
+    // recusa por "bancada em falha" com a falha ainda ativa: não oferece o próximo (senão a fila toda seria recusada)
+    this.retida = filaRetida(this.retida, this.recusaNoCiclo, r.leitura.Alarme, r.leitura.Estado);
+    this.recusaNoCiclo = null;
+
     // próximo pedido disponível ao CLP
-    const desejado = await this.escolherProximo(cfg, agora);
+    const desejado = this.retida ? NENHUM_PEDIDO : await this.escolherProximo(cfg, agora);
     let novoSeq: number | null = null;
     const disponivel = pedidoDisponivel(this.aperto!);
     // o DB ainda oferece uma OP que o CLP já tem: grava o próximo com SeqPedido novo para ele não pegá-la de novo
@@ -302,7 +331,7 @@ export class Despachante {
       }
     }
     await this.gravar(r, novoSeq);
-    this.bancada = { ...this.bancada, disponivel: this.disponivel(), comunicacaoPerdida: this.caiu };
+    this.bancada = { ...this.bancada, disponivel: this.disponivel(), comunicacaoPerdida: this.caiu, filaRetida: this.retida };
   }
 
   /** Grava a área de escrita. Falhou: não sabemos se chegou; reconcilia na próxima leitura. */
@@ -377,6 +406,7 @@ export class Despachante {
     } else if (e.tipo === 'recusada') {
       // o código da recusa (tabela RECUSA do contrato) fica na OP e no registro; a tela traduz
       await this.mes.aplicar(e.numeroOp, 'clp_recusou', AUTOR_SISTEMA, `Resultado ${e.resultado}`, e.resultado);
+      this.recusaNoCiclo = e.resultado;
     } else {
       const r = await this.mes.aplicar(e.numeroOp, 'retirar', AUTOR_SISTEMA);
       const o = r.ok ? await repo.buscarOrdem(this.banco, e.numeroOp) : null;

@@ -329,7 +329,7 @@ detalhe está em [docs/programa-clp.md](docs/programa-clp.md), seção 6.
 | 3 | TSH-104: temperatura alta no TQ-01 | | 3 | temperatura fora da faixa |
 | 4 | LSL-104: TQ-01 sem nível (resistência a seco) | | 4 | vazão fora da faixa |
 | 5 | FSL-102: B1 sem vazão | | 5 | pressão fora da faixa |
-| 6 | LSL do reservatório: sem água | | 6 | bancada em falha |
+| 6 | LSL do reservatório: sem água | | 6 | bancada em falha (produção ligada e intertravamento ativo; a faixa, 1–5, tem prioridade) |
 | 7 | LSH-101: TQ-02 cheio | | | |
 | 8 | LSL-101: TQ-02 sem nível | | | |
 | 9 | PTT-106: falta de ar de instrumento (reservado: o CLP ainda não lê o PTT-106) | | | |
@@ -341,7 +341,7 @@ detalhe está em [docs/programa-clp.md](docs/programa-clp.md), seção 6.
 
 `Alarme` é o que está ativo agora (com mais de um, o de menor código) e volta a 0 quando passa (o 14 só quando o
 operador retoma). O MES não decide
-nada com ele: mostra na tela da Bancada, registra o começo e o fim (registros `alarme` e `alarme_fim`, com o
+nada com ele (a não ser reter a fila depois de uma recusa 6, seção 6.4, item 8): mostra na tela da Bancada, registra o começo e o fim (registros `alarme` e `alarme_fim`, com o
 código) e sugere o motivo ao apontar a parada (cada alarme tem um motivo em `MOTIVOS_PARADA`). O código da recusa
 fica na OP recusada (`ordem.recusa`) e no registro `clp_recusou`. As telas traduzem os códigos.
 
@@ -374,7 +374,14 @@ produzir**.
    (sugestão: não pegar pedido novo).
 7. **O CLP perdeu a batelada** (reset da CPU, por exemplo): a OP ficaria "em produção" para sempre. Com o CLP
    respondendo e sem estar com ela, dá para **registrá-la como abortada** (tela da OP). É só registro.
-8. O CLP recusa receita fora das faixas da seção 2, mesmo que o MES já tenha validado (dupla checagem).
+8. O CLP recusa receita fora das faixas da seção 2, mesmo que o MES já tenha validado (dupla checagem):
+   `Resultado` 1 a 5. **Bancada em falha [DECIDIDA, 2026-12-05]:** com a produção **desligada** pelo operador, o
+   CLP não pega o pedido (ele fica "disponível ao CLP"); com a produção **ligada** e a bancada em falha
+   (intertravamento ativo), o CLP pega e **recusa com `Resultado` = 6**. A faixa tem prioridade sobre a falha. A OP
+   fica "recusada" com o motivo (MES e acompanhamento da Loja) e a Loja pode produzir o item de novo. Depois de uma
+   recusa 6, o MES **retém a fila** enquanto vê a bancada em falha (`Alarme` ≠ 0 ou `Estado` = 3): não oferece o
+   pedido seguinte (senão a fila inteira seria recusada) e volta a oferecer na primeira leitura sem falha
+   (`filaRetida` em `apps/mes/api/despacho.ts`).
 
 ### 6.5 Mudança no programa do CLP
 
