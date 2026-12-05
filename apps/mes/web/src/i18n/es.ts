@@ -55,7 +55,17 @@ export const es: typeof pt = {
     emissao_repetida: 'Emisión repetida (la OP ya existía)',
     substituida: 'Sustituida por otra OP',
   },
-  motivoQueda: { vida_clp_parada: 'El contador de vida del PLC se detuvo.' },
+  motivoQueda: {
+    vida_clp_parada: 'El contador de vida del PLC se detuvo.',
+    gateway_tempo_esgotado: 'El gateway no respondió a tiempo.',
+    gateway_conexao_recusada: 'El gateway rechazó la conexión (detenido o reiniciando).',
+    gateway_inacessivel: 'El gateway es inaccesible (fuera de servicio o fuera de la red).',
+    gateway_sem_resposta: 'El gateway no responde.',
+    sem_conexao: 'El gateway no logra comunicarse con el PLC.',
+    assinatura_invalida: 'El DB configurado no es el DB MES (la firma no coincide).',
+    interno: 'Error interno del gateway.',
+  },
+  motivoQuedaOutro: 'Falla de comunicación con el PLC.',
   alarme: {
     1: 'Emergencia',
     2: 'Presión alta en TQ-01 (PSH-103)',

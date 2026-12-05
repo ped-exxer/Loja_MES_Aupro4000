@@ -7,6 +7,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import { ALARME, CONEXAO_CLP_PADRAO, TEMPO_VIDA_MS, tabelaAlarmes } from '@aupro/contrato-clp';
 import type { PedidoOrdem } from '@aupro/dominio';
 import { registrarRotasAdministracao } from './administracao.ts';
+import { ErroGateway, criarClienteGateway, detalheDoMotivo, falhaDeRede, motivoDaFalha } from './cliente-gateway.ts';
 import { validarConfiguracao, type Configuracao } from './configuracao.ts';
 import { alarmeAtivoDe, eventosDeAlarme, gatewaySemResposta } from './despacho.ts';
 import { MOTIVOS_PARADA, MOTIVO_DO_ALARME } from './esquema.ts';
@@ -273,4 +274,46 @@ test('gatewaySemResposta: a queda conta da última leitura boa, não do começo 
   // o MES acabou de subir e nunca leu: conta da primeira falha
   assert.equal(gatewaySemResposta(null, 1000, 1000 + TEMPO_VIDA_MS - 1), false);
   assert.equal(gatewaySemResposta(null, 1000, 1000 + TEMPO_VIDA_MS), true);
+});
+
+test('falha do gateway vira código (a tela traduz), com o detalhe técnico só quando diz algo', async () => {
+  const { createServer } = await import('node:http');
+  const cliente = (porta: number) => criarClienteGateway(`http://127.0.0.1:${porta}`);
+  const motivoDe = async (p: Promise<unknown>) => {
+    try {
+      await p;
+    } catch (erro) {
+      return motivoDaFalha(erro);
+    }
+    throw new Error('não falhou');
+  };
+
+  // nada escutando na porta: conexão recusada, com o endereço como detalhe
+  const livre = createServer();
+  await new Promise<void>((ok) => livre.listen(0, '127.0.0.1', ok));
+  const portaLivre = (livre.address() as { port: number }).port;
+  await new Promise((ok) => livre.close(ok));
+  const recusada = await motivoDe(cliente(portaLivre).ler());
+  assert.equal(recusada.codigo, 'gateway_conexao_recusada');
+  assert.match(recusada.tecnico ?? '', /ECONNREFUSED/);
+
+  // o gateway aceita e não responde: tempo esgotado, sem o "The operation was aborted due to timeout"
+  const mudo = createServer(() => undefined);
+  await new Promise<void>((ok) => mudo.listen(0, '127.0.0.1', ok));
+  const esgotado = await motivoDe(cliente((mudo.address() as { port: number }).port).saude());
+  mudo.closeAllConnections();
+  await new Promise((ok) => mudo.close(ok));
+  assert.deepEqual(esgotado, { codigo: 'gateway_tempo_esgotado', tecnico: null });
+
+  // nome que não resolve (o contêiner do gateway parado): inacessível
+  const semNome = Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('getaddrinfo ENOTFOUND gateway'), { code: 'ENOTFOUND' }) });
+  assert.deepEqual(falhaDeRede(semNome), { codigo: 'gateway_inacessivel', tecnico: 'getaddrinfo ENOTFOUND gateway' });
+  // "fetch failed" sem causa conhecida: sem resposta, e a mensagem genérica não vira detalhe
+  assert.deepEqual(falhaDeRede(new TypeError('fetch failed')), { codigo: 'gateway_sem_resposta', tecnico: null });
+
+  // o gateway respondeu com erro (não fala com o CLP): o código dele, com a mensagem como detalhe
+  assert.deepEqual(motivoDaFalha(new ErroGateway('sem_conexao', 'não conectou em 10.0.100.20')), { codigo: 'sem_conexao', tecnico: 'não conectou em 10.0.100.20' });
+  assert.deepEqual(motivoDaFalha(new ErroGateway('interno', 'interno')), { codigo: 'interno', tecnico: null });
+  assert.equal(detalheDoMotivo({ codigo: 'gateway_tempo_esgotado', tecnico: null }), 'gateway_tempo_esgotado');
+  assert.equal(detalheDoMotivo({ codigo: 'sem_conexao', tecnico: 'não conectou' }), 'sem_conexao: não conectou');
 });

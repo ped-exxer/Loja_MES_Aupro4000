@@ -20,7 +20,7 @@ import {
   type EventoAperto,
 } from '@aupro/contrato-clp';
 import { avaliarQualidade } from '@aupro/dominio';
-import type { LeituraGateway, Processo } from './cliente-gateway.ts';
+import { detalheDoMotivo, motivoDaFalha, type LeituraGateway, type Processo } from './cliente-gateway.ts';
 import { paraGateway, type Configuracao } from './configuracao.ts';
 import * as repo from './repositorio.ts';
 import { cicloMs, ordenarFila, type Mes } from './nucleo.ts';
@@ -72,7 +72,10 @@ export type EstadoBancada = {
   clpVivo: boolean;
   /** Comunicação perdida (OPs com o CLP marcadas). */
   comunicacaoPerdida: boolean;
+  /** Código do problema (`vida_clp_parada`, `gateway_tempo_esgotado`, `sem_conexao`...): a tela traduz. */
   erro: string | null;
+  /** Detalhe técnico original do problema, quando ajuda (o endereço que recusou, a mensagem do driver). */
+  erroDetalhe: string | null;
   driver: string | null;
   estadoClp: number | null;
   etapa: number | null;
@@ -107,7 +110,7 @@ export class Despachante {
   private emCurso: Promise<void> | null = null;
   private relogio: ReturnType<typeof setInterval> | null = null;
   private bancada: EstadoBancada = {
-    conectado: false, clpVivo: false, comunicacaoPerdida: false, erro: null, driver: null, estadoClp: null, etapa: null,
+    conectado: false, clpVivo: false, comunicacaoPerdida: false, erro: null, erroDetalhe: null, driver: null, estadoClp: null, etapa: null,
     opExecucao: null, alarme: null, disponivel: null, processo: null, temperaturaTq02: null, temperaturaReservatorio: null,
     atualizadoEm: 0,
   };
@@ -215,11 +218,15 @@ export class Despachante {
     try {
       r = await this.mes.ctx.gateway.ler();
     } catch (erro) {
-      const mensagem = erro instanceof Error ? erro.message : String(erro);
-      this.bancada = { ...this.bancada, conectado: false, clpVivo: false, erro: mensagem, driver: cfg.driver, atualizadoEm: agora };
+      const motivo = motivoDaFalha(erro);
+      this.bancada = {
+        ...this.bancada, conectado: false, clpVivo: false, erro: motivo.codigo, erroDetalhe: motivo.tecnico, driver: cfg.driver, atualizadoEm: agora,
+      };
       this.aperto = null;
       this.semRespostaDesde ??= agora;
-      if (gatewaySemResposta(this.ultimaResposta, this.semRespostaDesde, Date.now())) await this.marcarQueda(mensagem);
+      if (gatewaySemResposta(this.ultimaResposta, this.semRespostaDesde, Date.now())) await this.marcarQueda(detalheDoMotivo(motivo));
+      // a tela da bancada mostra a queda também com o gateway fora (antes só o ciclo com leitura atualizava isto)
+      this.bancada = { ...this.bancada, comunicacaoPerdida: this.caiu };
       return;
     }
     this.semRespostaDesde = null;
@@ -236,6 +243,7 @@ export class Despachante {
       clpVivo,
       comunicacaoPerdida: this.caiu,
       erro: clpVivo ? null : 'vida_clp_parada',
+      erroDetalhe: null,
       driver: cfg.driver,
       estadoClp: r.leitura.Estado,
       etapa: r.leitura.Etapa,

@@ -10,7 +10,9 @@ export type Bancada = {
   conectado: boolean;
   clpVivo: boolean;
   comunicacaoPerdida: boolean;
+  /** Código do problema; a tela traduz (motivoQueda). */
   erro: string | null;
+  erroDetalhe: string | null;
   driver: string | null;
   estadoClp: number | null;
   etapa: number | null;

@@ -55,8 +55,19 @@ export const pt = {
     emissao_repetida: 'Emissão repetida (a OP já existia)',
     substituida: 'Substituída por outra OP',
   } as Record<string, string>,
-  /** Por que a comunicação com o CLP caiu (código do MES). */
-  motivoQueda: { vida_clp_parada: 'O contador de vida do CLP parou.' } as Record<string, string>,
+  /** Por que a comunicação com o CLP caiu (código do MES; o detalhe técnico, se houver, vem só como complemento). */
+  motivoQueda: {
+    vida_clp_parada: 'O contador de vida do CLP parou.',
+    gateway_tempo_esgotado: 'O gateway não respondeu a tempo.',
+    gateway_conexao_recusada: 'O gateway recusou a conexão (parado ou reiniciando).',
+    gateway_inacessivel: 'O gateway está inacessível (fora do ar ou fora da rede).',
+    gateway_sem_resposta: 'O gateway não responde.',
+    sem_conexao: 'O gateway não consegue falar com o CLP.',
+    assinatura_invalida: 'O DB configurado não é o DB MES (assinatura não confere).',
+    interno: 'Erro interno do gateway.',
+  } as Record<string, string>,
+  /** Motivo de queda com código que a tela não conhece. */
+  motivoQuedaOutro: 'Falha na comunicação com o CLP.',
   /** Intertravamento ativo no CLP (código de `Alarme`; tabela ALARME em packages/contrato-clp/src/codigos.ts). */
   alarme: {
     1: 'Emergência',

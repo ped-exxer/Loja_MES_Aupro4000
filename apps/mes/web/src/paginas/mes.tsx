@@ -26,7 +26,21 @@ function detalheDoEvento(e: Evento, t: Textos): string | null {
   // "Alarme 2" e "Resultado 3": o código do CLP vira o texto do intertravamento ou do motivo da recusa
   const codigo = /^(Alarme|Resultado) (\d+)$/.exec(e.detalhe);
   if (codigo) return (codigo[1] === 'Alarme' ? t.alarme : t.recusa)[Number(codigo[2])] ?? e.detalhe;
+  if (e.tipo === 'comunicacao_perdida' || e.tipo === 'perder_comunicacao') return textoDoMotivo(e.detalhe, t);
   return t.motivoQueda[e.detalhe] ?? e.detalhe;
+}
+
+/**
+ * Motivo de queda (`codigo` ou `codigo: detalhe técnico`, como o MES registra) no idioma da tela; o detalhe técnico
+ * original vai depois, entre parênteses, só como complemento. Texto que não é código (registro antigo) vira o motivo
+ * genérico com o texto original como complemento.
+ */
+function textoDoMotivo(motivo: string, t: Textos, tecnico?: string | null): string {
+  const m = /^([a-z][a-z0-9_]*)(?:: ([\s\S]+))?$/.exec(motivo);
+  const codigo = m ? m[1] : null;
+  const detalhe = tecnico ?? (m ? (m[2] ?? null) : motivo);
+  const texto = (codigo && (t.motivoQueda[codigo] ?? t.erros[codigo])) || t.motivoQuedaOutro;
+  return detalhe ? `${texto} (${detalhe})` : texto;
 }
 
 // ---------------- Fila ----------------
@@ -299,8 +313,13 @@ export function Bancada() {
           )}
         </div>
       </section>
-      {b.comunicacaoPerdida && <Aviso tom="ruim">{t.bancada.comunicacaoPerdida}</Aviso>}
-      {b.erro && !b.comunicacaoPerdida && <Aviso tom="atencao">{t.motivoQueda[b.erro] ?? b.erro}</Aviso>}
+      {b.comunicacaoPerdida && (
+        <Aviso tom="ruim">
+          {t.bancada.comunicacaoPerdida}
+          {b.erro && <> {textoDoMotivo(b.erro, t, b.erroDetalhe)}</>}
+        </Aviso>
+      )}
+      {b.erro && !b.comunicacaoPerdida && <Aviso tom="atencao">{textoDoMotivo(b.erro, t, b.erroDetalhe)}</Aviso>}
 
       <ol className="etapas" aria-label={t.bancada.etapas}>
         {ETAPAS.map((e) => (

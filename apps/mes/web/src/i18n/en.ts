@@ -55,7 +55,17 @@ export const en: typeof pt = {
     emissao_repetida: 'Repeated issue (order already existed)',
     substituida: 'Replaced by another order',
   },
-  motivoQueda: { vida_clp_parada: 'The PLC heartbeat counter stopped.' },
+  motivoQueda: {
+    vida_clp_parada: 'The PLC heartbeat counter stopped.',
+    gateway_tempo_esgotado: 'The gateway did not respond in time.',
+    gateway_conexao_recusada: 'The gateway refused the connection (stopped or restarting).',
+    gateway_inacessivel: 'The gateway is unreachable (down or off the network).',
+    gateway_sem_resposta: 'The gateway is not responding.',
+    sem_conexao: 'The gateway cannot talk to the PLC.',
+    assinatura_invalida: 'The configured DB is not the MES DB (signature does not match).',
+    interno: 'Internal gateway error.',
+  },
+  motivoQuedaOutro: 'Communication failure with the PLC.',
   alarme: {
     1: 'Emergency',
     2: 'High pressure in TQ-01 (PSH-103)',
