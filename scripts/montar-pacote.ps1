@@ -8,6 +8,8 @@
 #      dependências de produção, Node, MariaDB sem os arquivos de desenvolvimento, WinSW, scripts, supervisório,
 #      ícones dos atalhos) e grava VERSAO.txt (versão, data e commit)
 #   4. gera dist\AUPRO4000-instalador-<nome>.zip e mostra o tamanho
+#   5. só depois do zip novo pronto: apaga de dist\ os zips e as pastas dist\pacote\AUPRO4000-* anteriores (fica só o
+#      pacote mais novo; o cache dist\downloads é mantido)
 # <nome> = v<versão>-<data>-<commit>, com "-modificado" se houver mudança não commitada. A versão (x.y.z) vem do
 # campo "version" do package.json da raiz: é a fonte única da versão do produto.
 # Nada disso vai para o git (dist\ está no .gitignore).
@@ -237,6 +239,21 @@ try {
   Rodar $tar @('-a', '-c', '-f', $zip, '-C', $pacotes, "AUPRO4000-$Nome")
   $tamanho = (Get-Item -LiteralPath $zip).Length
   Escrever-Ok ("{0} ({1:N0} MB)" -f $zip, ($tamanho / 1MB))
+
+  # ---------------------------------------------------------------------------------------------------------
+  # Só o pacote mais novo fica em dist\: apaga os zips e as pastas de pacote anteriores (o cache dist\downloads fica)
+  Escrever-Passo '5. Limpeza dos pacotes anteriores'
+  $removidos = 0
+  Get-ChildItem -LiteralPath $dist -File -Filter 'AUPRO4000-instalador-*.zip' | Where-Object { $_.FullName -ne $zip } | ForEach-Object {
+    Remove-Item -LiteralPath $_.FullName -Force; Write-Host "   apagado: $($_.Name)"; $removidos++
+  }
+  Get-ChildItem -LiteralPath $pacotes -Directory -Filter 'AUPRO4000-*' | Where-Object { $_.FullName -ne $pasta } | ForEach-Object {
+    # junções do node_modules\@aupro: apagar o link, não o destino
+    Get-ChildItem -LiteralPath $_.FullName -Recurse -Force -Attributes ReparsePoint -ErrorAction SilentlyContinue |
+      ForEach-Object { cmd /c rmdir "$($_.FullName)" | Out-Null }
+    Remove-Item -LiteralPath $_.FullName -Recurse -Force; Write-Host "   apagado: pacote\$($_.Name)"; $removidos++
+  }
+  Escrever-Ok $(if ($removidos) { "$removidos item(ns) antigo(s) apagado(s); o cache em dist\downloads foi mantido" } else { 'nada antigo para apagar' })
   Write-Host ''
   Write-Host '   No PC da escola: extraia o zip, entre na pasta e dê dois cliques no instalar.bat.'
   exit 0

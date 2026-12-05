@@ -73,6 +73,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\montar-pacote.ps1
 4. Grava `VERSAO.txt` no pacote (versão, data e commit) e gera
    `dist\AUPRO4000-instalador-v<versão>-<data>-<commit>.zip` (ex.: `AUPRO4000-instalador-v1.0.0-2026.12.05-c10d0a7.zip`,
    com `-modificado` no fim se havia mudança não commitada) e mostra o tamanho (uns 80 MB).
+5. Só depois de o zip novo ficar pronto, apaga de `dist\` os zips `AUPRO4000-instalador-*.zip` anteriores e as pastas
+   `dist\pacote\AUPRO4000-*` antigas: fica sempre só o pacote mais novo (o zip e a sua pasta). O cache dos downloads
+   (`dist\downloads`: Node, MariaDB e WinSW) é mantido, para não baixar de novo. Se a montagem falhar, nada é apagado.
 
 **Versão do produto.** A fonte única é o campo `"version"` do `package.json` da raiz (versão semântica `x.y.z`; a
 primeira entregue ao equipamento é a `1.0.0`; os `package.json` dos workspaces ficam em `0.0.0` e não contam). Antes
