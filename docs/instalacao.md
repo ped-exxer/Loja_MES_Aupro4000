@@ -33,7 +33,8 @@ Na pasta do projeto há três arquivos para dar dois cliques:
 
 O `instalar.bat` só chama o `scripts\instalar.ps1` (PowerShell, com `-ExecutionPolicy Bypass`, sem mudar a política
 do PC), repassa a ele as opções da linha de comando e, no fim, espera uma tecla para a janela não fechar antes de
-você ler o resultado. O `abrir.bat` chama o `scripts\abrir.ps1`. Nenhum dos três entra nas imagens Docker.
+você ler o resultado. O `abrir.bat` chama o `scripts\abrir.ps1` e o `parar.bat`, o `scripts\parar.ps1`. Nenhum dos
+três entra nas imagens Docker.
 
 ### 2.1 O que o instalador faz, passo a passo
 
@@ -48,9 +49,13 @@ A janela mostra cada passo com `== 1. ...`, `== 2. ...`, e o resultado em `OK:` 
      cada 5 s, por até **4 minutos**. Se não ficar, para e pede para abrir o Docker Desktop, esperar "Engine running" e
      rodar de novo.
 2. **Configuração (`.env`).** Se não existe `.env` na pasta do projeto, cria a partir do `.env.example` (Loja na
-   8080, MES na 8081). Se já existe, **não mexe**. Depois lê as portas: primeiro a variável de ambiente
-   `PORTA_LOJA`/`PORTA_MES` (se estiver definida na sessão, o `docker compose` também dá preferência a ela), depois o
-   `.env`, e por fim o padrão (8080 e 8081).
+   8080, MES na 8081). Se já existe, **não mexe**. Depois resolve as portas, sempre nesta ordem (a mesma no
+   `-SoFirewall`): o parâmetro `-PortaLoja`/`-PortaMes`, depois a variável de ambiente `PORTA_LOJA`/`PORTA_MES`
+   (se estiver definida na sessão, o `docker compose` também dá preferência a ela), depois o `.env`, e por fim o
+   padrão (8080 e 8081). A janela mostra de onde veio cada uma (`parâmetro`, `variável de ambiente`, `.env` ou
+   `padrão`). Porta que não é um número de 1 a 65535, ou a Loja e o MES na mesma porta, encerra com **ERRO**.
+   Porta passada por parâmetro vale para a subida (o instalador a põe como variável de ambiente só do processo, e o
+   `docker compose` a usa no lugar do `.env`, que **não é reescrito**) e para o firewall.
 3. **Contêineres.** Roda `docker compose up -d --build` (na primeira vez baixa as imagens e compila: alguns minutos).
    Se falhar, para e lembra que uma porta em uso se resolve trocando `PORTA_LOJA`/`PORTA_MES` no `.env`. Depois espera
    o MES e a Loja responderem em `http://localhost:<porta>/api/saude`, até **3 minutos** cada.
@@ -80,8 +85,9 @@ Dá para passar as opções ao `instalar.bat` (ele as repassa) ou rodar o script
 |---|---|
 | (nenhuma) | Os cinco passos acima |
 | `-SemFirewall` | Pula o passo 4 (não pede administrador). Útil quando o firewall é gerido pela TI ou quando só este PC vai usar a Loja e o MES |
-| `-SoFirewall` | Faz **só** o passo 4, sem conferir o Docker nem subir nada. Use junto com `-PortaLoja` e `-PortaMes`. Precisa de PowerShell como administrador |
-| `-PortaLoja <n>`, `-PortaMes <n>` | Portas das regras de firewall. **Só valem com `-SoFirewall`**: na instalação normal as portas vêm do `.env` (passo 2). Para trocar a porta da Loja ou do MES, mude o `.env` |
+| `-SoFirewall` | Faz **só** o passo 4, sem conferir o Docker nem subir nada. As portas vêm na mesma ordem do passo 2 (sem `-PortaLoja`/`-PortaMes`, valem as do `.env`). Precisa de PowerShell como administrador; sem ele, termina com ERRO (código 1) |
+| `-SoFirewall -WhatIf` | Só mostra as portas resolvidas e o que seria feito nas regras, sem mudar nada. Não precisa de administrador |
+| `-PortaLoja <n>`, `-PortaMes <n>` | Portas da Loja e do MES (1 a 65535), em todos os modos. Na instalação normal valem para a subida e para o firewall, **sem reescrever o `.env`**: na próxima vez sem elas, volta a valer o `.env`. Para trocar de vez, mude o `.env` |
 
 Exemplos:
 
@@ -91,8 +97,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\instalar.ps1 -SoFire
 ```
 
 O segundo é o comando que o instalador mostra quando a permissão de administrador é negada (com o caminho completo do
-script e as portas do `.env`). Rode num PowerShell aberto como administrador, na pasta do projeto. Sem `-PortaLoja` e
-`-PortaMes`, as regras ficariam com a porta 0: informe sempre as duas.
+script e as portas em uso). Rode num PowerShell aberto como administrador, na pasta do projeto. As portas são
+opcionais: sem elas, o `-SoFirewall` usa as do `.env` (ou 8080/8081). Ele nunca cria regra com porta inválida.
 
 ### 2.3 Portas e `.env`
 
@@ -131,7 +137,15 @@ script e as portas do `.env`). Rode num PowerShell aberto como administrador, na
 ### 2.5 Parar, ligar de novo e atualizar
 
 - **Parar:** `parar.bat` (`docker compose down`). Os contêineres são removidos, mas os dados ficam no volume
-  `loja-mes-aupro4000_dados-banco`. Para subir de novo, `instalar.bat`.
+  `loja-mes-aupro4000_dados-banco`. Para subir de novo, `instalar.bat`. Antes ele confere se o Docker responde e,
+  depois, se os contêineres saíram mesmo:
+
+  | Mensagem | Código |
+  |---|---|
+  | `OK: parado.` | 0 |
+  | `OK: nada para parar` (a Loja e o MES não estavam no ar) | 0 |
+  | `ATENÇÃO: o Docker não está rodando` (ou não está instalado): já está tudo fora do ar | 2 |
+  | `ERRO: o docker compose down falhou` (ou algum contêiner continuou) | 1 |
 - **Depois de reiniciar o PC:** os contêineres têm `restart: unless-stopped` e voltam sozinhos quando o Docker Desktop
   inicia (por isso o "Start Docker Desktop when you sign in"). Isso vale se eles estavam no ar: depois do
   `parar.bat` não há contêiner para voltar, e é preciso rodar o `instalar.bat`.
@@ -152,7 +166,8 @@ script e as portas do `.env`). Rode num PowerShell aberto como administrador, na
 | `ATENÇÃO: o firewall não foi configurado` | Permissão de administrador negada ou sem resposta em 3 minutos. Rode o comando mostrado (seção 2.2) num PowerShell como administrador, ou ignore se só este PC vai usar |
 | `ATENÇÃO: a rede '...' está como Pública` | Seção 2.4 |
 | A página abre neste PC, mas não nos outros | Seção 2.4 |
-| A janela do `parar.bat` mostra erro de conexão com o Docker | O Docker Desktop já estava parado: não há nada no ar para parar |
+| `parar.bat`: `ATENÇÃO: o Docker não está rodando` | O Docker Desktop já estava parado: não há nada no ar para parar |
+| `ERRO: porta inválida para PORTA_LOJA (...)` (ou `PORTA_MES`) | O valor indicado entre parênteses (parâmetro, variável de ambiente ou `.env`) não é um número de 1 a 65535: corrija-o |
 
 ### 2.7 Sem o instalador (Linux, ou pela linha de comando)
 

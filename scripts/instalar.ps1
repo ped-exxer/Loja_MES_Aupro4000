@@ -1,18 +1,24 @@
 ﻿# Instalador da Loja e do MES da AUPRO4000 no Windows (chamado pelo instalar.bat, na raiz).
 #   1. confere o Docker Desktop (instalado e rodando; tenta iniciar)
-#   2. cria o .env a partir do .env.example, se não existir
+#   2. cria o .env a partir do .env.example, se não existir, e resolve as portas
 #   3. docker compose up -d --build e espera a Loja e o MES responderem
 #   4. libera as portas da Loja e do MES no Firewall do Windows (perfis Privado e Domínio; pede administrador)
 #   5. mostra os endereços locais e de rede
 #
 # Parâmetros:
-#   -SemFirewall   pula o passo 4
-#   -SoFirewall    faz só o passo 4 (o próprio instalador se chama assim, como administrador)
+#   -SemFirewall              pula o passo 4
+#   -SoFirewall               faz só o passo 4 (o próprio instalador se chama assim, como administrador);
+#                             com -WhatIf, só mostra o que faria (não precisa de administrador)
+#   -PortaLoja <n>, -PortaMes <n>
+#                             portas da Loja e do MES, em todos os modos. Na instalação normal valem para a subida
+#                             (variável de ambiente do processo; o .env não é reescrito) e para o firewall.
+# Ordem das portas, em todos os modos: parâmetro > variável de ambiente PORTA_LOJA/PORTA_MES > .env > 8080/8081.
+[CmdletBinding(SupportsShouldProcess = $true)]
 param(
   [switch]$SemFirewall,
   [switch]$SoFirewall,
-  [int]$PortaLoja = 0,
-  [int]$PortaMes = 0
+  [int]$PortaLoja,
+  [int]$PortaMes
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,16 +35,25 @@ function Testar-Admin {
   return ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
-# Porta: variável de ambiente (o docker compose dá preferência a ela), depois o .env, depois o padrão.
-function Ler-Porta($nome, $padrao) {
-  $valor = [Environment]::GetEnvironmentVariable($nome)
-  if (-not $valor -and (Test-Path '.env')) {
-    foreach ($linha in Get-Content '.env') {
-      if ($linha -match "^\s*$nome\s*=\s*(\d+)\s*$") { $valor = $Matches[1] }
+# Porta: parâmetro, depois a variável de ambiente (o docker compose dá preferência a ela sobre o .env), depois o
+# .env, depois o padrão. Devolve @{ Porta; Origem }. Porta fora de 1-65535 (ou não numérica) é erro, nunca 0.
+function Resolver-Porta($nome, $padrao, $parametro) {
+  if ($null -ne $parametro) {
+    $valor = "$parametro"; $origem = 'parâmetro'
+  } else {
+    $valor = [Environment]::GetEnvironmentVariable($nome); $origem = 'variável de ambiente'
+    if (-not $valor -and (Test-Path '.env')) {
+      foreach ($linha in Get-Content '.env') {
+        if ($linha -match "^\s*$nome\s*=\s*[`"']?([^`"'#]*?)[`"']?\s*(#.*)?$") { $valor = $Matches[1]; $origem = '.env' }
+      }
     }
+    if (-not $valor) { $valor = "$padrao"; $origem = 'padrão' }
   }
-  if (-not $valor) { $valor = $padrao }
-  return [int]$valor
+  $numero = 0
+  if (-not [int]::TryParse("$valor".Trim(), [ref]$numero) -or $numero -lt 1 -or $numero -gt 65535) {
+    throw "porta inválida para $nome ($origem): '$valor'. Use um número de 1 a 65535."
+  }
+  return @{ Porta = $numero; Origem = $origem }
 }
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -49,31 +64,63 @@ function Liberar-Firewall($portaLoja, $portaMes) {
     @{ Nome = 'AUPRO4000-MES'; Titulo = 'AUPRO4000 MES'; Porta = $portaMes }
   )
   foreach ($r in $regras) {
+    if ($r.Porta -lt 1 -or $r.Porta -gt 65535) { throw "porta inválida para a regra '$($r.Titulo)': $($r.Porta)" }
     $existente = Get-NetFirewallRule -Name $r.Nome -ErrorAction SilentlyContinue
     if ($existente) {
-      Set-NetFirewallRule -Name $r.Nome -DisplayName $r.Titulo -Enabled True -Direction Inbound -Action Allow `
+      Set-NetFirewallRule -Name $r.Nome -NewDisplayName $r.Titulo -Enabled True -Direction Inbound -Action Allow `
         -Profile Domain, Private
       Get-NetFirewallRule -Name $r.Nome | Get-NetFirewallPortFilter | Set-NetFirewallPortFilter -Protocol TCP `
         -LocalPort $r.Porta
-      Escrever-Ok "regra '$($r.Titulo)' atualizada (TCP $($r.Porta))"
+      if ($WhatIfPreference) { Escrever-Ok "simulação: a regra '$($r.Titulo)' seria atualizada (TCP $($r.Porta))" }
+      else { Escrever-Ok "regra '$($r.Titulo)' atualizada (TCP $($r.Porta))" }
     } else {
       New-NetFirewallRule -Name $r.Nome -DisplayName $r.Titulo -Description 'Acesso da rede à Loja/MES da AUPRO4000' `
         -Direction Inbound -Action Allow -Protocol TCP -LocalPort $r.Porta -Profile Domain, Private | Out-Null
-      Escrever-Ok "regra '$($r.Titulo)' criada (TCP $($r.Porta))"
+      if ($WhatIfPreference) { Escrever-Ok "simulação: a regra '$($r.Titulo)' seria criada (TCP $($r.Porta))" }
+      else { Escrever-Ok "regra '$($r.Titulo)' criada (TCP $($r.Porta))" }
     }
   }
 }
 
-if ($SoFirewall) {
+# Resolve as duas portas (mesma ordem em todos os modos). Erro de porta encerra com código 1.
+function Resolver-Portas {
   try {
-    Escrever-Passo 'Firewall do Windows'
-    Liberar-Firewall $PortaLoja $PortaMes
+    $loja = Resolver-Porta 'PORTA_LOJA' 8080 $script:parametroLoja
+    $mes = Resolver-Porta 'PORTA_MES' 8081 $script:parametroMes
+  } catch {
+    Escrever-Erro $_.Exception.Message
+    if ($SoFirewall) { Start-Sleep -Seconds 8 }
+    exit 1
+  }
+  if ($loja.Porta -eq $mes.Porta) {
+    Escrever-Erro "a Loja e o MES estão na mesma porta ($($loja.Porta)). Use portas diferentes."
+    if ($SoFirewall) { Start-Sleep -Seconds 8 }
+    exit 1
+  }
+  return @($loja, $mes)
+}
+$parametroLoja = $null; if ($PSBoundParameters.ContainsKey('PortaLoja')) { $parametroLoja = $PortaLoja }
+$parametroMes = $null; if ($PSBoundParameters.ContainsKey('PortaMes')) { $parametroMes = $PortaMes }
+
+if ($SoFirewall) {
+  Escrever-Passo 'Firewall do Windows'
+  $portas = Resolver-Portas
+  Write-Host "   Loja na porta $($portas[0].Porta) ($($portas[0].Origem)), MES na porta $($portas[1].Porta) ($($portas[1].Origem))"
+  try {
+    if (-not $WhatIfPreference -and -not (Testar-Admin)) {
+      throw 'é preciso rodar como administrador (ou use -WhatIf para só ver o que seria feito).'
+    }
+    Liberar-Firewall $portas[0].Porta $portas[1].Porta
     exit 0
   } catch {
     Escrever-Erro $_.Exception.Message
     Start-Sleep -Seconds 8
     exit 1
   }
+}
+if ($WhatIfPreference) {
+  Escrever-Erro '-WhatIf só vale junto com -SoFirewall.'
+  exit 1
 }
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -123,9 +170,14 @@ if (Test-Path '.env') {
   Copy-Item '.env.example' '.env'
   Escrever-Ok '.env criado a partir do .env.example'
 }
-$portaLoja = Ler-Porta 'PORTA_LOJA' 8080
-$portaMes = Ler-Porta 'PORTA_MES' 8081
-Write-Host "   Loja na porta $portaLoja, MES na porta $portaMes"
+$portas = Resolver-Portas
+$portaLoja = $portas[0].Porta
+$portaMes = $portas[1].Porta
+# Porta passada por parâmetro vale para a subida: o docker compose dá preferência à variável de ambiente do processo
+# sobre o .env (que não é reescrito).
+if ($null -ne $parametroLoja) { $env:PORTA_LOJA = "$portaLoja" }
+if ($null -ne $parametroMes) { $env:PORTA_MES = "$portaMes" }
+Write-Host "   Loja na porta $portaLoja ($($portas[0].Origem)), MES na porta $portaMes ($($portas[1].Origem))"
 
 Escrever-Passo '3. Subindo os contêineres (a primeira vez demora alguns minutos)'
 $ErrorActionPreference = 'Continue'
@@ -133,7 +185,7 @@ docker compose up -d --build
 $codigo = $LASTEXITCODE
 $ErrorActionPreference = 'Stop'
 if ($codigo -ne 0) {
-  Escrever-Erro 'o docker compose falhou (veja as mensagens acima). Se a porta estiver em uso, troque PORTA_LOJA/PORTA_MES no .env.'
+  Escrever-Erro 'o docker compose falhou (veja as mensagens acima). Se a porta estiver em uso, troque PORTA_LOJA/PORTA_MES no .env (ou use -PortaLoja/-PortaMes).'
   exit 1
 }
 
