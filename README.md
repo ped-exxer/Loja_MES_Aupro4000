@@ -17,6 +17,10 @@ um pedido por vez, e a bancada produz. Qualidade, rastreabilidade, certificado e
 docker compose up -d --build     # Loja: http://localhost:8080   MES: http://localhost:8081
 ```
 
+No Windows: **`instalar.bat`** faz tudo (confere o Docker Desktop, cria o `.env`, sobe, espera a Loja e o MES,
+libera as portas no firewall para a rede e mostra os endereços); `abrir.bat` abre as duas telas; `parar.bat` para
+(os dados ficam). Detalhes em [docs/instalacao.md](docs/instalacao.md).
+
 | Serviço | O quê |
 |---|---|
 | `loja` | API do ERP + tela da Loja (vitrine, pedidos, faturas, catálogo, certificado) |

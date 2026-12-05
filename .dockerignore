@@ -8,3 +8,7 @@ docs/tools
 
 # Configuração local do docker compose: não entra nas imagens
 .env
+
+# Instalador do Windows: não entra nas imagens
+*.bat
+scripts/*.ps1

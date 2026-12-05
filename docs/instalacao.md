@@ -15,10 +15,146 @@ Para a aula em si (o que preparar, o roteiro, os experimentos com o simulador e 
 
 ## 1. O que precisa
 
-- Windows 10/11 ou Linux, com o **Docker** instalado (Docker Desktop no Windows).
+- Windows 10/11 com o **Docker Desktop** (com WSL 2), ou Linux com o Docker e o Compose.
+- No Docker Desktop, deixe marcado **"Start Docker Desktop when you sign in"** (Settings → General). Assim, quando o PC
+  liga e alguém entra no Windows, o Docker sobe e a Loja e o MES voltam sozinhos (seção 2.5).
 - Rede com a CPU S7-1200 da bancada (só para usar a bancada física; com o simulador, não precisa).
+- O PC fica ligado durante a aula: é ele que serve a Loja e o MES para os outros computadores da sala.
 
-## 2. Subir
+## 2. Instalar no Windows: o instalador
+
+Na pasta do projeto há três arquivos para dar dois cliques:
+
+| Arquivo | O que faz |
+|---|---|
+| **`instalar.bat`** | Instala e sobe a Loja e o MES, libera o acesso da rede e mostra os endereços. Serve também para **atualizar** e para **subir de novo** depois do `parar.bat` |
+| **`abrir.bat`** | Abre a Loja e o MES no navegador deste PC |
+| **`parar.bat`** | Para a Loja e o MES (`docker compose down`). Os dados ficam guardados |
+
+O `instalar.bat` só chama o `scripts\instalar.ps1` (PowerShell, com `-ExecutionPolicy Bypass`, sem mudar a política
+do PC), repassa a ele as opções da linha de comando e, no fim, espera uma tecla para a janela não fechar antes de
+você ler o resultado. O `abrir.bat` chama o `scripts\abrir.ps1`. Nenhum dos três entra nas imagens Docker.
+
+### 2.1 O que o instalador faz, passo a passo
+
+A janela mostra cada passo com `== 1. ...`, `== 2. ...`, e o resultado em `OK:` (verde), `ATENÇÃO:` (amarelo) ou
+`ERRO:` (vermelho).
+
+1. **Docker Desktop.** Procura o comando `docker` e o `Docker Desktop.exe` em `C:\Program Files\Docker\Docker\`.
+   - Nenhum dos dois: para com "o Docker Desktop não está instalado" e explica o que fazer (baixar em
+     docker.com/products/docker-desktop, instalar com WSL 2, reiniciar o PC, abrir o Docker Desktop uma vez e rodar o
+     `instalar.bat` de novo).
+   - Instalado mas parado (`docker info` não responde): inicia o Docker Desktop e espera ele ficar pronto, conferindo a
+     cada 5 s, por até **4 minutos**. Se não ficar, para e pede para abrir o Docker Desktop, esperar "Engine running" e
+     rodar de novo.
+2. **Configuração (`.env`).** Se não existe `.env` na pasta do projeto, cria a partir do `.env.example` (Loja na
+   8080, MES na 8081). Se já existe, **não mexe**. Depois lê as portas: primeiro a variável de ambiente
+   `PORTA_LOJA`/`PORTA_MES` (se estiver definida na sessão, o `docker compose` também dá preferência a ela), depois o
+   `.env`, e por fim o padrão (8080 e 8081).
+3. **Contêineres.** Roda `docker compose up -d --build` (na primeira vez baixa as imagens e compila: alguns minutos).
+   Se falhar, para e lembra que uma porta em uso se resolve trocando `PORTA_LOJA`/`PORTA_MES` no `.env`. Depois espera
+   o MES e a Loja responderem em `http://localhost:<porta>/api/saude`, até **3 minutos** cada.
+4. **Firewall do Windows.** Cria (ou atualiza) duas regras de entrada, TCP, "permitir", nos perfis **Privado** e
+   **Domínio**: `AUPRO4000-Loja` (porta da Loja) e `AUPRO4000-MES` (porta do MES). Os nomes são fixos: rodar de novo
+   **não duplica** as regras, só religa e atualiza a porta. Mexer no firewall exige administrador:
+   - se o `instalar.bat` já foi aberto como administrador, faz direto;
+   - senão, abre a janela do Windows pedindo permissão (UAC) e espera até 3 minutos a resposta. A janela elevada
+     roda o mesmo script só com o firewall (`-SoFirewall`);
+   - permissão negada ou erro: mostra **ATENÇÃO** e o comando para rodar num PowerShell aberto como administrador
+     (seção 2.2). A Loja e o MES continuam funcionando neste PC; só os outros computadores não chegam.
+
+   Em seguida confere o perfil das redes: cada rede marcada como **Pública** ganha um aviso ("as regras não valem
+   nela") com o comando para torná-la Privada (seção 2.4).
+5. **Endereços.** Mostra os endereços neste PC (`http://localhost:8080` e `:8081`) e um par de endereços por IP da
+   máquina (IPv4, sem 127.x, 169.254.x e as placas virtuais do Docker, WSL, Hyper-V, VirtualBox e VMware), com o nome
+   da placa de rede.
+
+O instalador termina com **código 0** quando a Loja e o MES responderam, e **1** quando um deles não respondeu, o
+Docker faltou ou o `docker compose` falhou. O passo do firewall roda mesmo que a Loja ou o MES demorem a responder.
+
+### 2.2 Opções do `scripts\instalar.ps1`
+
+Dá para passar as opções ao `instalar.bat` (ele as repassa) ou rodar o script direto:
+
+| Opção | O que faz |
+|---|---|
+| (nenhuma) | Os cinco passos acima |
+| `-SemFirewall` | Pula o passo 4 (não pede administrador). Útil quando o firewall é gerido pela TI ou quando só este PC vai usar a Loja e o MES |
+| `-SoFirewall` | Faz **só** o passo 4, sem conferir o Docker nem subir nada. Use junto com `-PortaLoja` e `-PortaMes`. Precisa de PowerShell como administrador |
+| `-PortaLoja <n>`, `-PortaMes <n>` | Portas das regras de firewall. **Só valem com `-SoFirewall`**: na instalação normal as portas vêm do `.env` (passo 2). Para trocar a porta da Loja ou do MES, mude o `.env` |
+
+Exemplos:
+
+```
+instalar.bat -SemFirewall
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\instalar.ps1 -SoFirewall -PortaLoja 8080 -PortaMes 8081
+```
+
+O segundo é o comando que o instalador mostra quando a permissão de administrador é negada (com o caminho completo do
+script e as portas do `.env`). Rode num PowerShell aberto como administrador, na pasta do projeto. Sem `-PortaLoja` e
+`-PortaMes`, as regras ficariam com a porta 0: informe sempre as duas.
+
+### 2.3 Portas e `.env`
+
+- Padrão: **Loja na 8080** e **MES na 8081** (as duas portas publicadas no PC). O `gateway` e o `banco` não publicam
+  porta nenhuma: ficam só na rede interna do Docker.
+- Para trocar (porta já usada por outro programa, por exemplo), edite o `.env` na pasta do projeto:
+
+  ```
+  PORTA_LOJA=8090
+  PORTA_MES=8091
+  ```
+
+  e rode o `instalar.bat` de novo: ele sobe nas portas novas e **atualiza as regras do firewall** para elas. O `.env`
+  é desta máquina e fica fora do git; o `.env.example` é só o modelo.
+- O `abrir.bat` lê as portas do `.env` (sem `.env`, usa 8080 e 8081). Ele não confere se a Loja e o MES estão no ar:
+  se a página não abrir, rode o `instalar.bat`.
+
+### 2.4 Acesso dos outros computadores da sala
+
+1. No fim do `instalar.bat`, anote o endereço "Na rede" da placa ligada à rede da sala, por exemplo
+   `Loja http://192.168.0.50:8080    MES http://192.168.0.50:8081 (Ethernet)`.
+2. Nos outros computadores, abra esses endereços no navegador. Cada tela tem no topo o nome do sistema ("AUPRO4000 ·
+   Loja" ou "AUPRO4000 · MES") e um botão para abrir o outro, no mesmo endereço com a porta do outro.
+3. Se não abrir em outro computador mas abre neste:
+   - **Rede Pública:** o Windows marca algumas redes como Públicas, e as regras do instalador (Privado e Domínio) não
+     valem nelas. O instalador avisa e mostra o comando. Num PowerShell como administrador:
+     `Set-NetConnectionProfile -InterfaceIndex <n> -NetworkCategory Private` (o `<n>` vem no aviso). Só faça isso
+     numa rede de confiança (a do laboratório), nunca numa rede aberta.
+   - **Regras não criadas:** confira em "Firewall do Windows com Segurança Avançada" → Regras de Entrada as regras
+     **AUPRO4000 Loja** e **AUPRO4000 MES**, habilitadas, com a porta certa. Sem elas, rode o comando da seção 2.2.
+   - **Antivírus ou firewall de terceiros**, ou isolamento de clientes na rede Wi-Fi: libere as duas portas nele.
+   - O IP do PC mudou (DHCP): rode o `instalar.bat` de novo para ver o endereço atual, ou peça à TI um IP fixo.
+4. Se precisar de outro endereço nos botões do topo (um nome na rede, por exemplo), defina `MES_URL_PUBLICA` e
+   `LOJA_URL_PUBLICA` no `.env`.
+
+### 2.5 Parar, ligar de novo e atualizar
+
+- **Parar:** `parar.bat` (`docker compose down`). Os contêineres são removidos, mas os dados ficam no volume
+  `loja-mes-aupro4000_dados-banco`. Para subir de novo, `instalar.bat`.
+- **Depois de reiniciar o PC:** os contêineres têm `restart: unless-stopped` e voltam sozinhos quando o Docker Desktop
+  inicia (por isso o "Start Docker Desktop when you sign in"). Isso vale se eles estavam no ar: depois do
+  `parar.bat` não há contêiner para voltar, e é preciso rodar o `instalar.bat`.
+- **Atualizar** para uma versão nova do projeto: troque os arquivos da pasta (mantenha o seu `.env`) e rode o
+  `instalar.bat`. O `--build` refaz as imagens com o código novo; o banco e os dados continuam.
+- **Desinstalar:** `parar.bat`; para apagar também os dados, `docker compose down -v` (apaga o volume do banco, não
+  tem volta). As regras de firewall saem num PowerShell como administrador:
+  `Remove-NetFirewallRule -Name AUPRO4000-Loja, AUPRO4000-MES`.
+
+### 2.6 Problemas na instalação
+
+| Mensagem ou sintoma | O que fazer |
+|---|---|
+| `ERRO: o Docker Desktop não está instalado.` | Instale o Docker Desktop (com WSL 2), reinicie o PC, abra o Docker Desktop uma vez e rode o `instalar.bat` de novo |
+| `ERRO: o Docker não ficou pronto em 4 minutos.` | Abra o Docker Desktop, espere "Engine running" (a primeira partida do WSL 2 pode demorar) e rode de novo. Se ele mostrar erro de WSL ou de virtualização, resolva no Docker Desktop antes |
+| `ERRO: o docker compose falhou` | Leia as mensagens acima dele. "port is already allocated": troque `PORTA_LOJA`/`PORTA_MES` no `.env`. Sem internet na primeira instalação, as imagens não baixam: a primeira subida precisa de internet; depois, não |
+| `ERRO: MES não respondeu em http://localhost:8081/api/saude` (ou a Loja) | Rode `docker compose ps` e `docker compose logs mes` (ou `loja`). Na primeira subida o MySQL demora: rode o `instalar.bat` de novo |
+| `ATENÇÃO: o firewall não foi configurado` | Permissão de administrador negada ou sem resposta em 3 minutos. Rode o comando mostrado (seção 2.2) num PowerShell como administrador, ou ignore se só este PC vai usar |
+| `ATENÇÃO: a rede '...' está como Pública` | Seção 2.4 |
+| A página abre neste PC, mas não nos outros | Seção 2.4 |
+| A janela do `parar.bat` mostra erro de conexão com o Docker | O Docker Desktop já estava parado: não há nada no ar para parar |
+
+### 2.7 Sem o instalador (Linux, ou pela linha de comando)
 
 Na pasta do projeto:
 
@@ -31,13 +167,14 @@ docker compose up -d --build
 | Loja | **http://localhost:8080** | clientes (vitrine), vendas, professor (catálogo, reiniciar a aula) |
 | MES | **http://localhost:8081** | PCP (fila), bancada, qualidade, indicadores, professor (configuração da bancada) |
 
-Nos outros computadores da sala: `http://<ip-do-pc>:8080` e `http://<ip-do-pc>:8081`. Cada tela tem no topo o nome do
-sistema ("AUPRO4000 · Loja" ou "AUPRO4000 · MES") e um botão para abrir o outro.
+Nos outros computadores da sala: `http://<ip-do-pc>:8080` e `http://<ip-do-pc>:8081` (no Linux, libere as portas no
+firewall da distribuição, se houver).
 
 - Outras portas: variáveis `PORTA_LOJA` e `PORTA_MES` (PowerShell: `$env:PORTA_LOJA='8090'; $env:PORTA_MES='8091';
   docker compose up -d --build`). Para não repetir a cada subida, copie `.env.example` para `.env` na raiz e troque
-  as portas lá: o `docker compose` lê o `.env` sozinho (ele fica fora do git, é desta máquina). O link de um sistema para o outro usa o mesmo endereço da página com a porta do
-  outro; se precisar de outro endereço (um nome na rede, por exemplo), defina `MES_URL_PUBLICA` e `LOJA_URL_PUBLICA`.
+  as portas lá: o `docker compose` lê o `.env` sozinho (ele fica fora do git, é desta máquina). O link de um sistema
+  para o outro usa o mesmo endereço da página com a porta do outro; se precisar de outro endereço (um nome na rede,
+  por exemplo), defina `MES_URL_PUBLICA` e `LOJA_URL_PUBLICA`.
 - Parar: `docker compose down`. Os dados ficam no volume `loja-mes-aupro4000_dados-banco`. O nome do projeto Compose
   (`loja-mes-aupro4000`) é fixo no `docker-compose.yml` e não depende do nome da pasta.
 - Conferir: `docker compose ps` mostra os quatro serviços (`loja`, `mes`, `gateway`, `banco`) como `healthy`.
@@ -121,3 +258,24 @@ As bases e os usuários são criados na primeira subida por [docker/banco/01-bas
 (só quando o volume está vazio). As senhas estão fixas ali e no `docker-compose.yml` (instalação offline e local).
 Troque-as nos dois lugares se o PC estiver numa rede compartilhada; com o volume já criado, troque também no MySQL
 (`ALTER USER`) ou recrie o volume (`docker compose down -v`, que **apaga os dados**).
+
+## 7. Supervisório BlueplantX: MCP para o Claude Code
+
+O BlueplantX (Altus) traz um servidor MCP, o `TMCPServerStdio.exe`, que deixa o Claude Code ler o projeto que está
+rodando no Runtime. O **`configurar-mcp-blueplant.bat`** (na raiz) registra esse servidor no Claude Code no **escopo de
+usuário**: vale para qualquer pasta do PC e não depende deste repositório. Para outro PC, basta copiar o `.bat` e o
+`scripts\configurar-mcp-blueplant.ps1` (mantendo a pasta `scripts`) e dar dois cliques.
+
+Pré-requisitos:
+
+- BlueplantX instalado (o script procura o `TMCPServerStdio.exe` em `C:\Program Files\Altus` e
+  `C:\Program Files (x86)\Altus` e usa o mais novo).
+- Claude Code instalado (comando `claude` no terminal).
+- Para usar: um projeto **rodando no Runtime** do BlueplantX (porta 3101) e um usuário com permissão de leitura. Sem o
+  Runtime, o servidor não responde e o Claude Code mostra o `blueplantx` como falha.
+
+Opções (no `.bat` ou no `.ps1`): `-Caminho "<...>\TMCPServerStdio.exe"`, `-Host` (padrão `localhost`), `-Porta`
+(3101), `-Usuario` (`guest`) e `-Senha` (vazia). Rodar de novo substitui o registro anterior (por exemplo, depois de
+atualizar o BlueplantX, que muda a pasta). A senha fica só na configuração do Claude Code do usuário
+(`%USERPROFILE%\.claude.json`), nunca no repositório. Depois de registrar, reinicie o Claude Code. Para conferir:
+`claude mcp get blueplantx`; para remover: `claude mcp remove blueplantx --scope user`.
