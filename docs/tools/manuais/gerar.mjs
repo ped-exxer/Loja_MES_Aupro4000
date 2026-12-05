@@ -37,6 +37,14 @@ const MANUAIS = [
     kicker: 'Guia rápido',
     ficha: true,
   },
+  {
+    md: path.join(docsDir, 'manual-aplicacao.md'),
+    html: path.join(outDir, 'manual-aplicacao.html'),
+    pdf: path.join(pdfDir, 'AUPRO4000 - Manual da aplicação.pdf'),
+    titulo: 'Manual da aplicação',
+    subtitulo: 'Loja, MES e programa do CLP da bancada AUPRO4000: como funcionam, como conversam e os endereços S7 e Modbus usados',
+    kicker: 'Manual técnico',
+  },
 ];
 
 function rodar(script, args) {
