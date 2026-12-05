@@ -2,7 +2,10 @@
 # só na primeira vez).
 #   1. baixa (uma vez, guardado em dist\downloads) o Node 24 portátil, o MariaDB LTS (ZIP) e o WinSW, e confere o
 #      SHA-256 de cada um (Node: SHASUMS256.txt do nodejs.org e assinatura do node.exe; MariaDB e WinSW: valores
-#      fixados abaixo, os publicados pelo mariadb.org e pelo GitHub)
+#      fixados abaixo, os publicados pelo mariadb.org e pelo GitHub); e os instaladores x64 do .NET 10 que o Runtime
+#      do supervisório BlueplantX precisa (Windows Desktop Runtime, que inclui o .NET Runtime, e ASP.NET Core
+#      Runtime), na versão 10.0.x mais recente do releases.json oficial da Microsoft, conferindo o SHA-512 publicado
+#      nele e a assinatura digital (vão em runtime\dotnet-instaladores; o instalar.bat instala o que faltar)
 #   2. npm ci e build das duas telas (Vite)
 #   3. copia só o necessário para dist\pacote\AUPRO4000-<nome> (back-end .ts sem os testes, telas compiladas,
 #      dependências de produção, Node, MariaDB sem os arquivos de desenvolvimento, WinSW, scripts, supervisório,
@@ -41,30 +44,35 @@ $MARIADB_VERSAO = '12.3.4'
 $MARIADB_SHA256 = '178020ae8ff7d0caf77b5a3ad7e33e574e13001352d31b02503f97224e4b1f77'
 $WINSW_VERSAO = '2.14.2'
 $WINSW_SHA256 = '77bc980a0ad882ada588d7682ad4281fcdf4a540e6dd599e35d3a28d1f622448'
+# .NET 10 (supervisório): versão mais recente do canal 10.0, com o SHA-512 do metadado oficial (guardado em
+# dist\downloads; sem internet, vale a cópia guardada)
+$DOTNET_CANAL = '10.0'
+$DOTNET_METADADOS = "https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/$DOTNET_CANAL/releases.json"
 
 function Escrever-Passo($texto) { Write-Host ''; Write-Host "== $texto" -ForegroundColor Cyan }
 function Escrever-Ok($texto) { Write-Host "   OK: $texto" -ForegroundColor Green }
 function Escrever-Erro($texto) { Write-Host "   ERRO: $texto" -ForegroundColor Red }
 
-function Hash-Arquivo($caminho) { return (Get-FileHash -LiteralPath $caminho -Algorithm SHA256).Hash.ToLowerInvariant() }
+function Hash-Arquivo($caminho, $algoritmo = 'SHA256') { return (Get-FileHash -LiteralPath $caminho -Algorithm $algoritmo).Hash.ToLowerInvariant() }
 
-# Baixa $url para $destino (se ainda não estiver lá com o hash certo) e confere o SHA-256.
-function Baixar($url, $destino, $sha256) {
-  $sha256 = $sha256.ToLowerInvariant()
-  if ((Test-Path -LiteralPath $destino) -and (Hash-Arquivo $destino) -eq $sha256) {
-    Escrever-Ok "$(Split-Path -Leaf $destino) (já baixado, SHA-256 conferido)"
+# Baixa $url para $destino (se ainda não estiver lá com o hash certo) e confere o hash (SHA-256 ou SHA-512).
+function Baixar($url, $destino, $hash, $algoritmo = 'SHA256') {
+  $hash = $hash.ToLowerInvariant()
+  $nomeAlg = $algoritmo -replace '^SHA', 'SHA-'
+  if ((Test-Path -LiteralPath $destino) -and (Hash-Arquivo $destino $algoritmo) -eq $hash) {
+    Escrever-Ok "$(Split-Path -Leaf $destino) (já baixado, $nomeAlg conferido)"
     return
   }
   Write-Host "   baixando $url"
   $temporario = "$destino.baixando"
   Invoke-WebRequest -Uri $url -OutFile $temporario -UseBasicParsing
-  $obtido = Hash-Arquivo $temporario
-  if ($obtido -ne $sha256) {
+  $obtido = Hash-Arquivo $temporario $algoritmo
+  if ($obtido -ne $hash) {
     Remove-Item -LiteralPath $temporario -Force
-    throw "SHA-256 não confere para $url (esperado $sha256, obtido $obtido)"
+    throw "$nomeAlg não confere para $url (esperado $hash, obtido $obtido)"
   }
   Move-Item -LiteralPath $temporario -Destination $destino -Force
-  Escrever-Ok "$(Split-Path -Leaf $destino) baixado (SHA-256 conferido)"
+  Escrever-Ok "$(Split-Path -Leaf $destino) baixado ($nomeAlg conferido)"
 }
 
 function Rodar($exe, [string[]]$argumentos, $pasta = $raiz) {
@@ -93,7 +101,7 @@ try {
   New-Item -ItemType Directory -Force -Path $downloads | Out-Null
 
   # ---------------------------------------------------------------------------------------------------------
-  Escrever-Passo "1. Binários (Node $NODE_VERSAO, MariaDB $MARIADB_VERSAO, WinSW $WINSW_VERSAO)"
+  Escrever-Passo "1. Binários (Node $NODE_VERSAO, MariaDB $MARIADB_VERSAO, WinSW $WINSW_VERSAO, .NET $DOTNET_CANAL)"
   $nomeNode = "node-v$NODE_VERSAO-win-x64"
   $somas = Join-Path $downloads "node-v$NODE_VERSAO-SHASUMS256.txt"
   if (-not (Test-Path -LiteralPath $somas)) {
@@ -127,6 +135,36 @@ try {
   $assinatura = Get-AuthenticodeSignature -LiteralPath $nodeExe
   if ($assinatura.Status -ne 'Valid') { throw "a assinatura digital do node.exe não é válida ($($assinatura.Status))" }
   Escrever-Ok "node.exe assinado por: $($assinatura.SignerCertificate.Subject -replace ',.*$','')"
+
+  # .NET 10 para o Runtime do BlueplantX: Windows Desktop Runtime (traz o Microsoft.NETCore.App) e ASP.NET Core
+  # Runtime, x64, da versão mais recente do canal (metadado oficial; sem internet, a cópia guardada)
+  $metadados = Join-Path $downloads "dotnet-$DOTNET_CANAL-releases.json"
+  try {
+    Invoke-WebRequest -Uri $DOTNET_METADADOS -OutFile "$metadados.baixando" -UseBasicParsing
+    Move-Item -LiteralPath "$metadados.baixando" -Destination $metadados -Force
+  } catch {
+    if (-not (Test-Path -LiteralPath $metadados)) { throw "não consegui baixar $DOTNET_METADADOS ($($_.Exception.Message))" }
+    Write-Host "   (sem acesso ao releases.json do .NET: usando a cópia guardada em $metadados)" -ForegroundColor Yellow
+  }
+  $rel = Get-Content -LiteralPath $metadados -Raw -Encoding UTF8 | ConvertFrom-Json
+  $DOTNET_VERSAO = "$($rel.'latest-release')"
+  $lancamento = @($rel.releases | Where-Object { $_.'release-version' -eq $DOTNET_VERSAO })[0]
+  if (-not $lancamento) { throw "o releases.json do .NET $DOTNET_CANAL não tem a versão $DOTNET_VERSAO" }
+  $instaladoresDotnet = @()
+  foreach ($d in @(@{ Parte = 'windowsdesktop'; Arquivo = 'windowsdesktop-runtime-win-x64.exe'; Nome = 'Windows Desktop Runtime' },
+      @{ Parte = 'aspnetcore-runtime'; Arquivo = 'aspnetcore-runtime-win-x64.exe'; Nome = 'ASP.NET Core Runtime' })) {
+    $parte = $lancamento.($d.Parte)
+    $f = @($parte.files | Where-Object { $_.name -eq $d.Arquivo })[0]
+    if (-not $f -or -not $f.url -or -not $f.hash) { throw "o releases.json do .NET $DOTNET_VERSAO não tem $($d.Arquivo) (com url e hash)" }
+    $destinoDotnet = Join-Path $downloads (Split-Path -Leaf ([Uri]$f.url).AbsolutePath)
+    Baixar $f.url $destinoDotnet $f.hash 'SHA512'
+    $assinatura = Get-AuthenticodeSignature -LiteralPath $destinoDotnet
+    if ($assinatura.Status -ne 'Valid' -or $assinatura.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
+      throw "a assinatura digital de $(Split-Path -Leaf $destinoDotnet) não é válida da Microsoft ($($assinatura.Status))"
+    }
+    $instaladoresDotnet += [pscustomobject]@{ Nome = $d.Nome; Versao = "$($parte.version)"; Arquivo = $destinoDotnet; Sha512 = $f.hash.ToLowerInvariant() }
+    Escrever-Ok "$($d.Nome) $($parte.version) x64 (SHA-512 do releases.json e assinatura da Microsoft conferidos)"
+  }
   if ($SoBaixar) { exit 0 }
 
   # ---------------------------------------------------------------------------------------------------------
@@ -201,7 +239,15 @@ try {
     'myrocks_hotbackup', 'aria_*.exe', 'myisam*.exe', '*slap.exe', '*import.exe', '*binlog.exe', '*upgrade_wizard.exe', '*upgrade-wizard.exe') @('include', 'mysql-test', 'mariadb-test', 'sql-bench', 'data')
   $rWinsw = New-Item -ItemType Directory -Force -Path (Join-Path $runtime 'winsw')
   Copy-Item $exeWinsw -Destination (Join-Path $rWinsw 'WinSW-x64.exe')
-  Escrever-Ok 'runtime copiado (Node, MariaDB, WinSW)'
+  # instaladores do .NET 10 (o instalar.bat instala o que faltar, antes do supervisório) e os SHA-512 deles
+  $rDotnet = New-Item -ItemType Directory -Force -Path (Join-Path $runtime 'dotnet-instaladores')
+  $somasDotnet = @()
+  foreach ($i in $instaladoresDotnet) {
+    Copy-Item -LiteralPath $i.Arquivo -Destination $rDotnet
+    $somasDotnet += "$($i.Sha512)  $(Split-Path -Leaf $i.Arquivo)"
+  }
+  Set-Content -LiteralPath (Join-Path $rDotnet 'SHA512SUMS.txt') -Value $somasDotnet -Encoding ASCII
+  Escrever-Ok "runtime copiado (Node, MariaDB, WinSW, instaladores do .NET $DOTNET_VERSAO)"
 
   # instalador, supervisório, ícones, manuais
   New-Item -ItemType Directory -Force -Path (Join-Path $pasta 'scripts') | Out-Null
@@ -227,7 +273,8 @@ try {
     "montado=$(Get-Date -Format 'yyyy-MM-dd HH:mm')",
     "node=$NODE_VERSAO",
     "mariadb=$MARIADB_VERSAO",
-    "winsw=$WINSW_VERSAO"
+    "winsw=$WINSW_VERSAO",
+    "dotnet=$DOTNET_VERSAO"
   ) | Set-Content -LiteralPath (Join-Path $pasta 'VERSAO.txt') -Encoding UTF8
   $tamanhoPasta = (Get-ChildItem -LiteralPath $pasta -Recurse -File | Measure-Object Length -Sum).Sum
   Escrever-Ok ("pasta do pacote: {0:N0} MB ({1})" -f ($tamanhoPasta / 1MB), $pasta)

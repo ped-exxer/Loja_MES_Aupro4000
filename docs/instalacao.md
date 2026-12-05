@@ -21,7 +21,7 @@ O supervisório BlueplantX (licença, partida, portas, problemas) tem guia próp
 ```
 
 **Instalação padrão: serviços do Windows, sem Docker.** Um pacote offline (um zip) traz tudo: o programa, o Node 24,
-o MariaDB e o WinSW. O `instalar.bat` instala quatro serviços que sobem sozinhos com o Windows e o supervisório (o
+o MariaDB, o WinSW e os instaladores do .NET 10 que o supervisório precisa. O `instalar.bat` instala quatro serviços que sobem sozinhos com o Windows e o supervisório (o
 BlueplantX é instalado à parte, antes). O **Docker Compose** continua como alternativa (seção 2.9).
 
 | Serviço do Windows | O quê | Porta |
@@ -43,7 +43,7 @@ BlueplantX é instalado à parte, antes). O **Docker Compose** continua como alt
 
 - Windows 10/11 (64 bits) e uma conta com permissão de **administrador** para instalar (a janela do Windows pede uma
   vez). Não precisa de Docker, de Node nem de internet no PC da escola.
-- O **pacote de instalação** (`AUPRO4000-instalador-v<versão>-<data>-<commit>.zip`, uns 80 MB), montado no PC de desenvolvimento
+- O **pacote de instalação** (`AUPRO4000-instalador-v<versão>-<data>-<commit>.zip`, uns 145 MB), montado no PC de desenvolvimento
   (seção 2.1).
 - Portas livres: 8080 (Loja) e 8081 (MES) para a rede; 3306 e 4000 só neste PC (se estiverem ocupadas, o instalador
   escolhe a próxima livre).
@@ -51,6 +51,8 @@ BlueplantX é instalado à parte, antes). O **Docker Compose** continua como alt
 - Para o supervisório: o **BlueplantX 10.1.5** (Altus) instalado antes. Sem ele, o `instalar.bat` instala o resto,
   avisa e termina com o código 3; depois de instalar o BlueplantX, basta rodar o `instalar.bat` de novo. Sem licença
   de Runtime, o supervisório roda em **avaliação** e para a cada ~4 horas ([supervisorio.md](supervisorio.md)).
+- O **.NET 10 (x64)** que o Runtime do BlueplantX usa **vem no pacote** (desde a v1.0.3): se faltar no PC, o
+  `instalar.bat` instala sozinho, sem internet (passo 8). Não precisa instalar à parte.
 - O PC fica ligado durante a aula: é ele que serve a Loja e o MES para os outros computadores da sala.
 
 ## 2. Instalar no Windows (serviços)
@@ -65,17 +67,23 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\montar-pacote.ps1
 
 1. Baixa (só na primeira vez; fica em `dist\downloads`) o **Node 24** portátil (zip do nodejs.org, conferido pelo
    `SHASUMS256.txt` e pela assinatura digital do `node.exe`), o **MariaDB LTS** (zip do mariadb.org) e o **WinSW**
-   (GitHub), os dois conferidos pelo SHA-256 fixado no script.
+   (GitHub), os dois conferidos pelo SHA-256 fixado no script, e os instaladores x64 do **.NET 10** que o Runtime
+   do supervisório precisa: o **Windows Desktop Runtime** (traz também o .NET Runtime) e o **ASP.NET Core
+   Runtime**, da versão 10.0.x mais recente do `releases.json` oficial da Microsoft (cada um conferido pelo SHA-512
+   publicado nele e pela assinatura digital da Microsoft). Sem internet, usa a cópia do `releases.json` guardada em
+   `dist\downloads`.
 2. `npm ci` e build das duas telas (Vite).
 3. Copia só o necessário: o back-end `.ts` (sem os testes), as telas compiladas, as dependências de produção, o
-   `node.exe`, o MariaDB sem os arquivos de desenvolvimento, o WinSW, os `.bat` e scripts, a solução do
+   `node.exe`, o MariaDB sem os arquivos de desenvolvimento, o WinSW, os instaladores do .NET 10 (em
+   `runtime\dotnet-instaladores`, com o `SHA512SUMS.txt`), os `.bat` e scripts, a solução do
    supervisório, os ícones dos atalhos (`icones\`, gerados por `scripts\gerar-icones.ps1`) e os manuais em PDF.
 4. Grava `VERSAO.txt` no pacote (versão, data e commit) e gera
    `dist\AUPRO4000-instalador-v<versão>-<data>-<commit>.zip` (ex.: `AUPRO4000-instalador-v1.0.0-2026.12.05-c10d0a7.zip`,
-   com `-modificado` no fim se havia mudança não commitada) e mostra o tamanho (uns 80 MB).
+   com `-modificado` no fim se havia mudança não commitada) e mostra o tamanho (uns 145 MB, dos quais uns 68 MB são
+   os instaladores do .NET).
 5. Só depois de o zip novo ficar pronto, apaga de `dist\` os zips `AUPRO4000-instalador-*.zip` anteriores e as pastas
    `dist\pacote\AUPRO4000-*` antigas: fica sempre só o pacote mais novo (o zip e a sua pasta). O cache dos downloads
-   (`dist\downloads`: Node, MariaDB e WinSW) é mantido, para não baixar de novo. Se a montagem falhar, nada é apagado.
+   (`dist\downloads`: Node, MariaDB, WinSW e .NET) é mantido, para não baixar de novo. Se a montagem falhar, nada é apagado.
 
 **Versão do produto.** A fonte única é o campo `"version"` do `package.json` da raiz (versão semântica `x.y.z`; a
 primeira entregue ao equipamento é a `1.0.0`; os `package.json` dos workspaces ficam em `0.0.0` e não contam). Antes
@@ -94,7 +102,7 @@ de qual para qual está atualizando (`atualizando de v1.0.0 para v1.0.1`); a ver
 
 Opções: `-SemBuild` (usa o build que já existe), `-SoBaixar` (só baixa e confere). Nada disso vai para o git
 (`dist\` está no `.gitignore`). Para trocar a versão do Node, do MariaDB ou do WinSW, mude a versão e o SHA-256 no
-começo do script.
+começo do script. O .NET acompanha sozinho a última versão 10.0.x (a versão usada fica no `VERSAO.txt`, `dotnet=`).
 
 ### 2.2 Instalar: `instalar.bat`
 
@@ -124,7 +132,10 @@ janela minimizada e tudo aparece na janela do `instalar.bat`, passo a passo (`==
    **Privado** e **Público**; nomes fixos, não duplicam: rodar de novo atualiza a porta e os perfis). O perfil
    Público entra porque a rede Wi-Fi da bancada fica classificada como Pública no Windows.
 8. **Supervisório BlueplantX** (`8.1` a `8.6`, o mesmo do [guia do supervisório](supervisorio.md)): confere o
-   BlueplantX 10.1, copia a solução (se houver outra diferente, pergunta **antes** da janela de administrador e
+   BlueplantX 10.1 e o **.NET 10 (x64)** (`Microsoft.NETCore.App`, `Microsoft.AspNetCore.App` e
+   `Microsoft.WindowsDesktop.App` 10.x, pelo `dotnet --list-runtimes`); se faltar algum, instala em silêncio os
+   instaladores do pacote (`/install /quiet /norestart`, logs `dotnet-*.log` em `C:\ProgramData\AUPRO4000\logs`),
+   confere de novo e segue (se ainda faltar, para com erro). Depois copia a solução (se houver outra diferente, pergunta **antes** da janela de administrador e
    guarda a antiga com data e hora), cria o atalho na **Inicialização de todos os usuários** (sobe o Runtime na
    sessão do usuário e abre as telas; sem serviço do Windows, porque sem licença de Runtime o BlueplantX não roda
    como serviço), libera a porta 3101 e testa a rede até o CLP. Um serviço `TStartup-AUPRO4000_Supervisorio` de uma
@@ -289,6 +300,9 @@ clara (nada fica gravado pela metade). Quando o MES volta, a Loja retoma de onde
 | `ERRO: a pasta C:\ProgramData\AUPRO4000\mariadb não está vazia e não tem my.ini` | Sobrou uma base incompleta: mova a pasta para outro lugar e instale de novo |
 | A página abre neste PC, mas não nos outros | Seção 2.5 |
 | `ATENÇÃO: o BlueplantX 10.1 não está instalado` (código 3) | A Loja e o MES ficaram instalados. Instale o BlueplantX 10.1.5 e rode o `instalar.bat` de novo |
+| "ERRO: falta o .NET 10 (...) e o instalador (...) não está em ..." | Rodou um `instalar.bat` que não é o do pacote v1.0.3 ou mais novo (ou a pasta `runtime\dotnet-instaladores` sumiu): extraia o zip de novo e rode o `instalar.bat` de dentro dele |
+| "ERRO: o instalador ...-runtime-...exe terminou com código ..." ou "depois de instalar, ainda falta o .NET 10" | Veja `dotnet-*.log` em `C:\ProgramData\AUPRO4000\logs`. Reinicie o PC (atualização do Windows pendente) e rode o `instalar.bat` de novo |
+| Ao abrir o supervisório: "O .NET não está instalado neste PC" ou "Falta o .NET 10" | Rode o `instalar.bat` do pacote (v1.0.3 ou mais novo) de novo: ele instala o .NET 10 e depois abra pelo atalho |
 | `ERRO: o supervisório não ficou instalado por completo` | Veja o passo 8 ([supervisorio.md](supervisorio.md), "Problemas comuns") e rode o `instalar.bat` de novo |
 | O supervisório para depois de umas 4 horas | Licença de Runtime em avaliação: reabra pelo atalho **AUPRO4000 Supervisório** ([supervisorio.md](supervisorio.md)) |
 | Atalho sem o ícone (ícone em branco) | O Windows guarda os ícones em cache: rode o `instalar.bat` de novo ou reinicie a sessão do Windows |

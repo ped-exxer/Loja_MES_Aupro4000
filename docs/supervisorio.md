@@ -50,6 +50,7 @@ raiz, com a pasta `scripts`).
 |---|---|
 | Windows | 10 ou 11, 64 bits, com usuário que possa confirmar a janela de administrador (UAC) |
 | BlueplantX | **10.1.5** (Altus), instalado em `C:\Program Files\Altus\BlueplantX` (a solução é .NET 10), **antes** do `instalar.bat` |
+| .NET 10 (x64) | **Vem no pacote** (v1.0.3 ou mais novo): Windows Desktop Runtime e ASP.NET Core Runtime 10.0.x em `runtime\dotnet-instaladores`. O `instalar.bat` instala o que faltar, sem internet (passo 8.1) |
 | Licença de Runtime | Opcional. Sem licença o BlueplantX roda em **avaliação**: o Runtime **para a cada ~4 horas** e não roda como serviço do Windows (seção "Partida automática e licença") |
 | Rede | Placa na rede da bancada, **10.0.100.x**, máscara 255.255.255.0, com IP fixo livre |
 | CLP | S7-1200 em 10.0.100.20, com **PUT/GET** ligado e o DB30 `DB_BluePlant` não otimizado (já está assim) |
@@ -83,7 +84,7 @@ supervisório e os atalhos, sem mexer no que já está instalado.
 
 | Passo | O quê |
 |---|---|
-| 8.1 BlueplantX | Confere a instalação (`bp-10`), a versão 10.1.x e os programas usados; lembra da licença |
+| 8.1 BlueplantX e .NET 10 | Confere a instalação (`bp-10`), a versão 10.1.x e os programas usados; lembra da licença. Confere o .NET 10 x64 (`Microsoft.NETCore.App`, `Microsoft.AspNetCore.App` e `Microsoft.WindowsDesktop.App` 10.x, pelo `dotnet --list-runtimes` de `C:\Program Files\dotnet`): se faltar algum, instala em silêncio os instaladores do pacote (`/install /quiet /norestart`; logs `dotnet-*.log` em `C:\ProgramData\AUPRO4000\logs`), confere de novo e segue; se ainda faltar, para com erro. No `-SoSupervisorio`, pede a janela de administrador só se precisar instalar |
 | 8.2 Solução | Copia `AUPRO4000_Supervisorio.dbsln` para `C:\Users\Public\Documents\Blueplant\Solutions`. Se já houver uma **igual**, mantém; se houver uma **diferente**, pergunta (antes da janela de administrador) e guarda a antiga como `AUPRO4000_Supervisorio.dbsln.antes-<data-hora>`. Com o supervisório rodando, não copia: pede para parar antes. Inclui a pasta nas pastas de busca do Solution Center (`MachineSettings\SearchPaths.txt`), para a solução aparecer no BlueplantX |
 | 8.3 Partida automática | Atalho **AUPRO4000 Supervisório** na Inicialização **de todos os usuários** (`shell:common startup`) e o script de abertura em `C:\Users\Public\Documents\Blueplant\AUPRO4000` (com `solucao.txt`, o caminho completo da solução) |
 | 8.4 Firewall e serviço | Com administrador: regra de firewall `AUPRO4000-Supervisorio`; remove um serviço `TStartup-AUPRO4000_Supervisorio` de instalação anterior (ou o instala, com `-ComServico`); sobe o supervisório na sessão do usuário e espera a porta 3101 abrir (até 180 s; se não abrir, mostra onde ver o log) |
@@ -240,6 +241,9 @@ pelo atalho (ou rode o instalador com `-Substituir` depois de colocar a antiga e
 | Telas cortadas ou com barras | Monitor diferente de Full HD ou escala diferente de 100 % | Configurações do Windows → Tela: 1920 × 1080, escala 100 % |
 | A vida do BluePlant no CLP "pisca" ou comandos chegam em dobro | Dois supervisórios ligados ao CLP | Pare um deles (seção "Um só supervisório por CLP") |
 | `ATENÇÃO: o BlueplantX 10.1 não está instalado` | BlueplantX ausente | Instale o BlueplantX 10.1.5 e rode o `instalar.bat` de novo |
+| Ao abrir o supervisório: "O .NET não está instalado neste PC" ou "Falta o .NET 10" | O PC não tem o .NET 10 x64 (o BlueplantX não o instalou) e a instalação foi feita com um pacote anterior à v1.0.3 | Rode o `instalar.bat` do pacote v1.0.3 ou mais novo (zip extraído): ele instala o .NET 10 sozinho. Depois abra pelo atalho |
+| "ERRO: falta o .NET 10 (...) e o instalador (...) não está em ..." | `instalar.bat` rodado fora do pacote (pasta do projeto ou `C:\Program Files\AUPRO4000`) | Rode o `instalar.bat` de dentro do zip extraído |
+| "ERRO: o instalador ...-runtime-...exe terminou com código ..." | A instalação do .NET falhou | Veja `dotnet-*.log` em `C:\ProgramData\AUPRO4000\logs`; reinicie o PC e rode o `instalar.bat` de novo |
 
 ## Fontes
 
@@ -250,6 +254,8 @@ pelo atalho (ou rode o instalador com `-Substituir` depois de colocar a antiga e
 | Cliente Rich `TRichClient.exe /ip1: /port1:` | "Redundancy Reference" e "Runtime Startup Reference" |
 | Configuração da solução: perfil Production na porta 3101, HTTPS desligado, CLP 10.0.100.20 rack 0 slot 1 (S7-1200), bancos SQLite ao lado da solução, grupos de alarme sem som | Exportação da própria solução (Designer MCP, `get_solution_export_files`) em 05/12/2026 |
 | Sem licença de Runtime (BlueplantX 10.1.5.2120 em avaliação), o serviço `TStartup-AUPRO4000_Supervisorio` inicia mas a porta 3101 não abre; avaliação para o Runtime a cada ~4 h | Teste de campo num PC de teste, em 05/12/2026 |
+| .NET 10 que o Runtime do BlueplantX 10.1 usa (`Microsoft.NETCore.App`, `Microsoft.AspNetCore.App` e `Microsoft.WindowsDesktop.App` 10.x, x64) | Runtimes instalados no PC de desenvolvimento onde o supervisório roda; teste de campo no PC do equipamento (v1.0.1: sem `dotnet.exe`, o Runtime não sobe), em 05/12/2026 |
+| Instaladores do .NET 10 e SHA-512 | `releases.json` oficial do canal 10.0 (`dotnetcli.blob.core.windows.net/dotnet/release-metadata/10.0/releases.json`) |
 | Licença da fonte Altone | `docs/tools/manuais/README.md`, "Licença das fontes" (metadados dos `.ttf`) |
 | IPs da rede da bancada | Projeto elétrico e lista de IPs da bancada |
 

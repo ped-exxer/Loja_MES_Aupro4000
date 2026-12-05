@@ -13,7 +13,8 @@
 #     6. serviços AUPRO4000-Gateway, AUPRO4000-MES e AUPRO4000-Loja (WinSW; partida automática, depois do banco,
 #        reinício em falha, logs em C:\ProgramData\AUPRO4000\logs)
 #     7. firewall (portas da Loja e do MES, perfis Domínio, Privado e Público)
-#     8. supervisório BlueplantX (scripts\instalar-supervisorio.ps1 com -JuntoComLojaMes: solução, atalho na
+#     8. supervisório BlueplantX (scripts\instalar-supervisorio.ps1 com -JuntoComLojaMes: antes de tudo, o .NET 10
+#        x64 que o Runtime precisa, instalado em silêncio dos instaladores do pacote se faltar; solução, atalho na
 #        Inicialização de todos os usuários que sobe o Runtime e abre as telas, firewall da porta 3101; sem serviço do
 #        Windows, porque sem licença de Runtime o BlueplantX não roda como serviço). Sem o BlueplantX 10.1 instalado,
 #        pula e avisa: depois de instalá-lo, basta rodar o instalar.bat de novo
@@ -46,6 +47,7 @@
 #   -WhatIf                        só mostra o que seria feito
 #   -PastaAtalhos <pasta>          uso interno (testes): outra pasta para os atalhos
 #   -ManterSolucao, -Elevado, -Log uso interno (a janela de administrador)
+#   -TesteSemDotnet                teste (só com -WhatIf): o supervisório finge que falta o .NET 10
 #
 # Códigos de saída: 0 instalado e respondendo; 1 erro (ou Loja/MES não responderam, ou o supervisório falhou);
 # 2 permissão negada; 3 Loja e MES instalados, supervisório pendente (BlueplantX não instalado).
@@ -71,7 +73,8 @@ param(
   [string]$PastaAtalhos = '',
   [switch]$ManterSolucao,
   [switch]$Elevado,
-  [string]$Log = ''
+  [string]$Log = '',
+  [switch]$TesteSemDotnet
 )
 
 $ErrorActionPreference = 'Stop'
@@ -130,6 +133,7 @@ if ($SoSupervisorio) {
   if ($SemAtalhos) { $argumentos.SemAtalhos = $true }
   if ($Substituir) { $argumentos.Substituir = $true }
   if ($simular) { $argumentos.WhatIf = $true }
+  if ($TesteSemDotnet) { $argumentos.TesteSemDotnet = $true }
   & (Join-Path $PSScriptRoot 'instalar-supervisorio.ps1') @argumentos
   exit $LASTEXITCODE
 }
@@ -753,6 +757,7 @@ $envXml
       if ((Get-Variable -Name $k -ValueOnly)) { $argumentos[$k] = $true }
     }
     if ($simular) { $argumentos.WhatIf = $true }
+    if ($TesteSemDotnet) { $argumentos.TesteSemDotnet = $true }
     & (Join-Path $PSScriptRoot 'instalar-supervisorio.ps1') @argumentos
     if ($LASTEXITCODE -eq 0) { $supervisorioOk = $true } else { $supervisorioFalhou = $true }
   }

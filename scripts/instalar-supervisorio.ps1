@@ -2,7 +2,11 @@
 # equipamento (Loja, MES e supervisório no mesmo PC, com -JuntoComLojaMes, já como administrador) e no
 # instalar.bat -SoSupervisorio (PC separado, só o supervisório; também pelo instalar-supervisorio.bat).
 # Este PC precisa do BlueplantX 10.1 e da rede até o CLP.
-#   1. confere o BlueplantX 10.1 (C:\Program Files\Altus\BlueplantX\bp-10) e lembra da licença de Runtime
+#   1. confere o BlueplantX 10.1 (C:\Program Files\Altus\BlueplantX\bp-10) e lembra da licença de Runtime; confere o
+#      .NET 10 x64 que o Runtime precisa (Microsoft.NETCore.App, AspNetCore.App e WindowsDesktop.App 10.x, pelo
+#      dotnet --list-runtimes de C:\Program Files\dotnet) e, se faltar algum, instala em silêncio os instaladores do
+#      pacote (runtime\dotnet-instaladores: Windows Desktop Runtime e ASP.NET Core Runtime; pede administrador se
+#      preciso; logs dotnet-*.log em C:\ProgramData\AUPRO4000\logs)
 #   2. copia a solução (supervisorio\AUPRO4000_Supervisorio.dbsln) para a pasta de soluções do BlueplantX;
 #      se já houver uma diferente, pergunta e guarda a antiga com data e hora; inclui a pasta nas pastas de busca
 #      do Solution Center (MachineSettings\SearchPaths.txt), para a solução aparecer nele
@@ -29,6 +33,8 @@
 #   -WhatIf                        só mostra o que seria feito (nada é copiado, criado nem instalado)
 #   -SemServico                    aceito (é o padrão)
 #   -JuntoComLojaMes, -ManterSolucao, -Passo, -SoAdmin, -Solucao   uso interno (instalar.ps1 e a parte de administrador)
+#   -SoDotnet, -Elevado, -Log      uso interno: só instala o .NET 10 que faltar (janela de administrador)
+#   -TesteSemDotnet                teste (só com -WhatIf): finge que os três frameworks do .NET 10 faltam
 #
 # Códigos de saída: 0 instalado; 1 erro (ou BlueplantX não instalado).
 [CmdletBinding(SupportsShouldProcess = $true)]
@@ -45,7 +51,11 @@ param(
   [switch]$ManterSolucao,
   [string]$Passo = '',
   [switch]$SoAdmin,
-  [string]$Solucao = ''
+  [string]$Solucao = '',
+  [switch]$SoDotnet,
+  [switch]$Elevado,
+  [string]$Log = '',
+  [switch]$TesteSemDotnet
 )
 
 $ErrorActionPreference = 'Stop'
@@ -78,6 +88,19 @@ $nomeAtalho = $ATALHO_SUPERVISORIO
 $regraFirewall = 'AUPRO4000-Supervisorio'
 $esperaServico = 90                 # segundos esperando o Runtime do serviço abrir a porta
 $CODIGO_SEM_SERVICO = 4             # -SoAdmin: o serviço não subiu (sem licença?) e foi removido
+$pastaInstaladoresDotnet = Join-Path $raiz 'runtime\dotnet-instaladores'   # do pacote (montar-pacote.ps1)
+
+# -SoDotnet: só o .NET 10 (chamado na janela de administrador pelo passo 1, quando falta e não é administrador)
+if ($SoDotnet) {
+  if ($Elevado) { Iniciar-Log $Log }
+  $codigoDotnet = 0
+  try {
+    Escrever-Passo '.NET 10 (x64)'
+    Garantir-Dotnet10 $pastaInstaladoresDotnet | Out-Null
+  } catch { Escrever-Erro $_.Exception.Message; $codigoDotnet = 1 }
+  if ($Elevado) { Terminar-Log $Log $codigoDotnet }
+  exit $codigoDotnet
+}
 
 # Porta TCP aberta em até $ms milissegundos (mais rápido que o Test-NetConnection quando não há resposta).
 function Testar-Porta($ip, $p, $ms = 3000) {
@@ -188,7 +211,7 @@ if (-not $JuntoComLojaMes) {
   if ($simular) { Write-Host '(simulação: nada será copiado, criado nem instalado)' -ForegroundColor DarkCyan }
 }
 
-Escrever-Passo '1. BlueplantX'
+Escrever-Passo '1. BlueplantX e .NET 10'
 if (-not (Test-Path -LiteralPath $pastaBp)) {
   Escrever-Erro "o BlueplantX não está instalado (não achei $pastaBp)."
   Write-Host '   Instale o BlueplantX 10.1.5 (Altus) e rode o instalar.bat de novo.'
@@ -202,6 +225,29 @@ if ($versao -like '10.1.*') { Escrever-Ok "BlueplantX $versao" }
 else { Escrever-Aviso "versão do BlueplantX: '$versao'. A solução foi feita no 10.1.5; outra versão pode pedir atualização da solução." }
 foreach ($exe in @($tstartup, $trichclient, $tmanage)) {
   if (-not (Test-Path -LiteralPath $exe)) { Escrever-Erro "não achei $exe (instalação incompleta?)."; exit 1 }
+}
+# .NET 10 x64 (o TStartup e o TServer rodam nele): instala o que faltar, com os instaladores do pacote
+Write-Host '   .NET 10 (x64), que o Runtime do BlueplantX precisa:'
+if ($TesteSemDotnet -and -not $simular) { Escrever-Erro '-TesteSemDotnet é só para teste, com -WhatIf.'; exit 1 }
+$fingirSemDotnet = if ($TesteSemDotnet) { $DOTNET_FRAMEWORKS } else { @() }
+try {
+  if ($simular -or (Testar-Admin) -or (Dotnet10-Faltando (Obter-Dotnet10)).Count -eq 0) {
+    Garantir-Dotnet10 $pastaInstaladoresDotnet -simular:$simular -fingirAusentes $fingirSemDotnet | Out-Null
+  } else {
+    # falta e este PowerShell não é administrador: instala numa janela de administrador
+    $faltamDotnet = Dotnet10-Faltando (Obter-Dotnet10)
+    Escrever-Aviso "falta o .NET 10: $($faltamDotnet -join ', ')."
+    if (-not (Test-Path -LiteralPath $pastaInstaladoresDotnet)) {
+      throw "os instaladores do .NET não estão em '$pastaInstaladoresDotnet'. Rode o instalar.bat de dentro do pacote (zip extraído)."
+    }
+    $codigoDotnet = Executar-Elevado $PSCommandPath @('-SoDotnet') 'dotnet'
+    if ($codigoDotnet -ne 0) { throw "a instalação do .NET 10 não terminou (código $codigoDotnet; logs em $PASTA_LOGS)." }
+  }
+} catch {
+  Escrever-Erro $_.Exception.Message
+  Write-Host '   Sem o .NET 10 (x64) o Runtime do supervisório não sobe. Rode o instalar.bat do pacote de novo (ele instala'
+  Write-Host "   o .NET de runtime\dotnet-instaladores) ou instale o .NET 10 Desktop Runtime e o ASP.NET Core Runtime (x64)."
+  exit 1
 }
 Escrever-Aviso 'licença de Runtime: sem licença, o BlueplantX roda em avaliação e para o Runtime a cada ~4 horas.'
 Write-Host "   Para reabrir: atalho '$($ATALHO_SUPERVISORIO -replace '\.lnk$','')' na área de trabalho. Com a licença ativada"

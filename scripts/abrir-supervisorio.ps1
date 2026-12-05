@@ -152,12 +152,14 @@ try {
     $dotnet = Obter-Dotnet
     if (-not $dotnet) {
       Mostrar-Erro ("O .NET não está instalado neste PC (não achei o dotnet.exe). O Runtime do BlueplantX 10.1 precisa do " +
-        ".NET 10 (x64): reinstale o BlueplantX (ele instala o .NET) ou instale o .NET 10 Runtime e abra de novo.`n`nLog: $log")
+        ".NET 10 (x64).`n`nRode o instalar.bat do pacote da AUPRO4000 (zip extraído) de novo: ele instala o .NET 10 " +
+        "e depois abra o supervisório pelo atalho.`n`nLog: $log")
       exit 1
     }
     if (-not $dotnet.Net10) {
-      Mostrar-Erro ("Falta o .NET 10 em $($dotnet.Pasta) (o Runtime do BlueplantX 10.1 precisa dele). Reinstale o BlueplantX " +
-        "ou instale o .NET 10 Runtime (x64) e abra de novo.`n`nLog: $log")
+      Mostrar-Erro ("Falta o .NET 10 em $($dotnet.Pasta) (o Runtime do BlueplantX 10.1 precisa dele).`n`nRode o " +
+        "instalar.bat do pacote da AUPRO4000 (zip extraído) de novo: ele instala o .NET 10 e depois abra o supervisório " +
+        "pelo atalho.`n`nLog: $log")
       exit 1
     }
     # o TStartup chama "dotnet" pelo PATH: sem a pasta do .NET no PATH (ex.: .NET instalado depois do login), o

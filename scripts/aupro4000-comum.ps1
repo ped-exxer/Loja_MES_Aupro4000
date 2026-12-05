@@ -245,6 +245,95 @@ function Esperar-Http($nome, $url, $minutos = 3) {
 
 function BlueplantX-Instalado { return (Test-Path -LiteralPath (Join-Path $PASTA_BLUEPLANT_BP 'TRichClient.exe')) }
 
+# .NET 10 (x64) que o Runtime do BlueplantX 10.1 precisa: os três frameworks 10.x. Os instaladores vão no pacote
+# (runtime\dotnet-instaladores, do montar-pacote.ps1): o Windows Desktop Runtime traz Microsoft.NETCore.App e
+# Microsoft.WindowsDesktop.App; o ASP.NET Core Runtime traz Microsoft.AspNetCore.App.
+$DOTNET_FRAMEWORKS = @('Microsoft.NETCore.App', 'Microsoft.AspNetCore.App', 'Microsoft.WindowsDesktop.App')
+$DOTNET_INSTALADORES = [ordered]@{
+  'Microsoft.NETCore.App'        = 'windowsdesktop-runtime-*-win-x64.exe'
+  'Microsoft.WindowsDesktop.App' = 'windowsdesktop-runtime-*-win-x64.exe'
+  'Microsoft.AspNetCore.App'     = 'aspnetcore-runtime-*-win-x64.exe'
+}
+# Pasta do .NET x64 (C:\Program Files\dotnet, mesmo num PowerShell de 32 bits)
+function Pasta-Dotnet {
+  $pf = if ($env:ProgramW6432) { $env:ProgramW6432 } else { $env:ProgramFiles }
+  return (Join-Path $pf 'dotnet')
+}
+# Versões 10.x de cada framework do .NET em $pasta: @{ 'Microsoft.NETCore.App' = @('10.0.12'); ... } (lista vazia =
+# falta). Pelo "dotnet --list-runtimes"; se ele não rodar, pelas pastas shared\<framework>\10.*. Sem dotnet.exe,
+# nada conta (o TStartup chama o dotnet). $pasta (outra pasta) e $fingirAusentes (frameworks dados como ausentes)
+# servem para testar sem desinstalar nada.
+function Obter-Dotnet10($pasta = '', [string[]]$fingirAusentes = @()) {
+  if (-not $pasta) { $pasta = Pasta-Dotnet }
+  $r = [ordered]@{}
+  foreach ($f in $DOTNET_FRAMEWORKS) { $r[$f] = @() }
+  $exe = Join-Path $pasta 'dotnet.exe'
+  if (Test-Path -LiteralPath $exe) {
+    $lista = @()
+    try {
+      $ErrorActionPreference = 'Continue'
+      $lista = @(& $exe --list-runtimes 2>$null)
+      if ($LASTEXITCODE -ne 0) { $lista = @() }
+    } catch { $lista = @() } finally { $ErrorActionPreference = 'Stop' }
+    foreach ($linha in $lista) {
+      if ("$linha" -match '^(\S+)\s+(10\.\d+\.\S+)\s') { if ($r.Contains($Matches[1])) { $r[$Matches[1]] += $Matches[2] } }
+    }
+    if ($lista.Count -eq 0) {
+      foreach ($f in $DOTNET_FRAMEWORKS) {
+        $r[$f] = @(Get-ChildItem -LiteralPath (Join-Path $pasta "shared\$f") -Directory -Filter '10.*' -ErrorAction SilentlyContinue | ForEach-Object Name)
+      }
+    }
+  }
+  foreach ($f in $fingirAusentes) { if ($r.Contains($f)) { $r[$f] = @() } }
+  return $r
+}
+function Dotnet10-Faltando($versoes) { return @($versoes.Keys | Where-Object { $versoes[$_].Count -eq 0 }) }
+
+# Garante o .NET 10 (os três frameworks): se faltar algum, instala em silêncio (/install /quiet /norestart) os
+# instaladores de $pastaInstaladores que trazem o que falta, confere de novo e devolve $true. Precisa de
+# administrador (menos na simulação). Erro claro (throw) se faltar instalador ou se continuar faltando.
+function Garantir-Dotnet10($pastaInstaladores, [switch]$simular, [string]$pastaDotnet = '', [string[]]$fingirAusentes = @()) {
+  $versoes = Obter-Dotnet10 $pastaDotnet $fingirAusentes
+  $faltam = Dotnet10-Faltando $versoes
+  foreach ($f in $DOTNET_FRAMEWORKS) {
+    if ($versoes[$f].Count) { Write-Host "   $f $($versoes[$f] -join ', ')" } else { Write-Host "   $f 10.x: não instalado" }
+  }
+  if ($faltam.Count -eq 0) { Escrever-Ok '.NET 10 (x64) já instalado (NETCore, AspNetCore e WindowsDesktop)'; return $true }
+  # os instaladores que cobrem o que falta (o do Desktop primeiro: ele traz o NETCore.App)
+  $padroes = @($DOTNET_INSTALADORES.Keys | Where-Object { $faltam -contains $_ } | ForEach-Object { $DOTNET_INSTALADORES[$_] } | Select-Object -Unique)
+  $instaladores = @()
+  foreach ($p in $padroes) {
+    $achado = $null
+    if ($pastaInstaladores -and (Test-Path -LiteralPath $pastaInstaladores)) {
+      $achado = Get-ChildItem -LiteralPath $pastaInstaladores -File -Filter $p -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -First 1
+    }
+    if (-not $achado) {
+      throw "falta o .NET 10 ($($faltam -join ', ')) e o instalador ($p) não está em '$pastaInstaladores'. Rode o instalar.bat de dentro do pacote (zip extraído), que traz os instaladores do .NET."
+    }
+    $instaladores += $achado
+  }
+  if ($simular) {
+    foreach ($i in $instaladores) { Escrever-Simulacao "instalaria $($i.Name) /install /quiet /norestart (falta: $($faltam -join ', '))" }
+    return $true
+  }
+  if (-not (Testar-Admin)) { throw "falta o .NET 10 ($($faltam -join ', ')): é preciso administrador para instalar." }
+  New-Item -ItemType Directory -Force -Path $PASTA_LOGS | Out-Null
+  foreach ($i in $instaladores) {
+    $logDotnet = Join-Path $PASTA_LOGS ("dotnet-{0}-{1}.log" -f ($i.BaseName -replace '-win-x64$', ''), (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    Write-Host "   instalando $($i.Name) (sem janela; leva 1 ou 2 minutos)..."
+    $p = Start-Process -FilePath $i.FullName -ArgumentList @('/install', '/quiet', '/norestart', '/log', "`"$logDotnet`"") -Wait -PassThru
+    # 0 ok; 3010/1641 ok, pede reiniciar; 1638 já havia versão igual ou mais nova
+    if ($p.ExitCode -notin 0, 3010, 1641, 1638) { throw "o instalador $($i.Name) terminou com código $($p.ExitCode) (log: $logDotnet)" }
+    Escrever-Ok "$($i.Name) instalado (código $($p.ExitCode)$(if ($p.ExitCode -in 3010, 1641) { ', pede reiniciar o PC' }); log: $logDotnet)"
+  }
+  $versoes = Obter-Dotnet10 $pastaDotnet
+  $faltam = Dotnet10-Faltando $versoes
+  if ($faltam.Count) { throw "depois de instalar, ainda falta o .NET 10: $($faltam -join ', ') (veja os logs dotnet-*.log em $PASTA_LOGS)." }
+  foreach ($f in $DOTNET_FRAMEWORKS) { Write-Host "   $f $($versoes[$f] -join ', ')" }
+  Escrever-Ok '.NET 10 (x64) instalado e conferido'
+  return $true
+}
+
 # Atalhos na área de trabalho ($pasta): Loja e MES (.url, abrem no navegador padrão) e Supervisório (.lnk, abre as
 # telas do BlueplantX pelo $abrirSupervisorio). Sem URL ou sem script, aquele atalho não é criado (e um antigo sai).
 # Ícones de $pastaIcones (loja.ico, mes.ico, supervisorio.ico), se existirem. Rodar de novo recria (não duplica).
