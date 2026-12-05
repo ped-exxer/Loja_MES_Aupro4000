@@ -17,8 +17,18 @@ da Exxer: nível, pressão, temperatura e vazão, CLP Siemens **S7-1200**), pass
  Nível 3  MES   Sequencia a fila (temperaturas, volumes, prazos), entrega ao CLP um pedido por vez,
                 qualidade, rastreabilidade, OEE
                                                     ↓ próximo pedido (S7 PUT/GET)   ↑ "recebi", resultado
+ Nível 2  SCADA Supervisório BlueplantX: sinóptico, malhas PID, comandos, tendências, alarmes de processo
+                                                    ↕ DB30 DB_BluePlant (S7 direto, conexão própria)
  Nível 1  CLP   S7-1200 da bancada conduz e produz a batelada
 ```
+
+**[DECIDIDA] Nível 2: o supervisório BlueplantX.** O SCADA da bancada é o **BlueplantX**, fora deste repositório:
+sinóptico, malhas PID, comandos, tendências e alarmes de processo. Ele tem um DB exclusivo no CLP, o **DB30
+`DB_BluePlant`** (S7 direto, **sem** acesso otimizado): lê nos bytes **0–255** e escreve só nos bytes **256–319**.
+Tem a sua própria conexão S7 com a CPU (não passa pelo gateway nem pelo MES) e **nunca** escreve no DB `MES` nem no
+`MB_Simulador`. A divisão de trabalho, para a aula: **"o MES vê a OP; o supervisório vê o processo"**. Por isso a
+tela Bancada do MES mostra só o progresso da OP (seção 3.3); pressão, vazão, malhas, tendências e alarmes de
+processo ficam no supervisório.
 
 É um produto **didático**: o "cliente" é um aluno (ou o professor), a "fábrica" é a bancada, o "produto" é uma
 batelada de água aquecida. Não há pagamento real nem entrega física.
@@ -68,7 +78,7 @@ Para quem usa, são **dois sistemas, em dois endereços**, cada um com a sua tel
 
 O topo de cada tela mostra o nome do sistema bem visível ("AUPRO4000 · Loja" e "AUPRO4000 · MES", cada um com a sua
 cor) e um botão para abrir o outro. Assim a pirâmide fica visível na aula: a vitrine e as vendas são do nível 4, a
-fila e a bancada do nível 3.
+fila e a bancada do nível 3; o processo em detalhe é do supervisório (nível 2, seção 1).
 
 Cada sistema é **um contêiner** (um processo Node que serve a própria API e a própria tela) com **a sua base** no
 MySQL. Os dois conversam **só por HTTP**, pelo contrato da seção 3.5: a Loja emite e cancela ordens de produção e
@@ -108,7 +118,8 @@ o programa do CLP. O MES só decide **a ordem** dos pedidos e entrega ao CLP **u
 | Gestão de ordens | Recebe a OP do ERP; valida contra as faixas |
 | Sequenciamento (PCP) | Ordena a fila para aproveitar temperaturas e volumes, sem estourar prazos (regra abaixo); o PCP pode reordenar à mão |
 | Despacho | Entrega ao CLP o próximo pedido da fila; quando o CLP indica que recebeu, entrega o seguinte (seção 6.4) |
-| Coleta de dados | Lê do CLP o andamento e o resultado de cada batelada, para OEE e rastreabilidade; série temporal (TIT-104, PIT-103, FIT-102, LIT-101…) |
+| Coleta de dados | Lê do CLP o andamento e o resultado de cada batelada, para OEE e rastreabilidade; guarda a série de TIT-104 e LIT-101 de cada OP (curva no detalhe da OP e no certificado) |
+| Bancada (tela) | **[DECIDIDA]** Só o que é da OP: estado do CLP, OP em produção e etapa, **progresso da OP** em dois indicadores (TIT-104, temperatura do TQ-01, e LIT-101, nível do TQ-02, contra a meta da receita; sem OP, só o valor), paradas e eventos. Sem curva ao vivo e sem os demais instrumentos: o detalhe do processo é do supervisório (seção 1). A temperatura do reservatório (TE-105b) aparece na **Fila**, como "sequenciando a partir de X °C"; as falhas do simulador ficam na **Configuração** |
 | Qualidade | Inspeção **sempre automática**: aprova ou reprova pela tolerância do produto (só registro: não segura a bancada); a tela só mostra |
 | Rastreabilidade | Genealogia: pedido, OP, receita, curvas, eventos, desvios |
 | Paradas | Motivo apontado na tela da Bancada (emergência, falta de água, PSH-103, troca de turno…) |
@@ -214,7 +225,9 @@ Um `docker compose up` num PC da escola, na mesma rede da bancada, sobe tudo:
   `PORTA_LOJA` (8080) e `PORTA_MES` (8081); gateway e banco ficam só na rede interna.
 - O banco é **um MySQL com duas bases**, `loja` e `mes`, criadas na primeira subida por
   `docker/banco/01-bases.sql`, cada uma com o seu usuário e permissão só nela.
-- O **gateway** é o único que fala com o CLP, e só o **MES** fala com o gateway. Fica num contêiner próprio porque é a parte que muda com o hardware.
+- O **MES** fala com o CLP **só pelo gateway**, e só o **MES** fala com o gateway. O gateway fica num contêiner próprio porque é a parte que muda com o hardware.
+- O **supervisório** (BlueplantX, nível 2, seção 1) tem a **sua própria conexão S7** com a CPU (o S7-1200 aceita várias
+  conexões, seção 6.2), no DB30 `DB_BluePlant`; não passa pelo gateway e **nunca** escreve no DB `MES` nem no `MB_Simulador`.
 - O contêiner do gateway precisa alcançar o IP da CPU (rede do Docker em modo `bridge` com rota para a LAN, ou
   `host`). Documentar no guia de instalação.
 - Volume persistente para o banco; backup é exportar as duas bases (guia de instalação).
@@ -244,7 +257,9 @@ escola é aceitável; o guia de instalação tem que dizer isso.
   **ler** dele as variáveis de processo (40001 = `DBW0`, big-endian; tabela em `docs/05-comunicacao-modbus.md` do
   Simmaq 3DX).
 - O MES escreve **só** na sua área de escrita do DB `MES` (bytes 0–23), num pedido só.
-- O S7-1200 aceita várias conexões ao mesmo tempo; o gateway abre **uma**, e só o MES a usa.
+- O S7-1200 aceita várias conexões ao mesmo tempo; o gateway abre **uma**, e só o MES a usa. O supervisório
+  BlueplantX abre a sua própria, no DB30 `DB_BluePlant` (lê 0–255, escreve 256–319), e nunca escreve no DB `MES` nem
+  no `MB_Simulador` (seção 1).
 - **[DECIDIDA]** Não há "modo MES": o MES não comanda a bancada, só deixa o próximo pedido disponível. Quando
   pegá-lo é decisão do programa do CLP.
 
@@ -487,6 +502,13 @@ mesmo script recebe as duas URLs e confere também a Loja recusando o pedido com
 12. **[DECIDIDA]** A Loja fica sabendo das mudanças do MES por um **feed com cursor** (`/api/ordens/mudancas`),
     consultado a cada 1 s, e não por chamada do MES à Loja: o MES não conhece a Loja e nada se perde se um dos dois
     reiniciar. "Reiniciar a aula" fica na Loja (seção 3.4).
+13. **[DECIDIDA]** Nível 2: o supervisório **BlueplantX** (sinóptico, malhas PID, comandos, tendências, alarmes de
+    processo), com o DB exclusivo **DB30 `DB_BluePlant`** (S7 direto, sem acesso otimizado; lê 0–255, escreve
+    256–319) e conexão S7 própria; nunca escreve no DB `MES` nem no `MB_Simulador` (seções 1, 5 e 6.2). "O MES vê a
+    OP; o supervisório vê o processo."
+14. **[DECIDIDA]** Tela Bancada do MES simplificada: só o progresso da OP (TIT-104 e LIT-101 contra a meta da
+    receita), sem curva ao vivo nem os demais instrumentos; TE-105b vai para a Fila e as falhas do simulador para a
+    Configuração (seção 3.3). A API e o contrato não mudam.
 
 ## 12. Referências no Simmaq 3DX (só consulta)
 

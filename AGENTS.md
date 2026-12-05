@@ -24,8 +24,11 @@ Projeto: **Loja-MES Aupro4000**, a Loja (com ERP) e o MES da bancada **AUPRO4000
     Simmaq 3DX), que não muda; só lê dele as variáveis de processo.
   - **O MES não comanda a bancada**: só entrega ao CLP o próximo pedido da fila, um por vez, pelo aperto de mão
     (`SeqPedido` e `EcoSeq`, seção 6.4), com o contador de vida. Queda de comunicação nunca conclui uma OP.
-- O MES nunca fala direto com o CLP: só pelo **gateway**, e só o MES fala com o gateway. Toda fábrica (bancada física, Simmaq 3DX, simulado) é um
-  driver do gateway com a mesma interface (`apps/gateway/src/driver.ts`).
+- O MES fala com o CLP **só pelo gateway**, e só o MES fala com o gateway. Toda fábrica (bancada física, Simmaq 3DX,
+  simulado) é um driver do gateway com a mesma interface (`apps/gateway/src/driver.ts`).
+- O **supervisório BlueplantX** (nível 2, ROTEIRO seção 1) fica fora deste repositório e tem a sua própria conexão
+  S7 com a CPU (o S7-1200 aceita várias, ROTEIRO 6.2), no DB30 `DB_BluePlant`; nunca escreve no DB `MES` nem no
+  `MB_Simulador`. "O MES vê a OP; o supervisório vê o processo": a tela Bancada do MES mostra só o progresso da OP.
 - Desenvolva e teste contra o **driver simulado**; os testes não dependem da bancada nem do banco. O driver `s7`
   é testado contra o servidor S7 de teste (`apps/gateway/src/teste/servidor-s7.ts`), uma imitação: não vale como
   prova numa CPU.

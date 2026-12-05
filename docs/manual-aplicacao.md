@@ -32,11 +32,18 @@ fechado, pressurizado e aquecido) e a transfere para o TQ-02 (25 L, aberto). Nã
 |---|---|---|
 | 4 (ERP) | **Loja** | Vitrine, pedidos, faturas, catálogo, certificado. Cada unidade vendida vira uma ordem de produção (OP) no MES |
 | 3 (MES) | **MES** | Fila de OPs e sequenciamento, entrega ao CLP um pedido por vez, coleta dos resultados, inspeção automática, paradas, rastreabilidade, OEE |
-| 1 e 2 (controle) | **CLP S7-1200** | Conduz a bancada: bomba, aquecedor, válvulas, malhas PID, intertravamentos, IHM |
+| 2 (supervisão) | **Supervisório BlueplantX** | SCADA da bancada: sinóptico, malhas PID, comandos, tendências e alarmes de processo. Fica fora desta aplicação, com conexão S7 própria no DB30 `DB_BluePlant` |
+| 1 (controle) | **CLP S7-1200** | Conduz a bancada: bomba, aquecedor, válvulas, malhas PID, intertravamentos, IHM |
 
 Uma regra vale para o projeto inteiro: **o MES não comanda a bancada**. Ele não dá partida, não para e não aborta.
 Ele só deixa disponível, numa área de memória do CLP, o próximo pedido da fila. Quando pegar esse pedido, como
 conduzir a batelada e o que fazer num alarme são decisões do programa do CLP.
+
+Outra divide o trabalho entre os níveis 3 e 2: **o MES vê a OP; o supervisório vê o processo**. A tela Bancada do MES
+mostra só o progresso da OP (temperatura no TQ-01 e nível no TQ-02 contra a meta da receita); pressão, vazão,
+malhas, tendências e alarmes de processo ficam no supervisório BlueplantX. O supervisório tem um DB só seu no CLP, o
+**DB30 `DB_BluePlant`** (S7 direto, sem acesso otimizado): lê nos bytes 0–255 e escreve só nos bytes 256–319. Nunca
+escreve no DB `MES` nem no `MB_Simulador`.
 
 ### Os quatro contêineres
 
@@ -46,7 +53,7 @@ Tudo roda num PC da escola, offline, por Docker Compose. Uma instalação atende
 |---|---|---|
 | `loja` | 8080 (`PORTA_LOJA`) | API do ERP e tela da Loja, num processo Node |
 | `mes` | 8081 (`PORTA_MES`) | API do MES e tela do MES, num processo Node |
-| `gateway` | nenhuma (só rede interna, porta 4000) | O único que fala com o CLP. Tem um driver por "fábrica": simulado ou S7 |
+| `gateway` | nenhuma (só rede interna, porta 4000) | O caminho do MES até o CLP. Tem um driver por "fábrica": simulado ou S7 |
 | `banco` | nenhuma (só rede interna) | Um MySQL 8.4 com duas bases, `loja` e `mes`, cada uma com o seu usuário |
 
 ### Quem fala com quem
@@ -62,11 +69,15 @@ Tudo roda num PC da escola, offline, por Docker Compose. Uma instalação atende
                                                                              │ ISO-on-TCP, porta 102
                                                                              ▼
                                                      CLP S7-1200 (DB MES e DB MB_Simulador)
+                                                                             ▲
+                                              supervisório BlueplantX ─S7 própria (DB30 DB_BluePlant)
 ```
 
 - A Loja fala **só com o MES**, por HTTP. Nunca com o gateway nem com a base do MES.
 - O MES **não conhece a Loja**: não a chama. É a Loja que pergunta ao MES o que mudou (feed de mudanças).
-- **Só o MES** fala com o gateway, e **só o gateway** fala com o CLP.
+- O MES fala com o CLP **só pelo gateway**, e **só o MES** fala com o gateway.
+- O supervisório BlueplantX tem a sua **própria conexão S7** com a CPU (o S7-1200 aceita várias), no DB30
+  `DB_BluePlant`. Não passa pelo gateway e nunca escreve no DB `MES` nem no `MB_Simulador`.
 - Cada tela recebe avisos do seu próprio sistema por SSE (`/api/eventos`) e busca o resto pela API.
 
 ### O que já funciona e o que falta
@@ -226,6 +237,10 @@ produção. A ordem é automática (`sequenciarFila`, em `packages/dominio`):
    resfriar pelo trocador é bem mais lento. E a água quente que volta ao reservatório adianta a próxima batelada.
 4. Desempate pelo **volume** (menor primeiro) e, por fim, pela ordem de chegada.
 
+Acima da fila, a linha **Sequenciando a partir de X °C** mostra a temperatura do reservatório (TE-105b) que o
+sequenciamento está usando agora. Sem essa leitura (CLP sem resposta ou campo ainda não escrito), a linha avisa que o
+sequenciamento parte da temperatura da OP em produção ou da última batelada.
+
 Só se reordena ou cancela o que o CLP **ainda não recebeu**. **Nova OP manual** cria uma OP sem pedido da Loja
 (origem `manual`), para testar a bancada ou repor uma batelada.
 
@@ -235,20 +250,21 @@ A estimativa do tempo de ciclo usa valores provisórios (`packages/dominio/src/c
 
 ### Bancada
 
-**Bancada** é o painel da produção:
+**Bancada** é o painel da produção, do ponto de vista da OP (o processo em detalhe é do supervisório):
 
 - Estado da comunicação: **Gateway conectado** / **Sem conexão com o CLP**, **CLP respondendo** / **CLP não
   responde**.
 - **Estado do CLP** (ocioso, em produção, parado, em falha), a OP em produção, a etapa e a **próxima disponível ao
   CLP**.
 - **Alarme**: o intertravamento ativo publicado pelo CLP (tabela de códigos mais adiante).
-- **Instrumentos** ao vivo: temperatura no TQ-01, nível no TQ-02, pressão no TQ-01, vazão de envase, temperatura no
-  TQ-02 e do reservatório, com a curva dos últimos minutos. O MES guarda uma amostra a cada 2 s na OP em produção.
+- **Progresso da OP**: dois indicadores ao vivo, **TIT-104** (temperatura no TQ-01) e **LIT-101** (nível no TQ-02),
+  cada um com uma barra contra a meta da receita da OP em produção. Sem OP em produção, mostram só o valor, sem meta.
+  O MES guarda uma amostra a cada 2 s na OP em produção (curva no detalhe da OP e no certificado).
+- A linha **Detalhes do processo** aponta o supervisório BlueplantX, onde ficam pressão, vazão, malhas PID,
+  tendências e alarmes de processo.
 - **Paradas**: escolher o **Motivo** e **Apontar parada**, depois **Encerrar parada**. Com um alarme ativo, o motivo
   já vem sugerido. O tempo parado entra nos indicadores.
 - **Últimos eventos** do MES.
-- Só com a fábrica Simulador: **Simulador: falhas para a aula** (**Congelar o CLP**, **Simular alarme (PSH-103)**,
-  **Abortar a batelada**, **Voltar ao normal**).
 
 ### Qualidade
 
@@ -292,7 +308,9 @@ Para trocar o IP: digite o novo, clique em **Procurar DBs pela assinatura** (pre
 que grava na base do MES e troca a conexão do gateway na hora. **Restaurar a conexão padrão** põe a conexão de
 fábrica de volta no formulário (vale depois de **Salvar**). O quadro **Gateway** mostra a conexão em uso ("CPU
 10.0.100.20 · rack 0 · slot 1 · DB MES 40 · DB MB_Simulador 41") e tem de mostrar "Gateway conectado", "Assinatura
-do DB MES conferida" e "CLP respondendo" (o contador de vida do CLP andando). **Reiniciar o MES** apaga só as ordens
+do DB MES conferida" e "CLP respondendo" (o contador de vida do CLP andando). Só com a fábrica Simulador em uso, o quadro **Simulador: falhas para a aula** (**Congelar o CLP**, **Simular alarme
+(PSH-103)**, **Abortar a batelada**, **Voltar ao normal**) aparece entre o **Gateway** e o **Reiniciar o MES**.
+**Reiniciar o MES** apaga só as ordens
 e os registros do MES (os pedidos da Loja ficam sem produção); para recomeçar a aula inteira, use "Reiniciar a aula"
 na Loja.
 
@@ -355,7 +373,7 @@ retoma pelo feed.
 O MES conversa com o gateway por HTTP simples (`GATEWAY_URL=http://gateway:4000`), **a cada 0,5 s**: lê o DB `MES`
 decodificado (`GET /leitura`) e grava a área de escrita (`PUT /escrita`). Outras rotas: `GET /saude`,
 `PUT /configuracao`, `POST /procurar-db` e, só no simulado, `POST /simulador/falha`. O gateway abre **uma** conexão com
-a CPU, e só o MES a usa.
+a CPU, e só o MES a usa (o supervisório BlueplantX tem a sua própria).
 
 Cada "fábrica" é um driver do gateway com a mesma interface (`apps/gateway/src/driver.ts`); o MES não sabe qual está do
 outro lado.

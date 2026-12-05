@@ -9,7 +9,7 @@ aquecida, e o resultado volta como inspeção, certificado, fatura e indicadores
 | Sistema | Endereço | Menu | Para quê |
 |---|---|---|---|
 | **Loja** | `http://localhost:8080` | Loja · Pedidos · Configuração | Vitrine e carrinho, pedidos e faturas, certificado, catálogo, **Reiniciar a aula** |
-| **MES** | `http://localhost:8081` | Fila · Bancada · Qualidade · Indicadores · Configuração | Ordem de produção, etapas e instrumentos, paradas, inspeção, OEE, configuração da bancada |
+| **MES** | `http://localhost:8081` | Fila · Bancada · Qualidade · Indicadores · Configuração | Ordem de produção, etapas e progresso da OP, paradas, inspeção, OEE, configuração da bancada |
 
 - Subir: na pasta do projeto, `docker compose up -d --build`. Parar: `docker compose down` (os dados ficam guardados).
 - Conferir: `docker compose ps` mostra `loja`, `mes`, `gateway` e `banco` como `healthy`. Em
@@ -42,8 +42,8 @@ aquecida, e o resultado volta como inspeção, certificado, fatura e indicadores
 
 ## Experimentos com o simulador
 
-Os botões ficam no fim da tela **Bancada** do MES, no quadro **Simulador: falhas para a aula** (só aparece com a
-fábrica Simulador). Faça com uma batelada em produção.
+Os botões ficam no quadro **Simulador: falhas para a aula** da **Configuração** do MES (só com a fábrica
+Simulador). Faça com uma batelada em produção.
 
 | Botão | O que acontece | O que observar |
 |---|---|---|
