@@ -924,11 +924,11 @@ Previsto, a implementar no projeto TIA (o responsável do projeto escreve; nada 
 | Drivers, intervalos (0,5 s, 2 s, 5 s) e rotas do gateway | `apps/gateway/src/*.ts`, `apps/mes/api/despacho.ts`, `apps/loja/api/mudancas.ts` e `cliente-mes.ts` |
 | Telas (nomes de menus e botões) | Textos da interface em `apps/loja/web/src/i18n/pt.ts` e `apps/mes/web/src/i18n/pt.ts` |
 | Instalador | `instalar.bat`, `parar.bat`, `abrir.bat`, `backup.bat`, `desinstalar.bat`, `scripts/instalar.ps1` (e os demais `scripts/*.ps1`), `scripts/montar-pacote.ps1`, `.env.example`, `docker-compose.yml` |
-| Programa do CLP: blocos, chamadas do OB1, intertravamentos, `DB_IHM`, tags e endereços de E/S | Fontes SCL e export da versão didática do projeto TIA (`AUPRO4000_V21_Fontes\prog\didatico_depois\`: `sources\`, `blocks\`, `plc_tags.tsv`, `blocks_list.tsv`) |
-| Malhas do OB30 e números dos DBs PID | Export do projeto TIA de 03/12/2026 (`AUPRO4000_V21_Fontes\export\ANALISE.md`) e `OB_30_Cyclic interrupt.xml` |
-| Hardware, fiação, intertravamentos por fio, IPs | `AUPRO4000_V21_Fontes\export\PROJETO_ELETRICO.md` (projeto elétrico 208450 REV3 e lista de IPs da bancada) |
-| Endereços PROFIBUS, IP do AL1306, acoplador DP/PA, velocidade do barramento | Registro da adaptação do projeto TIA (sessões de 03 e 04/12/2026) e log do Openness `prog\run_lote_leitura.log` |
-| IHM: telas e conexão | `AUPRO4000_V21_Fontes\prog\hmi\telas\IHM_TELAS.md` |
+| Programa do CLP: blocos, chamadas do OB1, intertravamentos, `DB_IHM`, tags e endereços de E/S | Fontes SCL e export da versão didática do projeto TIA (`PRODUCAO\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_depois\`: `sources\`, `blocks\`, `plc_tags.tsv`, `blocks_list.tsv`) |
+| Malhas do OB30 e números dos DBs PID | Export do projeto TIA de 03/12/2026 (`PRODUCAO\Programas Maicon\AUPRO4000_V21_Fontes\export\ANALISE.md`) e `OB_30_Cyclic interrupt.xml` |
+| Hardware, fiação, intertravamentos por fio, IPs | `PRODUCAO\Programas Maicon\AUPRO4000_V21_Fontes\export\PROJETO_ELETRICO.md` (projeto elétrico 208450 REV3 e lista de IPs da bancada) |
+| Endereços PROFIBUS, IP do AL1306, acoplador DP/PA, velocidade do barramento | Registro da adaptação do projeto TIA (sessões de 03 e 04/12/2026) e log do Openness `PRODUCAO\Programas Maicon\AUPRO4000_V21_Fontes\prog\run_lote_leitura.log` |
+| IHM: telas e conexão | `PRODUCAO\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\IHM_TELAS.md` |
 
 ## Pendências
 
