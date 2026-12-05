@@ -359,7 +359,12 @@ produzir**.
    os valores dele já foram sobrescritos (o CLP copia e ecoa no mesmo ciclo). Lógica em
    `packages/contrato-clp/src/aperto.ts`.
 5. Ao (re)conectar, o MES lê a própria área de escrita: se `SeqPedido ≠ EcoSeq`, aquele pedido ainda está
-   aguardando o CLP.
+   aguardando o CLP. Uma leitura que falhou não apaga o que o MES sabe do que gravou; só uma gravação que falhou,
+   o MES reiniciar ou a comunicação voltar levam a reconciliar com o DB.
+   **Uma OP que o CLP diz ter (`OpExecucao`) ou ter terminado (`OpConcluida`) foi pega por ele**: nunca volta à
+   fila nem fica disponível de novo, mesmo que o eco dela já tenha sido sobrescrito pelo de outro pedido (a troca
+   na corrida do item 4 seguida de uma leitura perdida). Se ainda estava "enviada", passa a "em produção" (e é
+   concluída pela `OpConcluida`). `SeqPedido` pula o 0, para o `EcoSeq` de um DB zerado nunca parecer um eco.
 6. **Vida:** se `VidaClp` parar por 5 s (ou o gateway não responder por 5 s), as OPs com o CLP vão para
    "comunicação perdida", **nunca** para "concluída". O que fazer se `VidaMes` parar é do programa do CLP
    (sugestão: não pegar pedido novo).

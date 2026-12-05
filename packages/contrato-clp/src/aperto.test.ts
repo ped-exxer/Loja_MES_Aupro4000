@@ -96,7 +96,7 @@ test('eco desconhecido não muda nada', () => {
   assert.deepEqual(aoLerEco(a.estado, 999, 0), { estado: a.estado, eventos: [] });
 });
 
-test('SeqPedido volta a 0 depois de 65535', () => {
+test('SeqPedido pula o 0 depois de 65535 (0 é o EcoSeq de um DB zerado)', () => {
   const r = disponibilizar(apertoAoConectar(65535, NENHUM_PEDIDO, 65535), 1);
-  assert.equal(r.seqPedido, 0);
+  assert.equal(r.seqPedido, 1);
 });

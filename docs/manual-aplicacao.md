@@ -470,7 +470,8 @@ O MES entrega **um pedido por vez**. "Recebeu" é o momento em que o CLP **pega 
    seguinte não traz o eco do antigo, o antigo **volta à fila** (o CLP copia e ecoa no mesmo ciclo, então não pode
    tê-lo pego depois).
 5. Ao (re)conectar, o MES lê a própria área de escrita no CLP: se `SeqPedido ≠ EcoSeq`, aquele pedido ainda está
-   esperando.
+   esperando. Uma OP que o CLP diz ter (`OpExecucao`) ou ter terminado (`OpConcluida`) foi pega por ele: nunca
+   volta à fila (seria produzida duas vezes), mesmo que o eco dela tenha sido sobrescrito. `SeqPedido` pula o 0.
 
 O pseudocódigo do lado do CLP:
 

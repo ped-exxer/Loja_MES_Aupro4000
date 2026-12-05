@@ -1,21 +1,23 @@
 // Despacho (ROTEIRO, seção 6.4): a cada ciclo, lê o DB MES pelo gateway, trata o eco e a OP concluída,
 // escolhe o próximo pedido da fila e grava a área de escrita (com VidaMes). O MES não comanda a bancada.
 //
-// Se o MES parar, VidaMes para e o CLP percebe. Depois de qualquer falha, o MES se reconcilia lendo a própria
-// área de escrita no CLP (SeqPedido, NumeroOp) contra o EcoSeq.
+// Se o MES parar, VidaMes para e o CLP percebe. Depois de uma falha de gravação (ou do banco, ou de a comunicação
+// voltar), o MES se reconcilia lendo a própria área de escrita no CLP (SeqPedido, NumeroOp) contra o EcoSeq e as
+// OPs que o CLP diz ter (OpExecucao, OpConcluida). Uma leitura que falhou não muda o que o MES gravou: o aperto
+// de mão continua de onde estava.
 
 import {
   ALARME,
   NENHUM_PEDIDO,
-  RESULTADO_ACEITO,
   RESULTADO_OP,
   TEMPO_VIDA_MS,
   aoLerEco,
-  apertoAoConectar,
   disponibilizar,
   escritaConfirmada,
   pedidoDisponivel,
+  pedidoVelhoNoClp,
   proximoWord,
+  reconciliarAperto,
   type EstadoAperto,
   type EventoAperto,
 } from '@aupro/contrato-clp';
@@ -230,7 +232,8 @@ export class Despachante {
       this.bancada = {
         ...this.bancada, conectado: false, clpVivo: false, erro: motivo.codigo, erroDetalhe: motivo.tecnico, driver: cfg.driver, atualizadoEm: agora,
       };
-      this.aperto = null;
+      // o aperto fica: uma leitura perdida não muda o que foi gravado no CLP (zerá-lo aqui fazia a reconciliação
+      // devolver à fila uma OP que o CLP tinha pegado enquanto o MES não lia)
       this.semRespostaDesde ??= agora;
       if (gatewaySemResposta(this.ultimaResposta, this.semRespostaDesde, Date.now())) await this.marcarQueda(detalheDoMotivo(motivo));
       // a tela da bancada mostra a queda também com o gateway fora (antes só o ciclo com leitura atualizava isto)
@@ -274,7 +277,8 @@ export class Despachante {
     await this.registrarAlarme(r);
     if (!this.aperto) await this.reconciliar(r);
 
-    const eco = aoLerEco(this.aperto!, r.leitura.EcoSeq, r.leitura.Resultado);
+    const clp = { opExecucao: r.leitura.OpExecucao, opConcluida: r.leitura.OpConcluida };
+    const eco = aoLerEco(this.aperto!, r.leitura.EcoSeq, r.leitura.Resultado, clp);
     this.aperto = eco.estado;
     for (const e of eco.eventos) await this.aplicarAperto(e);
 
@@ -285,8 +289,12 @@ export class Despachante {
     // próximo pedido disponível ao CLP
     const desejado = await this.escolherProximo(cfg, agora);
     let novoSeq: number | null = null;
-    if (desejado !== pedidoDisponivel(this.aperto!)) {
-      const podeEnviar = desejado === NENHUM_PEDIDO || (await this.mes.aplicar(desejado, 'enviar', AUTOR_SISTEMA)).ok;
+    const disponivel = pedidoDisponivel(this.aperto!);
+    // o DB ainda oferece uma OP que o CLP já tem: grava o próximo com SeqPedido novo para ele não pegá-la de novo
+    const velho = pedidoVelhoNoClp(this.aperto!, r.escrita.SeqPedido, r.escrita.NumeroOp, r.leitura.EcoSeq);
+    if (desejado !== disponivel || velho) {
+      const podeEnviar =
+        desejado === NENHUM_PEDIDO || desejado === disponivel || (await this.mes.aplicar(desejado, 'enviar', AUTOR_SISTEMA)).ok;
       if (podeEnviar) {
         const d = disponibilizar(this.aperto!, desejado);
         this.aperto = d.estado;
@@ -337,21 +345,22 @@ export class Despachante {
     if (eventos.length > 0) this.mes.ctx.tempoReal.publicar('alarme', { alarme: r.leitura.Alarme });
   }
 
-  /** Ao (re)conectar: a área de escrita no CLP diz o que está disponível; as OPs "enviadas" se acertam com ela. */
+  /**
+   * Ao (re)conectar: a área de escrita no CLP diz o que está disponível; as OPs "enviadas" se acertam com ela e com
+   * as OPs que o CLP diz ter (`reconciliarAperto`: uma OP que o CLP pegou nunca volta à fila).
+   */
   private async reconciliar(r: LeituraGateway): Promise<void> {
-    this.aperto = apertoAoConectar(r.escrita.SeqPedido, r.escrita.NumeroOp, r.leitura.EcoSeq);
+    const enviadas = (await repo.listarOrdens(this.banco, ['enviada'])).map((o) => o.numero);
+    const rec = reconciliarAperto(
+      {
+        seqPedido: r.escrita.SeqPedido, numeroOp: r.escrita.NumeroOp, ecoSeq: r.leitura.EcoSeq, resultado: r.leitura.Resultado,
+        opExecucao: r.leitura.OpExecucao, opConcluida: r.leitura.OpConcluida,
+      },
+      enviadas,
+    );
+    this.aperto = rec.estado;
     this.vidaMes = r.escrita.VidaMes;
-    for (const o of await repo.listarOrdens(this.banco, ['enviada'])) {
-      if (o.numero !== r.escrita.NumeroOp) {
-        await this.aplicarAperto({ tipo: 'retirada', numeroOp: o.numero });
-      } else if (r.escrita.SeqPedido === r.leitura.EcoSeq) {
-        await this.aplicarAperto(
-          r.leitura.Resultado === RESULTADO_ACEITO
-            ? { tipo: 'recebida', numeroOp: o.numero }
-            : { tipo: 'recusada', numeroOp: o.numero, resultado: r.leitura.Resultado },
-        );
-      }
-    }
+    for (const e of rec.eventos) await this.aplicarAperto(e);
     // OP que terminou e ficou sem a inspeção (o MES parou ou o banco falhou entre uma coisa e outra)
     for (const o of await repo.listarOrdens(this.banco, ['produzida'])) await this.inspecionar(o.numero);
     await repo.registrarEvento(this.banco, {
@@ -362,6 +371,8 @@ export class Despachante {
 
   private async aplicarAperto(e: EventoAperto): Promise<void> {
     if (e.tipo === 'recebida') {
+      // a mesma OP pode ser dada como pega de novo (pelo eco e por OpExecucao/OpConcluida): só a "enviada" muda
+      if ((await repo.buscarOrdem(this.banco, e.numeroOp))?.situacao.estado !== 'enviada') return;
       await this.mes.aplicar(e.numeroOp, 'clp_recebeu', AUTOR_SISTEMA);
     } else if (e.tipo === 'recusada') {
       // o código da recusa (tabela RECUSA do contrato) fica na OP e no registro; a tela traduz
@@ -376,7 +387,12 @@ export class Despachante {
   private async verificarConclusao(r: LeituraGateway): Promise<void> {
     const n = r.leitura.OpConcluida;
     if (n === 0 || n === this.ultimaConcluidaTratada) return;
-    const o = await repo.buscarOrdem(this.banco, n);
+    let o = await repo.buscarOrdem(this.banco, n);
+    // o CLP terminou uma OP que o MES ainda dava como "enviada" (o eco dela se perdeu): ele a pegou, então ela
+    // passa por "em produção" e é concluída aqui, em vez de ficar presa
+    if (o?.situacao.estado === 'enviada' && (await this.mes.aplicar(n, 'clp_recebeu', AUTOR_SISTEMA)).ok) {
+      o = await repo.buscarOrdem(this.banco, n);
+    }
     if (o && o.situacao.estado === 'em_producao') {
       const medido = { volume: r.leitura.VolumeProduzido, temperatura: r.leitura.TemperaturaProduto };
       const avaliacao = avaliarQualidade(o.receita, o.tolerancias, medido);
