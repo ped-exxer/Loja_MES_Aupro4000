@@ -261,20 +261,21 @@ Troque-as nos dois lugares se o PC estiver numa rede compartilhada; com o volume
 
 ## 7. Supervisório BlueplantX: MCP para o Claude Code
 
-O BlueplantX (Altus) traz um servidor MCP, o `TMCPServerStdio.exe`, que deixa o Claude Code ler o projeto que está
-rodando no Runtime. O **`configurar-mcp-blueplant.bat`** (na raiz) registra esse servidor no Claude Code no **escopo de
-usuário**: vale para qualquer pasta do PC e não depende deste repositório. Para outro PC, basta copiar o `.bat` e o
-`scripts\configurar-mcp-blueplant.ps1` (mantendo a pasta `scripts`) e dar dois cliques.
+O BlueplantX (Altus) traz um servidor MCP que deixa o Claude Code ler o projeto que está rodando no Runtime: a partir
+da versão 10.1.5 é o `RuntimeMCP.exe` (`C:\Program Files\Altus\BlueplantX\bp-10\net10.0`, precisa do .NET 10); nas
+versões anteriores era o `TMCPServerStdio.exe`. O **`configurar-mcp-blueplant.bat`** (na raiz) registra esse servidor
+no Claude Code no **escopo de usuário**: vale para qualquer pasta do PC e não depende deste repositório. Para outro PC,
+basta copiar o `.bat` e o `scripts\configurar-mcp-blueplant.ps1` (mantendo a pasta `scripts`) e dar dois cliques.
 
 Pré-requisitos:
 
-- BlueplantX instalado (o script procura o `TMCPServerStdio.exe` em `C:\Program Files\Altus` e
-  `C:\Program Files (x86)\Altus` e usa o mais novo).
+- BlueplantX instalado (o script procura o `RuntimeMCP.exe` e o `TMCPServerStdio.exe` em `C:\Program Files\Altus` e
+  `C:\Program Files (x86)\Altus`, usa o mais novo e passa os argumentos certos para cada um).
 - Claude Code instalado (comando `claude` no terminal).
-- Para usar: um projeto **rodando no Runtime** do BlueplantX (porta 3101) e um usuário com permissão de leitura. Sem o
-  Runtime, o servidor não responde e o Claude Code mostra o `blueplantx` como falha.
+- Para usar: um projeto **rodando no Runtime** do BlueplantX (porta 3101 no perfil Production; 3201 no Development) e
+  um usuário com permissão de leitura. Sem o Runtime, as ferramentas não trazem dados. No Claude Code, comece pelo `runtime_connect`.
 
-Opções (no `.bat` ou no `.ps1`): `-Caminho "<...>\TMCPServerStdio.exe"`, `-Host` (padrão `localhost`), `-Porta`
+Opções (no `.bat` ou no `.ps1`): `-Caminho "<...>\RuntimeMCP.exe"`, `-Host` (padrão `localhost`), `-Porta`
 (3101), `-Usuario` (`guest`) e `-Senha` (vazia). Rodar de novo substitui o registro anterior (por exemplo, depois de
 atualizar o BlueplantX, que muda a pasta). A senha fica só na configuração do Claude Code do usuário
 (`%USERPROFILE%\.claude.json`), nunca no repositório. Depois de registrar, reinicie o Claude Code. Para conferir:

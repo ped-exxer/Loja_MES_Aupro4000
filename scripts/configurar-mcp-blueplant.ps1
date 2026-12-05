@@ -1,14 +1,16 @@
-﻿# Registra o servidor MCP do BlueplantX (TMCPServerStdio.exe) no Claude Code, no escopo de usuário
+﻿# Registra o servidor MCP do Runtime do BlueplantX no Claude Code, no escopo de usuário
 # (vale para qualquer pasta deste PC e não depende deste repositório). Chamado pelo configurar-mcp-blueplant.bat.
-#   1. acha o TMCPServerStdio.exe em C:\Program Files\Altus e C:\Program Files (x86)\Altus (o mais novo)
+#   1. acha o servidor em C:\Program Files\Altus e C:\Program Files (x86)\Altus (o mais novo):
+#        - BlueplantX 10.1.5 ou mais novo: RuntimeMCP.exe   (bp-10\net10.0), argumentos /ip1: /port1: /UserName: /Password:
+#        - versões anteriores:            TMCPServerStdio.exe (bp-10\net8.0), argumentos /Host: /Port: /UserName: /Password:
 #   2. confere o comando "claude"
 #   3. remove o registro "blueplantx" anterior e registra de novo
 #   4. mostra o "claude mcp get blueplantx"
 #
 # Parâmetros:
-#   -Caminho   caminho do TMCPServerStdio.exe (pula a busca)
+#   -Caminho   caminho do RuntimeMCP.exe ou do TMCPServerStdio.exe (pula a busca)
 #   -Host      padrão localhost
-#   -Porta     padrão 3101
+#   -Porta     padrão 3101 (perfil Production; o perfil Development usa 3201)
 #   -Usuario   padrão guest
 #   -Senha     padrão vazia (fica só na configuração do Claude Code do usuário, nunca no repositório)
 param(
@@ -21,6 +23,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $nome = 'blueplantx'
+$nomesExe = @('RuntimeMCP.exe', 'TMCPServerStdio.exe')
 
 function Escrever-Passo($texto) { Write-Host ''; Write-Host "== $texto" -ForegroundColor Cyan }
 function Escrever-Ok($texto) { Write-Host "   OK: $texto" -ForegroundColor Green }
@@ -33,8 +36,21 @@ function Ler-NumeroBp($arquivo) {
   return 0
 }
 
+# Versão do produto: o RuntimeMCP.exe tem versão 1.0.0.0 no arquivo, então usa a do BlueplantX.exe da instalação.
+function Ler-VersaoProduto($arquivo) {
+  $pasta = $arquivo.Directory
+  while ($pasta) {
+    $bx = Join-Path $pasta.FullName 'BlueplantX.exe'
+    if (Test-Path -LiteralPath $bx -PathType Leaf) {
+      try { return [version](Get-Item -LiteralPath $bx).VersionInfo.FileVersion } catch { break }
+    }
+    $pasta = $pasta.Parent
+  }
+  try { return [version]$arquivo.VersionInfo.FileVersion } catch { return [version]'0.0' }
+}
+
 # ---------------------------------------------------------------------------------------------------------------
-Escrever-Passo 'Servidor MCP do BlueplantX (TMCPServerStdio.exe)'
+Escrever-Passo 'Servidor MCP do Runtime do BlueplantX (RuntimeMCP.exe ou TMCPServerStdio.exe)'
 if ($Caminho) {
   if (-not (Test-Path -LiteralPath $Caminho -PathType Leaf)) {
     Escrever-Erro "arquivo não encontrado: $Caminho"
@@ -45,27 +61,37 @@ if ($Caminho) {
   $pastas = @('C:\Program Files\Altus', 'C:\Program Files (x86)\Altus') | Where-Object { Test-Path -LiteralPath $_ }
   $achados = @()
   foreach ($p in $pastas) {
-    $achados += @(Get-ChildItem -LiteralPath $p -Recurse -Filter 'TMCPServerStdio.exe' -File -ErrorAction SilentlyContinue)
+    foreach ($n in $nomesExe) {
+      $achados += @(Get-ChildItem -LiteralPath $p -Recurse -Filter $n -File -ErrorAction SilentlyContinue)
+    }
   }
   if ($achados.Count -eq 0) {
-    Escrever-Erro 'TMCPServerStdio.exe não encontrado em C:\Program Files\Altus nem em C:\Program Files (x86)\Altus.'
+    Escrever-Erro 'RuntimeMCP.exe / TMCPServerStdio.exe não encontrado em C:\Program Files\Altus nem em C:\Program Files (x86)\Altus.'
     Write-Host '   Instale o BlueplantX (ou espere a instalação terminar) e rode de novo,'
-    Write-Host '   ou informe o caminho: configurar-mcp-blueplant.bat -Caminho "C:\...\TMCPServerStdio.exe"'
+    Write-Host '   ou informe o caminho: configurar-mcp-blueplant.bat -Caminho "C:\...\RuntimeMCP.exe"'
     Write-Host '   Nada foi registrado.'
     exit 1
   }
-  # Mais novo: versão do arquivo, depois o número da pasta bp-NN, depois a data.
+  # Mais novo: versão do BlueplantX, depois o RuntimeMCP (servidor novo), depois a pasta bp-NN, depois a data.
   $ordenados = $achados | Sort-Object `
-    @{ Expression = { try { [version]$_.VersionInfo.FileVersion } catch { [version]'0.0' } }; Descending = $true },
+    @{ Expression = { Ler-VersaoProduto $_ }; Descending = $true },
+    @{ Expression = { $_.Name -eq 'RuntimeMCP.exe' }; Descending = $true },
     @{ Expression = { Ler-NumeroBp $_ }; Descending = $true },
     @{ Expression = { $_.LastWriteTime }; Descending = $true }
   if ($achados.Count -gt 1) {
     Escrever-Aviso "$($achados.Count) cópias encontradas; usando a mais nova:"
-    foreach ($a in $ordenados) { Write-Host "     $($a.FullName)  ($($a.VersionInfo.FileVersion))" }
+    foreach ($a in $ordenados) { Write-Host "     $($a.FullName)  (BlueplantX $(Ler-VersaoProduto $a))" }
   }
   $exe = $ordenados[0].FullName
 }
 Escrever-Ok $exe
+
+# Os argumentos mudaram no BlueplantX 10.1.5 (RuntimeMCP.exe).
+if ((Split-Path -Leaf $exe) -ieq 'RuntimeMCP.exe') {
+  $argsServidor = @("/ip1:$Servidor", "/port1:$Porta", "/UserName:$Usuario", "/Password:$Senha")
+} else {
+  $argsServidor = @("/Host:$Servidor", "/Port:$Porta", "/UserName:$Usuario", "/Password:$Senha")
+}
 
 # ---------------------------------------------------------------------------------------------------------------
 Escrever-Passo 'Claude Code (comando "claude")'
@@ -82,8 +108,7 @@ Escrever-Ok $claude.Source
 Escrever-Passo "Registro '$nome' no escopo de usuário"
 $ErrorActionPreference = 'Continue'
 & claude mcp remove $nome --scope user *> $null
-$argumentos = @('mcp', 'add', '--scope', 'user', $nome, '--', $exe,
-  "/Host:$Servidor", "/Port:$Porta", "/UserName:$Usuario", "/Password:$Senha")
+$argumentos = @('mcp', 'add', '--scope', 'user', $nome, '--', $exe) + $argsServidor
 & claude @argumentos
 if ($LASTEXITCODE -ne 0) {
   Escrever-Erro "o 'claude mcp add' falhou (código $LASTEXITCODE)."
@@ -93,12 +118,12 @@ Escrever-Ok "registrado (host $Servidor, porta $Porta, usuário $Usuario)"
 
 # ---------------------------------------------------------------------------------------------------------------
 Escrever-Passo "claude mcp get $nome"
-Write-Host '   (sem um projeto rodando no Runtime, o status aparece como falha; é normal)'
 & claude mcp get $nome
 
 Write-Host ''
 Write-Host 'Pronto. Para usar:' -ForegroundColor Green
 Write-Host '  1. Reinicie o Claude Code (feche e abra de novo).'
-Write-Host "  2. Deixe um projeto rodando no Runtime do BlueplantX (porta $Porta), com o usuário '$Usuario'"
-Write-Host '     tendo permissão de leitura. Sem o Runtime, o servidor não responde.'
+Write-Host "  2. Deixe o projeto rodando no Runtime do BlueplantX (porta $Porta = perfil Production; Development = 3201),"
+Write-Host "     com o usuário '$Usuario' tendo permissão de leitura."
+Write-Host '  3. No Claude Code, peça primeiro o runtime_connect (mostra o projeto, o perfil e os namespaces).'
 exit 0
