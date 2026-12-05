@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 import Fastify from 'fastify';
 import { criarBanco, criarTabelas, esperarBanco, registrarSistema, registrarTela, registrarTempoReal } from '@aupro/servidor';
 import { criarClienteGateway } from './cliente-gateway.ts';
-import { TABELAS_CONFIGURACAO, paraGateway } from './configuracao.ts';
+import { conexaoClpDoAmbiente } from '@aupro/contrato-clp';
+import { TABELAS_CONFIGURACAO, paraGateway, prepararConfiguracao } from './configuracao.ts';
 import { criarLeitorConfiguracao, registrarRotasAdministracao } from './administracao.ts';
 import { TABELAS_MES, atualizarEsquema } from './esquema.ts';
 import { Mes } from './nucleo.ts';
@@ -20,6 +21,10 @@ const banco = criarBanco({ usuario: 'mes', senha: 'mes', nome: 'mes' });
 await esperarBanco(banco);
 await criarTabelas(banco, [...TABELAS_CONFIGURACAO, ...TABELAS_MES]);
 await atualizarEsquema(banco);
+// conexão com o CLP de uma instalação nova: a CPU da bancada (CLP_* do ambiente mudam o padrão)
+const conexaoPadrao = conexaoClpDoAmbiente(process.env);
+const preparo = await prepararConfiguracao(banco, conexaoPadrao);
+if (preparo !== 'mantida') console.log(`MES: configuração ${preparo} com a conexão padrão (${conexaoPadrao.driver} ${conexaoPadrao.ip})`);
 
 const app = Fastify({ logger: { level: process.env.LOG ?? 'warn' } });
 const tempoReal = registrarTempoReal(app);
@@ -30,7 +35,7 @@ const mes = new Mes({ banco, gateway, tempoReal, configuracao: configuracao.ler 
 registrarRotasMes(app, mes);
 registrarRotasIntegracao(app, mes);
 registrarRotasAdministracao(app, {
-  banco, gateway, tempoReal, configuracao,
+  banco, gateway, tempoReal, configuracao, conexaoPadrao,
   reiniciar: () => mes.reiniciar(),
   aplicarNoGateway: (c) =>
     mes.exclusivo(async () => {

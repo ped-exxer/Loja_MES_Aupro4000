@@ -57,6 +57,14 @@ services:
       BANCO_USUARIO: mes
       BANCO_SENHA: mes
       BANCO_NOME: mes
+      # conexão com o CLP de uma instalação nova (vazio = CPU da bancada: s7, 10.0.100.20, rack 0, slot 1, DB 40 e 41).
+      # Depois de instalado, troca-se na tela de Configuração do MES (fica na base do MES).
+      CLP_DRIVER: ${CLP_DRIVER:-}
+      CLP_IP: ${CLP_IP:-}
+      CLP_RACK: ${CLP_RACK:-}
+      CLP_SLOT: ${CLP_SLOT:-}
+      CLP_DB_MES: ${CLP_DB_MES:-}
+      CLP_DB_PROCESSO: ${CLP_DB_PROCESSO:-}
     depends_on:
       banco: { condition: service_healthy }
       gateway: { condition: service_healthy }
@@ -68,14 +76,21 @@ services:
       start_period: 20s
     restart: unless-stopped
 
-  # Gateway: o único que fala com o CLP. Driver simulado (padrão) ou S7; o MES troca pela tela de Configuração.
+  # Gateway: o único que fala com o CLP. Driver s7 (CPU da bancada, padrão) ou simulado (aula sem a bancada); o MES
+  # manda a configuração dele (tela de Configuração) assim que conversa com o gateway.
   # Driver s7: o contêiner precisa alcançar o IP da CPU na porta 102. Se a rede bridge não tiver rota para a LAN
   # da bancada, use network_mode: host (docs/instalacao.md).
   gateway:
     build: { context: ., target: gateway }
     environment:
       PORTA: 4000
-      DRIVER: simulado
+      # só até o MES mandar a configuração dele
+      CLP_DRIVER: ${CLP_DRIVER:-}
+      CLP_IP: ${CLP_IP:-}
+      CLP_RACK: ${CLP_RACK:-}
+      CLP_SLOT: ${CLP_SLOT:-}
+      CLP_DB_MES: ${CLP_DB_MES:-}
+      CLP_DB_PROCESSO: ${CLP_DB_PROCESSO:-}
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4000/saude"]
       interval: 10s

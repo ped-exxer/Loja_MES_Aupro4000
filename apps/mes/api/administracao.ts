@@ -2,9 +2,11 @@
 // "Reiniciar a aula" inteira é da Loja: ela apaga os dados dela e chama o reiniciar daqui (o MES não chama a Loja).
 
 import type { FastifyInstance } from 'fastify';
+import type { ConexaoClp } from '@aupro/contrato-clp';
 import { objeto, type Banco } from '@aupro/servidor';
 import { ErroGateway, type ClienteGateway } from './cliente-gateway.ts';
 import {
+  PADRAO_SIMULADOR_E_PRAZO,
   lerConfiguracao,
   marcarInicioAula,
   paraGateway,
@@ -32,6 +34,8 @@ export function registrarRotasAdministracao(
     gateway: ClienteGateway;
     tempoReal: TempoReal;
     configuracao: ReturnType<typeof criarLeitorConfiguracao>;
+    /** Conexão padrão com o CLP desta instalação (a de fábrica, ou a das variáveis CLP_*). */
+    conexaoPadrao: ConexaoClp;
     reiniciar: () => Promise<void>;
     /**
      * Manda a configuração nova ao gateway e faz o despacho reconciliar com o CLP que está do outro lado agora.
@@ -41,6 +45,9 @@ export function registrarRotasAdministracao(
   },
 ): void {
   app.get('/api/admin/configuracao', async () => p.configuracao.ler());
+
+  /** O padrão da instalação, para o "Restaurar o padrão" da tela (não grava nada). */
+  app.get('/api/admin/configuracao/padrao', async () => ({ ...p.conexaoPadrao, ...PADRAO_SIMULADOR_E_PRAZO }));
 
   app.put('/api/admin/configuracao', async (req, reply) => {
     const v = validarConfiguracao(objeto(req.body));

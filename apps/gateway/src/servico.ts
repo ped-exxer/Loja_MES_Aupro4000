@@ -2,6 +2,7 @@
 
 import {
   AREA_ASSINATURA,
+  CONEXAO_CLP_PADRAO,
   AREA_ESCRITA,
   AREA_LEITURA,
   codificarEscrita,
@@ -27,15 +28,8 @@ export class ErroGateway extends Error {
   }
 }
 
-export const CONFIGURACAO_PADRAO: ConfiguracaoDriver = {
-  driver: 'simulado',
-  ip: '192.168.0.1',
-  rack: 0,
-  slot: 1,
-  numeroDb: 1,
-  numeroDbProcesso: null,
-  escalaSimulador: 20,
-};
+/** A CPU da bancada (padrão de fábrica do contrato); o MES manda a configuração dele assim que conversa com o gateway. */
+export const CONFIGURACAO_PADRAO: ConfiguracaoDriver = { ...CONEXAO_CLP_PADRAO, escalaSimulador: 20 };
 
 /** Só os testes mudam: tempos menores para não esperar segundos. */
 export type OpcoesServico = { esperaReconexaoMs?: number; s7?: OpcoesS7 };

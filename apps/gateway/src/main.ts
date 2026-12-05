@@ -8,15 +8,18 @@
 //   POST /simulador/falha     só no simulado: { falha: "nenhuma" | "congelar" | "abortar" | "alarme", alarme?: código }
 
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { conexaoClpDoAmbiente } from '@aupro/contrato-clp';
 import type { ConfiguracaoDriver } from './driver.ts';
 import { CONFIGURACAO_PADRAO, ErroGateway, Servico } from './servico.ts';
 import { FALHAS_SIMULADAS, alarmeSimulavel, type FalhaSimulada } from './simulado.ts';
 
 const PORTA = Number(process.env.PORTA ?? 4000);
 
+// até o MES mandar a configuração dele: a CPU da bancada (CLP_* do ambiente mudam o padrão; DRIVER, o nome antigo)
+const padrao = conexaoClpDoAmbiente({ CLP_DRIVER: process.env.DRIVER, ...process.env });
 const servico = new Servico({
   ...CONFIGURACAO_PADRAO,
-  driver: process.env.DRIVER === 's7' ? 's7' : 'simulado',
+  ...padrao,
   escalaSimulador: Number(process.env.ESCALA_SIMULADOR ?? CONFIGURACAO_PADRAO.escalaSimulador),
 });
 
@@ -50,10 +53,10 @@ function configuracaoDe(corpo: Record<string, unknown>): ConfiguracaoDriver {
   const numero = (v: unknown, padrao: number) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : padrao);
   return {
     driver: c.driver === 's7' ? 's7' : 'simulado',
-    ip: typeof c.ip === 'string' ? c.ip : CONFIGURACAO_PADRAO.ip,
-    rack: numero(c.rack, CONFIGURACAO_PADRAO.rack),
-    slot: numero(c.slot, CONFIGURACAO_PADRAO.slot),
-    numeroDb: numero(c.numeroDb, CONFIGURACAO_PADRAO.numeroDb),
+    ip: typeof c.ip === 'string' ? c.ip : padrao.ip,
+    rack: numero(c.rack, padrao.rack),
+    slot: numero(c.slot, padrao.slot),
+    numeroDb: numero(c.numeroDb, padrao.numeroDb),
     numeroDbProcesso: typeof c.numeroDbProcesso === 'number' ? c.numeroDbProcesso : null,
     escalaSimulador:
       typeof c.escalaSimulador === 'number' && c.escalaSimulador > 0 ? c.escalaSimulador : CONFIGURACAO_PADRAO.escalaSimulador,

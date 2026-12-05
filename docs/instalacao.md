@@ -195,10 +195,21 @@ Sem login e sem papel.
 
 **No MES → Configuração** (a bancada):
 
-- **Fábrica: Simulador** já vem ligado. Serve para aprender, demonstrar e testar sem a bancada. A velocidade
-  (padrão 20×) faz uma batelada de ~15 min durar menos de 1 min.
-- **Fábrica: Bancada (S7)**: informe o IP da CPU, rack 0 e slot 1, clique em **Procurar DBs pela assinatura** e
-  depois em **Salvar**. A caixa "Gateway" tem que mostrar "Gateway conectado" e "Assinatura do DB MES conferida".
+- **Fábrica: Bancada (S7)** já vem configurada com a CPU da bancada: IP **10.0.100.20**, rack 0, slot 1, DB MES
+  **40** e DB MB_Simulador **41**. A caixa "Gateway" tem que mostrar "Gateway conectado", "Assinatura do DB MES
+  conferida" e "CLP respondendo", e a linha "CPU 10.0.100.20 · rack 0 · slot 1 · DB MES 40 · DB MB_Simulador 41".
+- **Outro IP ou outros DBs:** troque o IP (e o rack/slot, se for o caso), clique em **Procurar DBs pela assinatura**
+  (preenche os números dos dois DBs) e depois em **Salvar**: grava na base do MES e o gateway troca na hora.
+  **Restaurar a conexão padrão** põe de volta no formulário a conexão de fábrica (vale depois de **Salvar**).
+- **Fábrica: Simulador**: para a aula sem a bancada (aprender, demonstrar, testar). A velocidade (padrão 20×) faz uma
+  batelada de ~15 min durar menos de 1 min. Escolha, **Salvar**; para voltar à bancada, escolha "Bancada (S7)" (ou
+  **Restaurar a conexão padrão**) e **Salvar**.
+- **Padrão de outra instalação** (outra bancada, outro IP): antes da **primeira** subida, defina no `.env` as
+  variáveis `CLP_DRIVER`, `CLP_IP`, `CLP_RACK`, `CLP_SLOT`, `CLP_DB_MES` e `CLP_DB_PROCESSO` (ver `.env.example`).
+  Elas só mudam o padrão: com a base do MES já criada, quem manda é a tela de Configuração.
+- **Instalação que já existia** (de antes de a bancada virar o padrão): na primeira partida da versão nova, o MES troca
+  sozinho a configuração que ainda estava no padrão antigo, nunca mexido (Simulador, 192.168.0.1, DB 1), para a
+  conexão com a CPU da bancada. Se alguém já tinha configurado outra coisa, fica como estava. Isso acontece uma vez só.
 - **Reiniciar o MES** apaga só as ordens e os registros do MES (os pedidos da Loja ficam sem produção).
 
 **Na Loja → Configuração**:
@@ -216,7 +227,7 @@ Veja [programa-clp.md](programa-clp.md). Em resumo:
   marcado, e a configuração de hardware carregada. Sem isso, toda leitura volta com o erro 16#8104.
 - O DB `MES` ([clp/MES.db](clp/MES.db)) importado, **sem** "Optimized block access".
 - Para o MES (e a vitrine) mostrarem temperatura e nível ao vivo, informe também o número do DB `MB_Simulador` (o
-  "Procurar" acha os dois).
+  "Procurar" acha os dois). Na CPU da bancada: DB `MES` = DB40 e DB `MB_Simulador` = DB41 (os padrões).
 
 > **Atenção (segurança):** com o PUT/GET ligado, **qualquer computador da rede** lê e escreve a memória do CLP.
 > Numa bancada de escola é aceitável, mas mantenha a bancada numa rede só do laboratório, sem acesso da internet.

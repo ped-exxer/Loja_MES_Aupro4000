@@ -22,9 +22,9 @@ aquecida, e o resultado volta como inspeção, certificado, fatura e indicadores
 1. No MES, abra **Configuração** e escolha a **Fábrica**:
    - **Simulador** (aula sem a bancada): ajuste a **Velocidade do simulador** (1 a 1000; com 20, uma batelada
      dura menos de 1 minuto) e clique em **Salvar**.
-   - **Bancada (S7)**: preencha **IP da CPU**, **Rack** 0 e **Slot** 1, clique em **Procurar DBs pela assinatura** e
-     depois em **Salvar**. O quadro **Gateway** tem de mostrar **Gateway conectado** e **Assinatura do DB MES
-     conferida**.
+   - **Bancada (S7)** (o padrão: CPU 10.0.100.20, rack 0, slot 1, DB 40 e 41): o quadro **Gateway** tem de mostrar
+     **Gateway conectado**, **Assinatura do DB MES conferida** e **CLP respondendo**. Outro IP: digite, clique em
+     **Procurar DBs pela assinatura** e em **Salvar**.
 2. Na Loja, abra **Configuração** e clique em **Reiniciar a aula**. Apaga os pedidos, as faturas e as ordens do MES
    e marca o início da aula para os indicadores. O catálogo e a configuração da bancada ficam.
 

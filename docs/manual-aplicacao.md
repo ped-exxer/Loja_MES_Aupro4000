@@ -73,18 +73,20 @@ Tudo roda num PC da escola, offline, por Docker Compose. Uma instalação atende
 
 Regra:
 
-A integração do CLP físico com o MES **ainda não está implementada** no projeto TIA da bancada. O PLC_1 não tem o
-DB `MES` nem o DB `MB_Simulador`, e o programa do CLP não tem a sequência da batelada nem o aperto de mão com o
-MES. Com a fábrica "Bancada (S7)", hoje, o MES não acha os DBs.
+O MES já vem ligado à CPU da bancada (fábrica "Bancada (S7)", 10.0.100.20): o PLC_1 tem o DB `MES` (DB40) e o DB
+`MB_Simulador` (DB41) com o PUT/GET liberado, e o MES lê os dois (estado, alarme, vida do CLP, variáveis de processo).
+O que falta é do programa do CLP: a sequência da batelada e o aperto de mão com o MES. Até lá, o CLP **não pega**
+pedidos: o MES escreve o pedido na área de escrita do DB `MES`, mas a OP não passa de "enviada".
 
 | Parte | Situação |
 |---|---|
 | Loja, MES, contrato entre eles, sequenciamento, qualidade, OEE | Funcionando, testados com o simulador (teste de ponta a ponta) |
-| Driver **simulado** do gateway (imita o programa do CLP) | Funcionando: é a fábrica padrão e a que se usa na aula sem bancada |
-| Driver **S7** do gateway (biblioteca `nodes7`) | Testado contra um **servidor S7 de teste** (uma imitação do protocolo, sem CPU). **Não testado numa CPU real** |
+| Driver **S7** do gateway (biblioteca `nodes7`) | A fábrica padrão: conecta à CPU da bancada (10.0.100.20), acha os DBs 40 e 41 pela assinatura e lê o DB `MES` e o `MB_Simulador`. Também testado contra um servidor S7 de teste |
+| Driver **simulado** do gateway (imita o programa do CLP) | Funcionando: selecionável na Configuração do MES para a aula sem bancada |
 | Layout do DB `MES` e fonte para o TIA (`docs/clp/MES.db`) | Pronto, gerado do contrato |
 | Programa do CLP da bancada (comandos, intertravamentos, PIDs, inversores, IHM, medidor de energia) | Escrito e compilado no projeto TIA; operação pela IHM. Em comissionamento (pendências no capítulo final) |
-| No CLP: DB `MES`, DB `MB_Simulador`, PUT/GET, sequência da batelada, aperto de mão | **Previsto, a implementar** (capítulo "O programa do CLP", seção "O que falta para ligar o CLP ao MES") |
+| No CLP: DB `MES` (DB40), DB `MB_Simulador` (DB41), PUT/GET | Carregados na CPU; o MES lê os dois |
+| No CLP: sequência da batelada, aperto de mão | **Previsto, a implementar** (capítulo "O programa do CLP", seção "O que falta para ligar o CLP ao MES") |
 | Simmaq 3DX como fábrica | Futuro, no projeto do Simmaq |
 
 ## Instalação em resumo
@@ -277,17 +279,25 @@ respondendo e sem estar com ela, **Registrar como abortada** resolve. É só reg
 
 | Campo | Para quê |
 |---|---|
-| **Fábrica** | **Simulador** (padrão) ou **Bancada (S7)** |
-| IP da CPU, Rack, Slot | Endereço da CPU S7-1200 (rack 0, slot 1) |
-| Número do DB MES | O DB com a assinatura do contrato (seção "O DB MES") |
-| Número do DB MB_Simulador | Opcional: de onde vêm as variáveis de processo ao vivo |
-| Velocidade do simulador | 1 a 1000 vezes mais rápido que a bancada (padrão 20) |
+| **Fábrica** | **Bancada (S7)** (padrão) ou **Simulador** (aula sem a bancada) |
+| IP da CPU, Rack, Slot | Endereço da CPU S7-1200: padrão 10.0.100.20, rack 0, slot 1 |
+| Número do DB MES | O DB com a assinatura do contrato (seção "O DB MES"): padrão 40 |
+| Número do DB MB_Simulador | De onde vêm as variáveis de processo ao vivo: padrão 41 (vazio = sem ele) |
+| Velocidade do simulador | 1 a 1000 vezes mais rápido que a bancada (padrão 20; só no Simulador) |
 | Margem de prazo em risco (min) | Usada no sequenciamento (padrão 5) |
 
-**Procurar DBs pela assinatura** varre os DBs 1 a 500 da CPU e acha os dois DBs; **Salvar** grava. O quadro
-**Gateway** tem de mostrar "Gateway conectado" e "Assinatura do DB MES conferida". **Reiniciar o MES** apaga só as
-ordens e os registros do MES (os pedidos da Loja ficam sem produção); para recomeçar a aula inteira, use "Reiniciar a
-aula" na Loja.
+Para trocar o IP: digite o novo, clique em **Procurar DBs pela assinatura** (preenche os dois DBs) e em **Salvar**,
+que grava na base do MES e troca a conexão do gateway na hora. **Restaurar a conexão padrão** põe a conexão de
+fábrica de volta no formulário (vale depois de **Salvar**). O quadro **Gateway** mostra a conexão em uso ("CPU
+10.0.100.20 · rack 0 · slot 1 · DB MES 40 · DB MB_Simulador 41") e tem de mostrar "Gateway conectado", "Assinatura
+do DB MES conferida" e "CLP respondendo" (o contador de vida do CLP andando). **Reiniciar o MES** apaga só as ordens
+e os registros do MES (os pedidos da Loja ficam sem produção); para recomeçar a aula inteira, use "Reiniciar a aula"
+na Loja.
+
+O padrão vale para a instalação nova; as variáveis `CLP_DRIVER`, `CLP_IP`, `CLP_RACK`, `CLP_SLOT`, `CLP_DB_MES` e
+`CLP_DB_PROCESSO` do `.env` mudam esse padrão (ver `.env.example`). Numa instalação que já existia, o MES troca uma
+vez só a configuração que ainda estava no padrão antigo (Simulador, 192.168.0.1, DB 1) para a da bancada; a que alguém
+já configurou fica como está.
 
 ## Comunicação entre a Loja e o MES
 
@@ -350,8 +360,8 @@ outro lado.
 
 | Driver | Quando usar | Situação |
 |---|---|---|
-| `simulado` | Aula sem bancada, demonstração, testes. Imita o programa do CLP descrito neste capítulo (`apps/gateway/src/simulado.ts`), inclusive rodadas, resfriamento, alarmes e falhas | Funcionando (padrão) |
-| `s7` | Bancada física: S7 PUT/GET pela biblioteca `nodes7` | Testado só contra o servidor S7 de teste (`apps/gateway/src/teste/servidor-s7.ts`). Falta a prova numa CPU |
+| `s7` | Bancada física: S7 PUT/GET pela biblioteca `nodes7` | Padrão. Conecta à CPU da bancada (10.0.100.20, DB40 e DB41) e lê; a escrita do pedido só terá efeito com a sequência da OP no CLP. Testado também contra o servidor S7 de teste (`apps/gateway/src/teste/servidor-s7.ts`) |
+| `simulado` | Aula sem bancada, demonstração, testes. Imita o programa do CLP descrito neste capítulo (`apps/gateway/src/simulado.ts`), inclusive rodadas, resfriamento, alarmes e falhas | Funcionando (selecionável) |
 | Simmaq 3DX | Bancada virtual: seria o mesmo driver `s7` apontado para o Simmaq | Futuro: o Simmaq ainda não expõe o DB `MES` |
 
 ### S7 PUT/GET: o que a CPU precisa
@@ -597,8 +607,8 @@ na 40063); 14–15 reservados.
    assinatura nos valores iniciais e os códigos de `Alarme` e `Resultado` nos comentários.
 3. O número do DB é livre (o TIA dá o próximo livre). Compile e carregue o PLC_1.
 4. Na CPU: **Permit access with PUT/GET communication from remote partner**, e carregue a configuração de hardware.
-5. No MES → Configuração: Fábrica **Bancada (S7)**, IP 10.0.100.20, rack 0, slot 1 → **Procurar DBs pela
-   assinatura** → **Salvar**.
+5. No MES → Configuração: Fábrica **Bancada (S7)**, IP 10.0.100.20, rack 0, slot 1 (o padrão) → **Procurar DBs
+   pela assinatura** (na bancada: DB40 e DB41) → **Salvar**.
 
 Como testar sem a Loja inteira (com o DB carregado): crie uma OP manual na Fila e veja `NumeroOp` e `SeqPedido` mudarem
 numa tabela de observação do TIA; escreva à mão em `EcoSeq` o valor de `SeqPedido` (a OP vai para "em produção");
@@ -859,8 +869,8 @@ Previsto, a implementar no projeto TIA (o responsável do projeto escreve; nada 
 
 | Pendência | Pergunta / o que fazer | Com quem |
 |---|---|---|
-| Integração do CLP com o MES | Implementar no PLC_1 o DB `MES`, o PUT/GET, a sequência da batelada, o aperto de mão, a vida e os alarmes (seção "O que falta para ligar o CLP ao MES") | Responsável pelo programa do CLP |
-| Prova do driver S7 numa CPU real | Conectar, achar o DB pela assinatura, ler e escrever na CPU da bancada; os códigos de erro do S7 (16#8104 e outros) vêm da literatura e não foram medidos | Responsável do projeto, na bancada |
+| Integração do CLP com o MES | O DB `MES` e o PUT/GET já estão na CPU; implementar no PLC_1 a sequência da batelada, o aperto de mão, a vida e os alarmes (seção "O que falta para ligar o CLP ao MES") | Responsável pelo programa do CLP |
+| Prova do driver S7 numa CPU real | Conectar, achar os DBs pela assinatura e ler já funcionam na CPU da bancada (DB40 e DB41); falta conferir o ciclo completo do pedido (depende da sequência da OP no CLP). Os códigos de erro do S7 (16#8104 e outros) vêm da literatura e não foram medidos | Responsável do projeto, na bancada |
 | Códigos de `Alarme` e `Resultado` | Confirmar a tabela proposta e quando cada alarme atua (limites do PTT-106, quando o LSL-101 é falha); a correspondência sugerida com o `DB_IHM.Alarme` também | Responsável pelo programa do CLP |
 | `MB_Simulador` no PLC_1 | Criar o DB e o `MB_SERVER`? Conferir as unidades do mapa (nível em %, vazão em m³/h) contra o que os Vivace publicam | Responsável pelo programa do CLP |
 | TE-105a e TE-105b trocados | No programa do CLP, o canal 1 do conversor X0.4 (`TT105a`) é a temperatura do **reservatório** e o canal 2 (`TT105b`) a do **TQ-02**; no P&ID e no contrato, TE-105a = TQ-02 e TE-105b = reservatório. Qual é a ligação real e qual nome vale? | Projetista da bancada / responsável pelo CLP |

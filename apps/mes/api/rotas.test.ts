@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import Fastify, { type FastifyInstance } from 'fastify';
-import { ALARME, tabelaAlarmes } from '@aupro/contrato-clp';
+import { ALARME, CONEXAO_CLP_PADRAO, tabelaAlarmes } from '@aupro/contrato-clp';
 import type { PedidoOrdem } from '@aupro/dominio';
 import { registrarRotasAdministracao } from './administracao.ts';
 import { validarConfiguracao, type Configuracao } from './configuracao.ts';
@@ -52,6 +52,7 @@ async function app(t: { after(fn: () => unknown): void }, emissao?: (p: PedidoOr
     gateway: { falhaSimulada: registrar('falhaSimulada', undefined) } as never,
     tempoReal: { publicar: () => undefined },
     configuracao: { ler: async () => CONFIGURACAO, invalidar: () => undefined },
+    conexaoPadrao: { ...CONEXAO_CLP_PADRAO, ip: '10.1.2.3' },
     reiniciar: registrar('reiniciar', undefined),
     aplicarNoGateway: registrar('aplicarNoGateway', undefined),
   });
@@ -210,6 +211,18 @@ test('rotas de administração com corpo vazio ou errado: 422, sem aplicar nada'
   assert.deepEqual(chamadas[1].argumentos, ['alarme', ALARME.emergencia]);
   await pedir('POST', '/api/admin/simulador/falha', { falha: 'alarme', alarme: '1' });
   assert.deepEqual(chamadas[2].argumentos, ['alarme', undefined]);
+});
+
+test('GET /api/admin/configuracao/padrao devolve o padrão da instalação, sem gravar', async (t) => {
+  const { pedir, chamadas } = await app(t);
+  const r = await pedir('GET', '/api/admin/configuracao/padrao');
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.corpo, {
+    driver: 's7', ip: '10.1.2.3', rack: 0, slot: 1, numeroDb: 40, numeroDbProcesso: 41, escalaSimulador: 20, margemPrazoMin: 5,
+  });
+  assert.equal(chamadas.length, 0);
+  // o padrão passa na validação da tela
+  assert.ok(validarConfiguracao(r.corpo).ok);
 });
 
 test('validarConfiguracao aceita a boa e devolve só os campos da configuração', () => {

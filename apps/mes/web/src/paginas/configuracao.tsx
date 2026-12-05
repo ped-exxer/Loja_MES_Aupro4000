@@ -4,8 +4,15 @@ import { useEffect, useState } from 'react';
 import { useIdioma } from '../i18n/index.ts';
 import { Aviso, Botao, Carregando, Cartao, Confirmacao, Entrada, FalhaAoCarregar, MensagemErro, Pagina, Selecao, Selo, api, erroDoCampo, numeroDe, useAcao, useDados } from '@aupro/interface';
 import type { Configuracao as TipoConfiguracao } from '@aupro/interface';
+import { useBancada } from '../bancada.ts';
 
-type SaudeGateway = { driver: string; conectado: boolean; assinaturaOk: boolean; erro: string | null };
+type SaudeGateway = {
+  driver: string;
+  conectado: boolean;
+  assinaturaOk: boolean;
+  erro: string | null;
+  config?: { ip: string; rack: number; slot: number; numeroDb: number; numeroDbProcesso: number | null };
+};
 
 /** Os campos ficam como texto (o que a pessoa digitou); viram número só ao salvar. */
 type Form = { driver: TipoConfiguracao['driver']; ip: string; rack: string; slot: string; numeroDb: string; numeroDbProcesso: string; escalaSimulador: string; margemPrazoMin: string };
@@ -44,6 +51,7 @@ export function Configuracao() {
   const reinicio = useAcao();
   const [achados, setAchados] = useState<{ mes: number | null; processo: number | null } | null>(null);
   const [confirmando, setConfirmando] = useState(false);
+  const { bancada } = useBancada();
 
   useEffect(() => {
     // só na primeira carga: uma recarga (aviso do servidor, conexão que voltou) não apaga o que está sendo digitado
@@ -81,7 +89,19 @@ export function Configuracao() {
       setForm((f) => f && { ...f, numeroDb: r.mes === null ? f.numeroDb : String(r.mes), numeroDbProcesso: r.processo === null ? f.numeroDbProcesso : String(r.processo) });
     });
 
+  /** Volta a conexão com o CLP do formulário ao padrão da instalação (CPU da bancada); só vale depois de salvar. */
+  const restaurar = () =>
+    acao.executar('restaurar', async () => {
+      const p = await api<Omit<TipoConfiguracao, 'inicioAula'>>('/api/admin/configuracao/padrao');
+      setAchados(null);
+      const d = formDe({ ...p, inicioAula: 0 });
+      // só a conexão com o CLP: a escala do simulador e a margem de prazo ficam como estão
+      setForm((f) => f && { ...d, escalaSimulador: f.escalaSimulador, margemPrazoMin: f.margemPrazoMin });
+      return t.configuracao.restaurado;
+    });
+
   const s7 = form.driver === 's7';
+  const g = gateway.dados;
   return (
     <Pagina titulo={t.configuracao.titulo} subtitulo={t.configuracao.texto}>
       <Cartao>
@@ -126,19 +146,29 @@ export function Configuracao() {
                 {t.configuracao.procurar}
               </Botao>
             )}
+            <Botao icone="repetir" ocupado={acao.ocupado === 'restaurar'} onClick={restaurar}>
+              {t.configuracao.restaurar}
+            </Botao>
           </div>
         </form>
       </Cartao>
 
       <Cartao titulo={t.configuracao.gateway}>
-        {gateway.dados && !gateway.erro ? (
+        {g && !gateway.erro ? (
           <div className="linha">
-            <Selo tom={gateway.dados.conectado ? 'ok' : 'ruim'}>{gateway.dados.conectado ? t.bancada.conectado : t.bancada.desconectado}</Selo>
-            {gateway.dados.conectado && (
-              <Selo tom={gateway.dados.assinaturaOk ? 'ok' : 'ruim'}>{gateway.dados.assinaturaOk ? t.configuracao.assinaturaOk : t.configuracao.assinaturaRuim}</Selo>
+            <Selo tom={g.conectado ? 'ok' : 'ruim'}>{g.conectado ? t.bancada.conectado : t.bancada.desconectado}</Selo>
+            {g.conectado && <Selo tom={g.assinaturaOk ? 'ok' : 'ruim'}>{g.assinaturaOk ? t.configuracao.assinaturaOk : t.configuracao.assinaturaRuim}</Selo>}
+            {g.conectado && g.assinaturaOk && bancada && (
+              <Selo tom={bancada.clpVivo ? 'ok' : 'ruim'}>{bancada.clpVivo ? t.bancada.clpVivo : t.bancada.clpParado}</Selo>
             )}
-            <Selo tom="neutro">{t.bancada.drivers[gateway.dados.driver] ?? gateway.dados.driver}</Selo>
-            {gateway.dados.erro && <span className="suave pequeno">{gateway.dados.erro}</span>}
+            <Selo tom="neutro">{t.bancada.drivers[g.driver] ?? g.driver}</Selo>
+            {g.driver === 's7' && g.config && (
+              <span className="suave pequeno">
+                {t.configuracao.conectandoEm} {g.config.ip} · rack {g.config.rack} · slot {g.config.slot} · DB MES {g.config.numeroDb}
+                {g.config.numeroDbProcesso === null ? '' : ` · DB MB_Simulador ${g.config.numeroDbProcesso}`}
+              </span>
+            )}
+            {g.erro && <span className="suave pequeno">{g.erro}</span>}
           </div>
         ) : gateway.erro ? (
           <MensagemErro erro={gateway.erro} />
