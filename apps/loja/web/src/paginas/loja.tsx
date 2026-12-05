@@ -1,5 +1,6 @@
 // Acompanhamento ao vivo do pedido e certificado da batelada. A vitrine (o pedido em passos) fica em vitrine.tsx.
 
+import { PASSOS_ACOMPANHAMENTO, passoDoAndamento } from '@aupro/dominio';
 import { useIdioma } from '../i18n/index.ts';
 import {
   Aviso, Botao, COR_NIVEL, COR_TEMPERATURA, Carregando, Cartao, ErroApi, FalhaAoCarregar, Grafico, Icone,
@@ -54,13 +55,10 @@ function ItemAcompanhado({ item, semMes }: { item: ItemPedido; semMes: boolean }
   const estado = p?.estado ?? null;
   const processo = p?.processo ?? null;
 
-  const ordem = ['fila', 'producao', 'inspecao', 'pronto'] as const;
-  // em que passo o item está; os estados que encerram sem aprovar marcam de vermelho o passo onde pararam
-  const atual =
-    estado === null || estado === 'na_fila' || estado === 'enviada' || estado === 'cancelada' || estado === 'recusada' ? 0
-    : estado === 'em_producao' || estado === 'comunicacao_perdida' || estado === 'abortada' ? 1
-    : estado === 'produzida' ? 2
-    : 3;
+  const ordem = PASSOS_ACOMPANHAMENTO;
+  // em que passo o item está; os estados que encerram sem aprovar marcam de vermelho o passo onde pararam, e a
+  // comunicação perdida fica no passo de antes da queda (só disponível ao CLP = na fila)
+  const atual = estado === null ? 0 : ordem.indexOf(passoDoAndamento(estado, p?.antesDaQueda));
   const falhou = estado !== null && estado !== 'aprovada' && ESTADOS_FINAIS.includes(estado);
   const aprovado = estado === 'aprovada';
   const apoio = (i: number): string | null => {

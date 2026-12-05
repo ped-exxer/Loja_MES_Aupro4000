@@ -3,7 +3,7 @@
 // a Loja fica sabendo das mudanças pelo feed (`Mudancas`), consultado a cada segundo.
 
 import type { AvaliacaoQualidade } from './qualidade.ts';
-import type { EstadoOp, SituacaoOp } from './ordem-producao.ts';
+import type { EstadoComCLP, EstadoOp, SituacaoOp } from './ordem-producao.ts';
 import type { Receita, Tolerancias } from './receita.ts';
 
 /** Prefixo da origem de uma OP emitida pela Loja: `loja:item:<id do item do pedido>`. */
@@ -96,7 +96,48 @@ export type Andamento = {
   batelada: Batelada | null;
   /** Código de `Resultado` com que o CLP recusou a OP (tabela RECUSA do contrato do CLP); null se não recusou. */
   recusa: number | null;
+  /**
+   * Só em "comunicação perdida": o estado em que a OP estava quando a comunicação caiu (`enviada` = disponível ao
+   * CLP, ainda sem o eco; `em_producao` = o CLP já tinha recebido). null nos outros estados. Opcional: um MES de
+   * antes deste campo não o manda.
+   */
+  antesDaQueda?: EstadoComCLP | null;
 };
+
+/** O `antesDaQueda` do andamento, a partir da situação da OP no MES. */
+export function antesDaQuedaDe(situacao: SituacaoOp): EstadoComCLP | null {
+  return situacao.estado === 'comunicacao_perdida' ? situacao.antesDaQueda : null;
+}
+
+/** Os passos do acompanhamento do pedido na Loja. */
+export const PASSOS_ACOMPANHAMENTO = ['fila', 'producao', 'inspecao', 'pronto'] as const;
+export type PassoAcompanhamento = (typeof PASSOS_ACOMPANHAMENTO)[number];
+
+/**
+ * Em que passo do acompanhamento da Loja a OP está. Os estados que encerram sem aprovar ficam no passo onde
+ * pararam. "Comunicação perdida" fica no passo do estado de antes da queda: a OP só disponível ao CLP (`enviada`,
+ * sem o eco) continua na fila; só a que o CLP já tinha recebido está em produção. Sem `antesDaQueda` (MES de antes
+ * do campo), supõe produção.
+ */
+export function passoDoAndamento(estado: EstadoOp, antesDaQueda?: EstadoComCLP | null): PassoAcompanhamento {
+  switch (estado) {
+    case 'na_fila':
+    case 'enviada':
+    case 'cancelada':
+    case 'recusada':
+      return 'fila';
+    case 'comunicacao_perdida':
+      return antesDaQueda === 'enviada' ? 'fila' : 'producao';
+    case 'em_producao':
+    case 'abortada':
+      return 'producao';
+    case 'produzida':
+      return 'inspecao';
+    case 'aprovada':
+    case 'reprovada':
+      return 'pronto';
+  }
+}
 
 /** GET /api/ordens/:numero: rastreabilidade completa (certificado). */
 export type Dossie = {

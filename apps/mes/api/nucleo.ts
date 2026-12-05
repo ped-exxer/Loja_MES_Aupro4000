@@ -3,6 +3,7 @@
 // mudanças (mes_mudanca), que a Loja consulta: o MES não conhece a Loja.
 
 import {
+  antesDaQuedaDe,
   avaliarQualidade,
   ORIGEM_MANUAL,
   calcularOee,
@@ -280,6 +281,7 @@ export class Mes {
         processo: produzindo ? bancada.processo : null,
         batelada: bateladas.get(o.numero) ?? null,
         recusa: o.recusa,
+        antesDaQueda: antesDaQuedaDe(o.situacao),
       };
     });
   }

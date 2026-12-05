@@ -139,6 +139,8 @@ unidades e abre a revisão.
 A página do pedido mostra cada item em **Na fila → Em produção → Inspeção → Aprovado**, com a posição na fila, a
 previsão, a etapa da batelada (pressurizando, aquecendo, resfriando, envasando, aguardando, devolvendo) e a
 temperatura e o volume **ao vivo**. A tela pergunta à Loja a cada 2 s, e a Loja pergunta o andamento ao MES.
+Se a comunicação com o CLP cai, o item mostra "Comunicação perdida" no passo em que estava: **Na fila** se a OP
+só estava disponível ao CLP (ele ainda não a tinha pegado), **Em produção** se o CLP já a tinha recebido.
 
 ### Pedidos e faturas
 
@@ -312,7 +314,7 @@ MES por este mesmo contrato.
 | `POST /api/ordens` | `{ ordens: [{ origem, receita, tolerancias, prazo?, autor?, substitui? }] }` → `201 { numeros }` (`200` se todas já existiam); `422` com os erros por campo; `409 ordem_ativa` | Emitir as OPs de um pedido, todas ou nenhuma (uma transação no MES) |
 | `POST /api/ordens/:numero/cancelar` | → `{ resultado: 'cancelada' \| 'pendente' }`; `409` se não pode | Cancelar (na fila: na hora; disponível ao CLP: depois da retirada) |
 | `POST /api/ordens/prazos` | `{ receitas }` → `{ prazos }` | Previsão de entrega de cada receita, somando a fila da frente |
-| `GET /api/ordens/andamento?numeros=1,2` | → `[{ numero, estado, prazo, posicaoFila, fimEstimado, etapa, processo, batelada, recusa }]` | Acompanhamento; `etapa` e `processo` (ao vivo) só da OP em produção |
+| `GET /api/ordens/andamento?numeros=1,2` | → `[{ numero, estado, prazo, posicaoFila, fimEstimado, etapa, processo, batelada, recusa, antesDaQueda }]` | Acompanhamento; `etapa` e `processo` (ao vivo) só da OP em produção; `antesDaQueda` = em comunicação perdida, o estado de antes da queda (`enviada` fica na fila, `em_producao` em produção) |
 | `GET /api/ordens/:numero` | → dossiê (`ordem, batelada, avaliacao, inspecao, leituras, eventos`) ou `404` | Certificado |
 | `GET /api/ordens/mudancas?desde=<cursor>` | → `{ mudancas: [{ id, numero, origem, estado, horario }], ultimo }` | Feed de mudanças |
 | `POST /api/admin/reiniciar` | → `{ ok }` | "Reiniciar a aula" |
