@@ -56,6 +56,15 @@ export function alarmeAtivoDe(ultimo: { tipo: string; detalhe: string | null } |
   return Number.isInteger(codigo) ? codigo : ALARME.nenhum;
 }
 
+/**
+ * O gateway está sem responder há TEMPO_VIDA_MS (ROTEIRO 6.4, item 6)? Conta desde a última leitura boa, e não
+ * do começo do ciclo que falhou: cada tentativa leva até o tempo-limite do pedido (segundos), e contar do começo
+ * do ciclo dava a queda só uns 10 s depois. Sem leitura boa ainda (o MES acabou de subir), conta da primeira falha.
+ */
+export function gatewaySemResposta(ultimaResposta: number | null, primeiraFalha: number, agora: number): boolean {
+  return agora - (ultimaResposta ?? primeiraFalha) >= TEMPO_VIDA_MS;
+}
+
 export type EstadoBancada = {
   /** O gateway respondeu no último ciclo. */
   conectado: boolean;
@@ -85,6 +94,8 @@ export class Despachante {
   private ultimaVidaClp: number | null = null;
   private ultimaMudancaVida = 0;
   private semRespostaDesde: number | null = null;
+  /** Quando o gateway respondeu uma leitura pela última vez. */
+  private ultimaResposta: number | null = null;
   private caiu = false;
   private ultimaAmostra = 0;
   private ultimaConfereGateway = 0;
@@ -208,10 +219,11 @@ export class Despachante {
       this.bancada = { ...this.bancada, conectado: false, clpVivo: false, erro: mensagem, driver: cfg.driver, atualizadoEm: agora };
       this.aperto = null;
       this.semRespostaDesde ??= agora;
-      if (agora - this.semRespostaDesde >= TEMPO_VIDA_MS) await this.marcarQueda(mensagem);
+      if (gatewaySemResposta(this.ultimaResposta, this.semRespostaDesde, Date.now())) await this.marcarQueda(mensagem);
       return;
     }
     this.semRespostaDesde = null;
+    this.ultimaResposta = Date.now();
     this.ultimaLeitura = r;
 
     if (r.leitura.VidaClp !== this.ultimaVidaClp) {

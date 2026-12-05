@@ -4,11 +4,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import Fastify, { type FastifyInstance } from 'fastify';
-import { ALARME, CONEXAO_CLP_PADRAO, tabelaAlarmes } from '@aupro/contrato-clp';
+import { ALARME, CONEXAO_CLP_PADRAO, TEMPO_VIDA_MS, tabelaAlarmes } from '@aupro/contrato-clp';
 import type { PedidoOrdem } from '@aupro/dominio';
 import { registrarRotasAdministracao } from './administracao.ts';
 import { validarConfiguracao, type Configuracao } from './configuracao.ts';
-import { alarmeAtivoDe, eventosDeAlarme } from './despacho.ts';
+import { alarmeAtivoDe, eventosDeAlarme, gatewaySemResposta } from './despacho.ts';
 import { MOTIVOS_PARADA, MOTIVO_DO_ALARME } from './esquema.ts';
 import { registrarRotasIntegracao } from './integracao.ts';
 import type { Mes, ResultadoEmissao } from './nucleo.ts';
@@ -264,4 +264,13 @@ test('alarmeAtivoDe: o MES que sobe com um alarme já registrado não o registra
   // o alarme continua ativo depois de o MES reiniciar: nada a registrar; se passou enquanto o MES estava fora, só o fim
   assert.deepEqual(eventosDeAlarme(alarmeAtivoDe({ tipo: 'alarme', detalhe: 'Alarme 2' }), 2), []);
   assert.deepEqual(eventosDeAlarme(alarmeAtivoDe({ tipo: 'alarme', detalhe: 'Alarme 2' }), 0), [{ tipo: 'alarme_fim', detalhe: 'Alarme 2' }]);
+});
+
+test('gatewaySemResposta: a queda conta da última leitura boa, não do começo do ciclo que falhou', () => {
+  // última leitura boa em 0; o ciclo que começou em 500 levou 4,5 s até o tempo-limite (5000): já são 5 s sem resposta
+  assert.equal(gatewaySemResposta(0, 500, TEMPO_VIDA_MS), true);
+  assert.equal(gatewaySemResposta(0, 500, TEMPO_VIDA_MS - 1), false);
+  // o MES acabou de subir e nunca leu: conta da primeira falha
+  assert.equal(gatewaySemResposta(null, 1000, 1000 + TEMPO_VIDA_MS - 1), false);
+  assert.equal(gatewaySemResposta(null, 1000, 1000 + TEMPO_VIDA_MS), true);
 });
