@@ -1,0 +1,389 @@
+{
+  "success": true,
+  "tableType": "DisplaysList",
+  "detail": "full",
+  "count": 1,
+  "data": {
+    "ObjectIdentification": {
+      "TableType": "DisplaysList",
+      "SolutionName": "AUPRO4000_Supervisorio"
+    },
+    "ExportMetadata": {
+      "ExportDate": "2026-12-05T11:33:21.5075374-03:00",
+      "ExportUser": "MCP",
+      "ExportProduct": "Blueplant",
+      "ExportProductVersion": "bp-10.1.5.2120",
+      "ExportFormat": "1.1"
+    },
+    "Data": [
+      {
+        "Name": "Header",
+        "Engine": "Portable",
+        "PanelType": "Canvas",
+        "DisplayMode": "Page",
+        "Navigate": false,
+        "Size": "1366 x 48",
+        "OnResize": "Responsive",
+        "Category": "MCP; ",
+        "Description": "Cabeçalho comum com navegação e estado",
+        "LockedHeight": true,
+        "Elements": [
+          {
+            "Type": "Rectangle",
+            "Uid": "0",
+            "Left": 0,
+            "Top": 0,
+            "Fill": "theme:PanelBackground",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 1366,
+            "Height": 48,
+            "IsWidthAlign": true
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "1",
+            "Left": 12,
+            "Top": 6,
+            "LinkedValue": "AUPRO4000",
+            "FontWeight": "Bold",
+            "FontSize": 17,
+            "Foreground": "theme:TextAccentForeground",
+            "Width": 250,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "2",
+            "Left": 12,
+            "Top": 27,
+            "LinkedValue": "Supervisório da bancada didática",
+            "FontSize": 11,
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 250,
+            "Height": 16
+          },
+          {
+            "Type": "Button",
+            "Uid": "3",
+            "Left": 262,
+            "Top": 7,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "OpenDisplay",
+                  "ObjectLink": "MainPage"
+                }
+              }
+            ],
+            "LabelLink": "Visão geral",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "FontSize": 13,
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 118,
+            "Height": 34,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "4",
+            "Left": 386,
+            "Top": 7,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "OpenDisplay",
+                  "ObjectLink": "Malhas_PID"
+                }
+              }
+            ],
+            "LabelLink": "Malhas PID",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "FontSize": 13,
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 118,
+            "Height": 34,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "5",
+            "Left": 510,
+            "Top": 7,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "OpenDisplay",
+                  "ObjectLink": "Tendencias"
+                }
+              }
+            ],
+            "LabelLink": "Tendências",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "FontSize": 13,
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 118,
+            "Height": 34,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "6",
+            "Left": 634,
+            "Top": 7,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "OpenDisplay",
+                  "ObjectLink": "Acionamentos"
+                }
+              }
+            ],
+            "LabelLink": "Acionamentos",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "FontSize": 13,
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 118,
+            "Height": 34,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "7",
+            "Left": 758,
+            "Top": 7,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "OpenDisplay",
+                  "ObjectLink": "Energia"
+                }
+              }
+            ],
+            "LabelLink": "Energia",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "FontSize": 13,
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 118,
+            "Height": 34,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "8",
+            "Left": 882,
+            "Top": 7,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "OpenDisplay",
+                  "ObjectLink": "Alarmes"
+                }
+              }
+            ],
+            "LabelLink": "Alarmes",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "FontSize": 13,
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 118,
+            "Height": 34,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "9",
+            "Left": 1014,
+            "Top": 17,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Com/ComunicacaoOK",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFEF4444"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FFEF4444",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14,
+            "IsLeftAlign": true
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "10",
+            "Left": 1034,
+            "Top": 14,
+            "LinkedValue": "CLP",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "Width": 90,
+            "Height": 20,
+            "IsLeftAlign": true,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "11",
+            "Left": 1072,
+            "Top": 14,
+            "Dynamics": [
+              {
+                "Type": "TextColorDynamic",
+                "LinkedValue": "@Alarm.TotalCount",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF22C55E"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FFEF4444"
+                  }
+                ]
+              }
+            ],
+            "LinkedValue": "Alarmes: {@Alarm.TotalCount}",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "Width": 120,
+            "Height": 20,
+            "IsLeftAlign": true,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "12",
+            "Left": 1194,
+            "Top": 14,
+            "Dynamics": [
+              {
+                "Type": "TextColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Modo_Automatico",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFF59E0B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "LinkedValue": "{@Tag.Bancada/Status/ModoTexto}",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "Width": 100,
+            "Height": 20,
+            "IsLeftAlign": true,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "13",
+            "Left": 1296,
+            "Top": 6,
+            "LinkedValue": "{@Client.Time}",
+            "FontWeight": "Bold",
+            "Width": 70,
+            "Height": 18,
+            "IsLeftAlign": true,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "14",
+            "Left": 1296,
+            "Top": 25,
+            "LinkedValue": "{@Client.Date}",
+            "FontSize": 10,
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 70,
+            "Height": 18,
+            "IsLeftAlign": true
+          }
+        ],
+        "IsOpenInterval": 100,
+        "Contents": "VBdotNet\r\nPublic Sub DisplayOpening()\r\n\t' Add your code here\r\n\r\nEnd Sub\r\n\r\nPublic Sub DisplayIsOpen()\r\n\t' Add your code here \r\n\r\nEnd Sub\r\n\r\nPublic Sub DisplayClosing()\r\n\t' Add your code here\r\n\r\nEnd Sub\r\n\r\n'This method is only called on Dialog displays\r\nPublic Function DialogOnOK() As Boolean\r\n\t' Add your code here\r\n\r\n\tReturn True\r\nEnd Function\r\n\r\n#If HTML5_BROWSER\r\n\r\n' This callback is called only when running in Web Client\r\nPublic Async Function BlazorControlLoaded(ByVal control As TBlazorControl) As Task\r\n\t' Add your code here\r\n\t\r\nEnd Function\r\n\r\n#End If"
+      }
+    ],
+    "currentTab": "List",
+    "pageDescription": "All display pages in the solution — Canvas for pixel-perfect layouts or Dashboard for responsive grid-based UIs."
+  },
+  "codeBehindIdioms": {
+    "codeBodySkeleton": "Contents is the BODY ONLY — never a class, namespace, or using/Imports declaration. The compiler wraps your body in a generated class at compile time. ScriptsTasks: raw method-body statements (int x = 5; @Tag.Total = x;). ScriptsClasses (ClassContent=Methods, default): method members only ('public static int Add(int a, int b) { return a + b; }') — no surrounding class. ScriptsClasses (ClassContent=Namespace): the ONE mode that accepts a full 'namespace X { public class Y { ... } }' declaration. DisplaysList / DisplaysSymbols: same body-only rule — Contents holds members of the generated Display class (lifecycle methods + click handlers). ScriptsExpressions.Expression: a single VB.NET EXPRESSION (not a statement), no semicolon, no return keyword — the value of the expression is assigned to ObjectName. For 'using' (C#) / 'Imports' (VB.NET), use the NamespaceDeclarations field instead — semicolon-separated (e.g., 'System.Linq;System.Text'). Putting 'public void Foo() { ... }' inside Contents fails with the misleading CS0106 'modifier public is not valid for this item' (the wrapper rejecting nested methods); the fix is to remove the wrapper, not the modifier.",
+    "displayLifecycle": "Display CodeBehind lifecycle methods — write each as a member of Contents with the EXACT signature shown (no parameters, void return). 'this' inside any of these is the Display instance (the wrapper exposes 'public TDisplayControl CurrentDisplay'). void DisplayOpening() — runs once before the page becomes visible (init / pre-load). void DisplayIsOpen() — runs periodically while the page is open (interval = IsOpenInterval ms, default 1000). void DisplayClosing() — runs once when the page is being closed (cleanup / save). void DialogOnOK() — Dialog-mode pages only; fires on the Dialog OK button. Element click / value-change handlers: declare them as 'public void <MethodName>()' members in Contents, then wire from the element via ActionDynamic { ActionType: 'RunScript', ObjectLink: '<MethodName>' }. Reach controls placed on the display via 'this.CurrentDisplay.GetControl(\"<Uid>\") as <TControlClass>' — controls are NOT auto-exposed by Name (see DisplaysList.CommonMistakes['CodeBehind control-by-name']).",
+    "compileSubsetRules": "Platform scripting is a .NET SUBSET — five constraints that fail at compile or behave differently than textbook .NET: (1) 'dynamic' is NOT supported — the compiler treats it as 'object' and rejects member access. Always use explicit 'as <FullyQualifiedType>' casts (see iteratingRuntimeLists for the canonical ListObj pattern). (2) @ prefix is MANDATORY in code for FX runtime objects (@Tag, @Server, @Info, @Alarm, @Client, @Security, @Display, @Script, @Dataset, @Historian, @Report, @Device); without @ the compiler treats the identifier as a local variable. (3) Tag default property = Value. '@Tag.X = 5' writes the value; '@Tag.X = @Tag.Y' COPIES the current value (NOT a reference). Other namespaces require explicit property names — there is no default property outside Tag. (4) Inside Contents do NOT add 'using' / 'Imports' / 'namespace' declarations — use the NamespaceDeclarations field for usings, and let the compiler generate the wrapping class. (5) async/await: supported in CodeBehind handlers and ScriptsTasks; inside ScriptsExpressions use synchronous expressions only.",
+    "browserNavigation": "@Client.OpenWebUrl(url) is the canonical browser-navigation API. Pass an absolute URL ('http://host:port/path?q=v') or a relative URL ('/reports/daily'). HTML5/OpenSilver opens the URL via window.open (new tab); WPF Smart Client launches via Process.Start. The runtime lowercases the URL and (for relative URLs not starting with http: / https:) prepends the FX docs base — pass absolute URLs when case or path matters. For internal FX displays use @Client.OpenDisplay instead — same-frame navigation, no browser hop. NEVER use OpenWebUrl to start an identity-provider sign-in: call @Client.LogOnSSOAsync(providerName) instead. A hand-written '/oidc/start' link is rejected with HTTP 400 — it cannot bind the one-time sign-in token to this client, and OpenWebUrl would also lowercase the provider name and open a new tab, both fatal to the flow (TDEV-2008).",
+    "displayNavigation": "@Client.OpenDisplay(\"DisplayName\") opens an FX display in the current client session. Variants: OpenDisplayAtPanel(name, panel), OpenDisplayAtIndex(name, index), OpenLayout(layoutName), OpenLayout(layoutName, initialDisplay), OpenPreviousPage(). Use these for FX-internal navigation; OpenWebUrl is for external URLs or browser-level redirects.",
+    "iteratingRuntimeLists": "Runtime collections like @Security.IdentityProviders, @Security.User, @Alarm.Group are typed ListObj<T>. Iterate with foreach + cast each item to its row type via 'as T.Modules.<Module>.<RowClass>' — the full namespace is required because Display/Script CodeBehind compiles without 'using T.Modules.*'. Pattern:\n  foreach (var item in @Security.IdentityProviders) {\n      var idp = item as T.Modules.Security.SecurityIdentityProvider;\n      if (idp == null) continue;\n      if (idp.Active && idp.AuthType == eIdentityProviderAuthType.OIDC) {\n          /* use idp.Name, idp.Authority, idp.ClientId, etc. */\n      }\n  }\nAlways null-check the 'as' cast.",
+    "directLookup": "Direct lookup by name returns the typed row: @Security.IdentityProviders[\"Keycloak\"].Authority, @Security.User[\"Operator1\"].UserPermission, @Alarm.Group[\"Critical\"].ActiveCount. Returns null when the named row does not exist — null-check before accessing properties.",
+    "rowClassNamespaces": "Row classes live under T.Modules.<Module>: T.Modules.Security.SecurityIdentityProvider, T.Modules.Security.SecurityUser, T.Modules.Alarm.AlarmGroup, T.Modules.Alarm.AlarmItem, T.Modules.Device.DeviceChannel, T.Modules.Historian.HistorianTag, T.Modules.Dataset.DatasetQuery, T.Modules.Display.Display, etc. Use the full namespace in 'as' casts — Display/Script CodeBehind compiles without 'using T.Modules.*' by default.",
+    "queryParams": "Read the browser query string from CodeBehind via @Client.QueryParams[\"keyName\"] (case-sensitive key, returns null when missing). Used by the OIDC return-trip: @Client.QueryParams[\"identityToken\"] redeems via @Security.LogOnWithTokenAsync(providerName, identityToken).",
+    "logonAuth": "Password login: @Client.LogOnAsync(user, password) returns Task<int> (eSecurityErrors). Token / OIDC login: @Security.LogOnWithTokenAsync(providerName, identityToken) returns Task<LogOnTokenResult> — JWTs MUST go through this path, never @Security.LogOn (the password slot is encrypted via TPassword.EncryptPassword and mangles tokens). Guest / log-off: @Client.LogOnGuestAsync(). No separate LogOff method exists — switch to Guest is the FX log-off semantic."
+  },
+  "callNumber": 8,
+  "responseChars": 19551
+}

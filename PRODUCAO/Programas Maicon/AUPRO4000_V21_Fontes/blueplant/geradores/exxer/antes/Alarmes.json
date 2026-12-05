@@ -1,0 +1,634 @@
+{
+  "success": true,
+  "tableType": "DisplaysList",
+  "detail": "full",
+  "count": 1,
+  "data": {
+    "ObjectIdentification": {
+      "TableType": "DisplaysList",
+      "SolutionName": "AUPRO4000_Supervisorio"
+    },
+    "ExportMetadata": {
+      "ExportDate": "2026-12-05T11:33:21.2522369-03:00",
+      "ExportUser": "MCP",
+      "ExportProduct": "Blueplant",
+      "ExportProductVersion": "bp-10.1.5.2120",
+      "ExportFormat": "1.1"
+    },
+    "Data": [
+      {
+        "Name": "Alarmes",
+        "Engine": "Portable",
+        "PanelType": "Canvas",
+        "DisplayMode": "Page",
+        "Navigate": true,
+        "Size": "1366 x 712",
+        "OnResize": "StretchUniform",
+        "Category": "MCP; ",
+        "Description": "Alarmes ativos e histórico",
+        "Elements": [
+          {
+            "Type": "Rectangle",
+            "Uid": "0",
+            "Left": 8,
+            "Top": 8,
+            "RadiusX": 4,
+            "RadiusY": 4,
+            "Fill": "theme:PanelBackground",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 1350,
+            "Height": 360
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "1",
+            "Left": 20,
+            "Top": 16,
+            "LinkedValue": "Alarmes ativos",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Foreground": "theme:TextAccentForeground",
+            "TextWrapping": "Wrap",
+            "Width": 1326,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "2",
+            "Left": 700,
+            "Top": 12,
+            "LinkedValue": "Ativos: {@Alarm.TotalCount}    Não reconhecidos: {@Alarm.UnAckCount}",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "TextAlignment": "Right",
+            "TextWrapping": "Wrap",
+            "Width": 470,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "AlarmViewer",
+            "Uid": "3",
+            "Left": 20,
+            "Top": 38,
+            "CustomTheme": false,
+            "Width": 1326,
+            "Height": 318,
+            "Background": "theme:ControlBackground",
+            "Foreground": "theme:TextForeground",
+            "BorderBrush": "theme:DefaultBorder",
+            "Columns": [
+              {
+                "Type": "GridColumn",
+                "Width": 64,
+                "Title": "Ack",
+                "FieldName": "AckStatus"
+              },
+              {
+                "Type": "GridColumn",
+                "Width": 120,
+                "Title": "Active Time",
+                "Sort": "Descending",
+                "FieldName": "ActiveTime_Ticks"
+              },
+              {
+                "Type": "GridColumn",
+                "Width": 120,
+                "Title": "TagName",
+                "FieldName": "TagName"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 120,
+                "Title": "Group",
+                "FieldName": "Group"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Value",
+                "FieldName": "Value"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "ID",
+                "FieldName": "ID"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "ItemName",
+                "FieldName": "ItemName"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "State",
+                "FieldName": "State"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "AckRequired",
+                "FieldName": "AckRequired"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Condition",
+                "FieldName": "Condition"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Solution",
+                "FieldName": "SolutionName"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Area",
+                "FieldName": "Area"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Priority",
+                "FieldName": "Priority"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Norm Time",
+                "FieldName": "NormTime_Ticks"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Ack Time",
+                "FieldName": "AckTime_Ticks"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "UserName",
+                "FieldName": "UserName"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "ShowInColumnChooser": false,
+                "Width": 64,
+                "Title": "Comments",
+                "FieldName": "Comments"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "ShowInColumnChooser": false,
+                "Width": 64,
+                "Title": "ColorFG",
+                "FieldName": "ColorFG"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "ShowInColumnChooser": false,
+                "Width": 64,
+                "Title": "ColorBG",
+                "FieldName": "ColorBG"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "NotSync",
+                "FieldName": "NotSync"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Level",
+                "FieldName": "Level"
+              },
+              {
+                "Type": "GridColumn",
+                "Width": "*",
+                "Title": "Message",
+                "FieldName": "Message"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Duration",
+                "FieldName": "Duration"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Category",
+                "FieldName": "Category"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "DateCreated",
+                "Sort": "Descending",
+                "FieldName": "DateCreated_Ticks"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "AuxValue",
+                "FieldName": "AuxValue"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Limit",
+                "FieldName": "AlarmLimit"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "PreviousValue",
+                "FieldName": "PreviousValue"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "ShowInColumnChooser": false,
+                "Width": 64,
+                "Title": "UserFullName",
+                "FieldName": "UserFullName"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "AuxValue2",
+                "FieldName": "AuxValue2"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "AuxValue3",
+                "FieldName": "AuxValue3"
+              }
+            ],
+            "Hotkey": {
+              "Type": "HotkeyInfo",
+              "Key": "F9"
+            }
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "4",
+            "Left": 8,
+            "Top": 376,
+            "RadiusX": 4,
+            "RadiusY": 4,
+            "Fill": "theme:PanelBackground",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 1350,
+            "Height": 328
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "5",
+            "Left": 20,
+            "Top": 384,
+            "LinkedValue": "Histórico de alarmes (últimas 24 h)",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Foreground": "theme:TextAccentForeground",
+            "TextWrapping": "Wrap",
+            "Width": 1326,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "6",
+            "Left": 760,
+            "Top": 380,
+            "LinkedValue": "Alarmes_W1 = {@Tag.Bancada/Alarmes/Alarmes_W1}   Alarmes_W2 = {@Tag.Bancada/Alarmes/Alarmes_W2}   Código MES = {@Tag.Bancada/Alarmes/Alarme_MES}",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextAlignment": "Right",
+            "TextWrapping": "Wrap",
+            "Width": 590,
+            "Height": 20
+          },
+          {
+            "Type": "AlarmViewer",
+            "Uid": "7",
+            "Left": 20,
+            "Top": 406,
+            "CustomTheme": false,
+            "StartDateTime": "{}{Now.AddDays(-1)}",
+            "EndDateTime": "{}{Now}",
+            "Width": 1326,
+            "Height": 290,
+            "Background": "theme:ControlBackground",
+            "Foreground": "theme:TextForeground",
+            "BorderBrush": "theme:DefaultBorder",
+            "Columns": [
+              {
+                "Type": "GridColumn",
+                "Width": 64,
+                "Title": "Ack",
+                "FieldName": "AckStatus"
+              },
+              {
+                "Type": "GridColumn",
+                "Width": 120,
+                "Title": "Active Time",
+                "Sort": "Descending",
+                "FieldName": "ActiveTime_Ticks"
+              },
+              {
+                "Type": "GridColumn",
+                "Width": 120,
+                "Title": "TagName",
+                "FieldName": "TagName"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 120,
+                "Title": "Group",
+                "FieldName": "Group"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Value",
+                "FieldName": "Value"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "ID",
+                "FieldName": "ID"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "ItemName",
+                "FieldName": "ItemName"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "State",
+                "FieldName": "State"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "AckRequired",
+                "FieldName": "AckRequired"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Condition",
+                "FieldName": "Condition"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Solution",
+                "FieldName": "SolutionName"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Area",
+                "FieldName": "Area"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Priority",
+                "FieldName": "Priority"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Norm Time",
+                "FieldName": "NormTime_Ticks"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Ack Time",
+                "FieldName": "AckTime_Ticks"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "UserName",
+                "FieldName": "UserName"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "ShowInColumnChooser": false,
+                "Width": 64,
+                "Title": "Comments",
+                "FieldName": "Comments"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "ShowInColumnChooser": false,
+                "Width": 64,
+                "Title": "ColorFG",
+                "FieldName": "ColorFG"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "ShowInColumnChooser": false,
+                "Width": 64,
+                "Title": "ColorBG",
+                "FieldName": "ColorBG"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "NotSync",
+                "FieldName": "NotSync"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Level",
+                "FieldName": "Level"
+              },
+              {
+                "Type": "GridColumn",
+                "Width": "*",
+                "Title": "Message",
+                "FieldName": "Message"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Duration",
+                "FieldName": "Duration"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Category",
+                "FieldName": "Category"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "DateCreated",
+                "Sort": "Descending",
+                "FieldName": "DateCreated_Ticks"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "AuxValue",
+                "FieldName": "AuxValue"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "Limit",
+                "FieldName": "AlarmLimit"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "PreviousValue",
+                "FieldName": "PreviousValue"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "ShowInColumnChooser": false,
+                "Width": 64,
+                "Title": "UserFullName",
+                "FieldName": "UserFullName"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "AuxValue2",
+                "FieldName": "AuxValue2"
+              },
+              {
+                "Type": "GridColumn",
+                "Visible": false,
+                "Width": 64,
+                "Title": "AuxValue3",
+                "FieldName": "AuxValue3"
+              }
+            ],
+            "Hotkey": {
+              "Type": "HotkeyInfo",
+              "Key": "F9"
+            }
+          },
+          {
+            "Type": "Button",
+            "Uid": "8",
+            "Left": 1190,
+            "Top": 9,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "RunScript",
+                  "ActionScript": "ReconhecerTodos"
+                }
+              }
+            ],
+            "LabelLink": "Reconhecer todos",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "FontSize": 13,
+            "FontWeight": "Bold",
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 156,
+            "Height": 28,
+            "Foreground": "theme:TextForeground"
+          }
+        ],
+        "NamespaceDeclarations": "T.Portable.Controls;",
+        "IsOpenInterval": 100,
+        "Contents": "CSharp\r\npublic void DisplayOpening() {\r\n\t// Add your code here\r\n}\r\npublic void DisplayIsOpen() {\r\n\t// Add your code here\r\n}\r\npublic void DisplayClosing() {\r\n\t// Add your code here\r\n}\r\n//This method is only called on Dialog displays\r\npublic bool DialogOnOK() {\r\n\t// Add your code here\r\n\treturn true;\r\n}\r\n//Botão \"Reconhecer todos\": reconhece todos os alarmes (todos os grupos)\r\npublic async Task ReconhecerTodos(object sender, System.Windows.Input.InputEventArgs e) {\r\n\t@Alarm.AckAll = @Alarm.AckAll + 1;\r\n}"
+      }
+    ],
+    "currentTab": "List",
+    "pageDescription": "All display pages in the solution — Canvas for pixel-perfect layouts or Dashboard for responsive grid-based UIs."
+  },
+  "codeBehindIdioms": {
+    "codeBodySkeleton": "Contents is the BODY ONLY — never a class, namespace, or using/Imports declaration. The compiler wraps your body in a generated class at compile time. ScriptsTasks: raw method-body statements (int x = 5; @Tag.Total = x;). ScriptsClasses (ClassContent=Methods, default): method members only ('public static int Add(int a, int b) { return a + b; }') — no surrounding class. ScriptsClasses (ClassContent=Namespace): the ONE mode that accepts a full 'namespace X { public class Y { ... } }' declaration. DisplaysList / DisplaysSymbols: same body-only rule — Contents holds members of the generated Display class (lifecycle methods + click handlers). ScriptsExpressions.Expression: a single VB.NET EXPRESSION (not a statement), no semicolon, no return keyword — the value of the expression is assigned to ObjectName. For 'using' (C#) / 'Imports' (VB.NET), use the NamespaceDeclarations field instead — semicolon-separated (e.g., 'System.Linq;System.Text'). Putting 'public void Foo() { ... }' inside Contents fails with the misleading CS0106 'modifier public is not valid for this item' (the wrapper rejecting nested methods); the fix is to remove the wrapper, not the modifier.",
+    "displayLifecycle": "Display CodeBehind lifecycle methods — write each as a member of Contents with the EXACT signature shown (no parameters, void return). 'this' inside any of these is the Display instance (the wrapper exposes 'public TDisplayControl CurrentDisplay'). void DisplayOpening() — runs once before the page becomes visible (init / pre-load). void DisplayIsOpen() — runs periodically while the page is open (interval = IsOpenInterval ms, default 1000). void DisplayClosing() — runs once when the page is being closed (cleanup / save). void DialogOnOK() — Dialog-mode pages only; fires on the Dialog OK button. Element click / value-change handlers: declare them as 'public void <MethodName>()' members in Contents, then wire from the element via ActionDynamic { ActionType: 'RunScript', ObjectLink: '<MethodName>' }. Reach controls placed on the display via 'this.CurrentDisplay.GetControl(\"<Uid>\") as <TControlClass>' — controls are NOT auto-exposed by Name (see DisplaysList.CommonMistakes['CodeBehind control-by-name']).",
+    "compileSubsetRules": "Platform scripting is a .NET SUBSET — five constraints that fail at compile or behave differently than textbook .NET: (1) 'dynamic' is NOT supported — the compiler treats it as 'object' and rejects member access. Always use explicit 'as <FullyQualifiedType>' casts (see iteratingRuntimeLists for the canonical ListObj pattern). (2) @ prefix is MANDATORY in code for FX runtime objects (@Tag, @Server, @Info, @Alarm, @Client, @Security, @Display, @Script, @Dataset, @Historian, @Report, @Device); without @ the compiler treats the identifier as a local variable. (3) Tag default property = Value. '@Tag.X = 5' writes the value; '@Tag.X = @Tag.Y' COPIES the current value (NOT a reference). Other namespaces require explicit property names — there is no default property outside Tag. (4) Inside Contents do NOT add 'using' / 'Imports' / 'namespace' declarations — use the NamespaceDeclarations field for usings, and let the compiler generate the wrapping class. (5) async/await: supported in CodeBehind handlers and ScriptsTasks; inside ScriptsExpressions use synchronous expressions only.",
+    "browserNavigation": "@Client.OpenWebUrl(url) is the canonical browser-navigation API. Pass an absolute URL ('http://host:port/path?q=v') or a relative URL ('/reports/daily'). HTML5/OpenSilver opens the URL via window.open (new tab); WPF Smart Client launches via Process.Start. The runtime lowercases the URL and (for relative URLs not starting with http: / https:) prepends the FX docs base — pass absolute URLs when case or path matters. For internal FX displays use @Client.OpenDisplay instead — same-frame navigation, no browser hop. NEVER use OpenWebUrl to start an identity-provider sign-in: call @Client.LogOnSSOAsync(providerName) instead. A hand-written '/oidc/start' link is rejected with HTTP 400 — it cannot bind the one-time sign-in token to this client, and OpenWebUrl would also lowercase the provider name and open a new tab, both fatal to the flow (TDEV-2008).",
+    "displayNavigation": "@Client.OpenDisplay(\"DisplayName\") opens an FX display in the current client session. Variants: OpenDisplayAtPanel(name, panel), OpenDisplayAtIndex(name, index), OpenLayout(layoutName), OpenLayout(layoutName, initialDisplay), OpenPreviousPage(). Use these for FX-internal navigation; OpenWebUrl is for external URLs or browser-level redirects.",
+    "iteratingRuntimeLists": "Runtime collections like @Security.IdentityProviders, @Security.User, @Alarm.Group are typed ListObj<T>. Iterate with foreach + cast each item to its row type via 'as T.Modules.<Module>.<RowClass>' — the full namespace is required because Display/Script CodeBehind compiles without 'using T.Modules.*'. Pattern:\n  foreach (var item in @Security.IdentityProviders) {\n      var idp = item as T.Modules.Security.SecurityIdentityProvider;\n      if (idp == null) continue;\n      if (idp.Active && idp.AuthType == eIdentityProviderAuthType.OIDC) {\n          /* use idp.Name, idp.Authority, idp.ClientId, etc. */\n      }\n  }\nAlways null-check the 'as' cast.",
+    "directLookup": "Direct lookup by name returns the typed row: @Security.IdentityProviders[\"Keycloak\"].Authority, @Security.User[\"Operator1\"].UserPermission, @Alarm.Group[\"Critical\"].ActiveCount. Returns null when the named row does not exist — null-check before accessing properties.",
+    "rowClassNamespaces": "Row classes live under T.Modules.<Module>: T.Modules.Security.SecurityIdentityProvider, T.Modules.Security.SecurityUser, T.Modules.Alarm.AlarmGroup, T.Modules.Alarm.AlarmItem, T.Modules.Device.DeviceChannel, T.Modules.Historian.HistorianTag, T.Modules.Dataset.DatasetQuery, T.Modules.Display.Display, etc. Use the full namespace in 'as' casts — Display/Script CodeBehind compiles without 'using T.Modules.*' by default.",
+    "queryParams": "Read the browser query string from CodeBehind via @Client.QueryParams[\"keyName\"] (case-sensitive key, returns null when missing). Used by the OIDC return-trip: @Client.QueryParams[\"identityToken\"] redeems via @Security.LogOnWithTokenAsync(providerName, identityToken).",
+    "logonAuth": "Password login: @Client.LogOnAsync(user, password) returns Task<int> (eSecurityErrors). Token / OIDC login: @Security.LogOnWithTokenAsync(providerName, identityToken) returns Task<LogOnTokenResult> — JWTs MUST go through this path, never @Security.LogOn (the password slot is encrypted via TPassword.EncryptPassword and mangles tokens). Guest / log-off: @Client.LogOnGuestAsync(). No separate LogOff method exists — switch to Guest is the FX log-off semantic."
+  },
+  "callNumber": 7,
+  "responseChars": 26963
+}

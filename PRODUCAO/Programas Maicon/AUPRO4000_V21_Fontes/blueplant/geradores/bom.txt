@@ -1,0 +1,245 @@
+{
+  "success": true,
+  "namespacePath": "Alarm",
+  "namespaceInfo": {
+    "data": [
+      {
+        "Name": "AckAlarmItem",
+        "Kind": "Property",
+        "Type": "String",
+        "Description": "Trigger property: write the name of an alarm item to acknowledge that single item under\r\n            the current user's identity. Each write is treated as a fresh trigger (not a stored value),\r\n            so the same item name can be acknowledged repeatedly across alarm cycles."
+      },
+      {
+        "Name": "AckAll",
+        "Kind": "Property",
+        "Type": "Int32",
+        "Description": "Gets or sets the acknowledge-all trigger for every alarm item across every group. Writing any new\r\n            value executes the acknowledge operation under the current user's identity; the property value itself\r\n            is a monotonic trigger and is not intended to be read as an alarm state."
+      },
+      {
+        "Name": "AckAllWithComments",
+        "Kind": "Method",
+        "Type": "Boolean",
+        "Description": ""
+      },
+      {
+        "Name": "AckAllWithCommentsAsync",
+        "Kind": "Method",
+        "Type": "Threading.Tasks.Task`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]",
+        "Description": ""
+      },
+      {
+        "Name": "ActiveUnAckCount",
+        "Kind": "Property",
+        "Type": "Int32",
+        "Description": "Gets the number of alarms that are BOTH currently active AND still unacknowledged across\r\n            every group and area — i.e., the items the operator needs to attend to right now. Distinct\r\n            from UnAckCount, which also counts already-normalized alarms still awaiting acknowledgment."
+      },
+      {
+        "Name": "Area",
+        "Kind": "Property",
+        "Type": "AlarmsAreas",
+        "Description": "Gets the collection of every alarm Area configured in the solution. Areas form a\r\n            hierarchical scope used for area-wide acknowledge / disable / suspend and for\r\n            operator-screen filtering. Accessed as @Alarm.Area.&lt;Name&gt;."
+      },
+      {
+        "Name": "BeepState",
+        "Kind": "Property",
+        "Type": "Boolean",
+        "Description": "Gets or sets whether the alarm beep is currently sounding. Set to false to silence the beep\r\n            for the current unacknowledged alarm condition; a subsequent new alarm that has sound enabled\r\n            will re-raise the flag."
+      },
+      {
+        "Name": "BeepValue",
+        "Kind": "Property",
+        "Type": "Int32",
+        "Description": "Gets or sets the beep value broadcast by the Alarm module to drive the client beep. Write a new value\r\n            to force clients to re-evaluate the beep audio; useful when integrating with external audio engines."
+      },
+      {
+        "Name": "CurrentShift",
+        "Kind": "Property",
+        "Type": "Int32",
+        "Description": "Gets or sets the current shift index used to select which AlarmItem limit set is active.\r\n            Valid values are 0, 1 and 2, matching AlarmItem.Limit0, AlarmItem.Limit1\r\n            and AlarmItem.Limit2 respectively. Effective only when\r\n            AlarmsGlobalSettings.EnableLimitsByShift is true."
+      },
+      {
+        "Name": "DisableSaveToDatabase",
+        "Kind": "Property",
+        "Type": "Boolean",
+        "Description": "Gets or sets whether alarm events are persisted to the Alarm Dataset database.\r\n            When true, new alarm events are dropped from the persistence path for as long as the flag remains set;\r\n            runtime behavior (evaluation, notification, displays) is unaffected."
+      },
+      {
+        "Name": "ErrorCount",
+        "Kind": "Property",
+        "Type": "Int64",
+        "Description": "Gets the cumulative number of failed attempts to persist an alarm event to the history database\r\n            since the Alarm module started. Pair with SuccessCount to compute a persistence success rate."
+      },
+      {
+        "Name": "ForceAcknowledge",
+        "Kind": "Method",
+        "Type": "Int32",
+        "Description": ""
+      },
+      {
+        "Name": "GetItemList",
+        "Kind": "Method",
+        "Type": "T.Modules.Alarm.AlarmItem[]",
+        "Description": ""
+      },
+      {
+        "Name": "GetTotalCount",
+        "Kind": "Method",
+        "Type": "Int32",
+        "Description": ""
+      },
+      {
+        "Name": "GlobalSettings",
+        "Kind": "Property",
+        "Type": "AlarmsGlobalSettings",
+        "Description": "Gets the Alarm module's global settings — module-wide flags such as history retention,\r\n            per-shift limit selection, the third-state ack model, priority sort order and the\r\n            startup grace period."
+      },
+      {
+        "Name": "Group",
+        "Kind": "Property",
+        "Type": "AlarmsGroups",
+        "Description": "Gets the collection of every alarm Group configured in the solution. Indexed by Group\r\n            name (e.g., @Alarm.Group.Critical) or numeric ID; enumerable in foreach."
+      },
+      {
+        "Name": "IsAlarmEventsInOverflow",
+        "Kind": "Property",
+        "Type": "Boolean",
+        "Description": "Gets whether the alarm/event pending-write queue has exceeded the configured capacity. True\r\n            indicates events are being dropped or throttled; useful as a health indicator on alarm dashboards."
+      },
+      {
+        "Name": "IsSecondaryActive",
+        "Kind": "Property",
+        "Type": "Boolean",
+        "Description": "Gets whether the secondary (backup) alarm database path is currently active. Becomes true when\r\n            the primary database is unavailable and Alarm storage has failed over to the secondary; returns\r\n            false once the primary database recovers."
+      },
+      {
+        "Name": "Item",
+        "Kind": "Property",
+        "Type": "AlarmsItems",
+        "Description": "Gets the collection of every alarm Item configured in the solution. Indexed by Item name\r\n            (e.g., @Alarm.Item.PumpHighTemp) or numeric ID; enumerable in foreach."
+      },
+      {
+        "Name": "LastErrorMessage",
+        "Kind": "Property",
+        "Type": "String",
+        "Description": "Gets the most recent generic error message produced by the Alarm module (configuration,\r\n            startup, or runtime). Empty string when the module is operating cleanly. For database\r\n            persistence errors specifically, see LastStoredErrorMessage."
+      },
+      {
+        "Name": "LastHistorianTimestampTicks",
+        "Kind": "Property",
+        "Type": "Int64",
+        "Description": "Gets the UTC ticks timestamp of the last alarm history row successfully persisted. Useful\r\n            when a high-resolution timestamp is needed; for most scripts LastStoredTimeStamp\r\n            is friendlier."
+      },
+      {
+        "Name": "LastHistoricID",
+        "Kind": "Property",
+        "Type": "Int64",
+        "Description": "Gets the primary-key ID of the last alarm history row successfully persisted. Used by redundancy\r\n            synchronization to determine the high-water mark of already-replicated rows."
+      },
+      {
+        "Name": "LastStoredErrorMessage",
+        "Kind": "Property",
+        "Type": "String",
+        "Description": "Gets the last error message produced while attempting to persist an alarm event to the history database.\r\n            Empty string when the most recent write succeeded."
+      },
+      {
+        "Name": "LastStoredTimeStamp",
+        "Kind": "Property",
+        "Type": "DateTimeOffset",
+        "Description": "Gets the timestamp at which the Alarm module last successfully persisted an alarm event\r\n            to the history database. Useful for heartbeat / persistence-health dashboards."
+      },
+      {
+        "Name": "LastTickAdded",
+        "Kind": "Property",
+        "Type": "Int32",
+        "Description": "Gets the uptime millisecond counter (Environment.TickCount, sign-stripped) captured when the\r\n            last alarm history insert completed. Used by the Alarm module bookkeeping to detect staleness; not a\r\n            calendar timestamp (wraps every ~49 days). Script authors usually prefer LastStoredTimeStamp."
+      },
+      {
+        "Name": "PendingEvents",
+        "Kind": "Property",
+        "Type": "Int32",
+        "Description": "Gets or sets the number of alarm events currently queued for persistence to the history database.\r\n            Non-zero values indicate the Alarm module has not yet caught up; a steadily growing value points\r\n            to a bottleneck on the database side."
+      },
+      {
+        "Name": "PriorityItem",
+        "Kind": "Property",
+        "Type": "Reference",
+        "Description": "Gets a Reference to the currently highest-priority active alarm item across every group.\r\n            Sort direction (highest priority by largest numeric value or smallest) follows\r\n            AlarmsGlobalSettings.PriorityOrder. Useful for \"top alarm\" indicators and one-line banners."
+      },
+      {
+        "Name": "QueryActive",
+        "Kind": "Property",
+        "Type": "",
+        "Description": "Gets the in-memory data table containing all currently active alarm items across every alarm group.\r\n            Useful as a DataSource for alarm displays, and as a feed for custom filtering, counting, or export logic."
+      },
+      {
+        "Name": "Redundancy",
+        "Kind": "Property",
+        "Type": "AlarmRedundancy",
+        "Description": "Gets the alarm redundancy runtime object, exposing status and controls for the primary/secondary\r\n            alarm-persistence pair."
+      },
+      {
+        "Name": "Restart",
+        "Kind": "Property",
+        "Type": "Int32",
+        "Description": "Gets or sets the alarm module restart trigger. Writing any new value toggles this property and\r\n            causes the Alarm module runtime to restart; the last-written value is retained."
+      },
+      {
+        "Name": "SaveToTextFileAsync",
+        "Kind": "Method",
+        "Type": "Threading.Tasks.Task`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]",
+        "Description": ""
+      },
+      {
+        "Name": "SaveToTextFileAsync",
+        "Kind": "Method",
+        "Type": "Threading.Tasks.Task`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]",
+        "Description": ""
+      },
+      {
+        "Name": "SaveToTextFileAsync",
+        "Kind": "Method",
+        "Type": "Threading.Tasks.Task`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]",
+        "Description": ""
+      },
+      {
+        "Name": "SaveToTextFileAsync",
+        "Kind": "Method",
+        "Type": "Threading.Tasks.Task`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]",
+        "Description": ""
+      },
+      {
+        "Name": "StoreAndForward",
+        "Kind": "Property",
+        "Type": "AlarmStoreAndForward",
+        "Description": "Gets the Store-and-Forward runtime object, which buffers alarm events locally when the history\r\n            database is unavailable and forwards them once connectivity is restored."
+      },
+      {
+        "Name": "SuccessCount",
+        "Kind": "Property",
+        "Type": "Int64",
+        "Description": "Gets the cumulative number of alarm events successfully persisted to the history database since\r\n            the Alarm module started. See also ErrorCount."
+      },
+      {
+        "Name": "TotalCount",
+        "Kind": "Property",
+        "Type": "Int32",
+        "Description": "Gets the total number of currently active alarms across every group and area. Updated by\r\n            the Alarm module's evaluation loop; useful as a header counter on operator screens."
+      },
+      {
+        "Name": "UnAckCount",
+        "Kind": "Property",
+        "Type": "Int32",
+        "Description": "Gets the total number of unacknowledged alarms (active or already normalized) across every\r\n            group and area. The unacknowledged set is what the operator still needs to address;\r\n            distinct from TotalCount, which counts only currently-active alarms regardless of ack state."
+      },
+      {
+        "Name": "VerifyDBConnection",
+        "Kind": "Method",
+        "Type": "Int32",
+        "Description": "Verifies that the Alarm history database is reachable, reopening the connection if it was closed\r\n            or disrupted. Call after a database server restart or a connection-string change to force a refresh\r\n            without restarting the Alarm module."
+      }
+    ],
+    "currentTab": "RuntimeBrowser",
+    "pageDescription": "Runtime namespace members for 'Alarm'"
+  },
+  "callNumber": 51
+}

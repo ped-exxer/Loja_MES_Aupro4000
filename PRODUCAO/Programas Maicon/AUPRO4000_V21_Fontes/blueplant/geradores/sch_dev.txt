@@ -1,0 +1,399 @@
+{
+  "success": true,
+  "batch": true,
+  "count": 3,
+  "schemas": {
+    "DevicesChannels": {
+      "schema": {
+        "TableType": "DevicesChannels",
+        "Category": "industrial",
+        "CanCreate": true,
+        "Description": "Protocol connection configurations for device communication",
+        "Properties": [
+          {
+            "Name": "Name",
+            "Type": "String",
+            "Required": true,
+            "Default": null,
+            "Description": "Channel name (unique identifier)",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Protocol",
+            "Type": "Reference",
+            "Required": true,
+            "Default": null,
+            "Description": "Protocol driver name. MUST call list_protocols() first — never guess. Valid names come ONLY from list_protocols results (e.g., 'OPCUA', 'ModbusTCP', 'MQTT'). Common wrong guesses: 'OpcUaClient' → 'OPCUA', 'Modbus' → 'ModbusTCP' or 'ModbusRTU', 'OPC-UA' → 'OPCUA'.",
+            "ValidValues": null,
+            "ReferenceType": "DevicesProtocols",
+            "Unit": null
+          },
+          {
+            "Name": "Description",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "Object description",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "ProtocolOptions",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "Protocol-specific settings",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Interface",
+            "Type": "Enum",
+            "Required": false,
+            "Default": "",
+            "Description": "Communication type",
+            "ValidValues": [
+              "Serial",
+              "MultiSerial",
+              "TCPIP",
+              "Custom"
+            ],
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Settings",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "Channel-level customization for TCP/IP network parameters (timeout overrides, connection options). Format depends on the Interface type.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "InitialState",
+            "Type": "Enum",
+            "Required": false,
+            "Default": "Enabled",
+            "Description": "Channel startup behavior",
+            "ValidValues": [
+              "Enabled",
+              "Disabled",
+              "Remote",
+              "Reserved"
+            ],
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Timeout",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "Protocol timing configuration. Semicolon-separated key=value pairs (e.g., 'Tx=1000;RxStart=1000;RxFinish=1000;NextByte=500;Retry=1'). Leave empty for protocol defaults.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "RemoteSettings",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "Remote execution target; used only when InitialState=Remote. IP:Port of the remote node's TWebServices (Solution Center) service (the node wired to the field device). Default port 10108.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "DriverVersion",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "Current driver version. Read-only.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Category",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Classification group for organizing channels. Also carries the per-row MCP-write-gate bitmask (TDEV-1304).",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          }
+        ],
+        "Predefined": [],
+        "Dependencies": [],
+        "DocLink": "https://docs.tatsoft.com/display/FX/Devices+Channels+Reference",
+        "ExtendedInfo": null,
+        "CommonMistakes": {
+          "ScanRate": "Not a Channel property — scan rate is set via ProtocolOptions or at the Node/Point level depending on protocol. Call list_protocols for the correct format.",
+          "Port": "Use ProtocolOptions for port settings, or PrimaryStation on the Node. Format varies by protocol — call list_protocols.",
+          "ConnectionString": "Use ProtocolOptions for protocol-specific settings. Format from list_protocols.",
+          "Protocol name guessing": "NEVER guess the Protocol field. 'OpcUaClient', 'OPCUA_Client', 'OPC-UA', 'ModbusTCPIP' are all wrong. Call list_protocols('opc ua') — exact name is 'OPCUA'. Call list_protocols('modbus') — exact names are 'ModbusTCP', 'ModbusRTU'. list_protocols is mandatory before writing DevicesChannels."
+        },
+        "MCPWriteGate": null
+      },
+      "guidance": "First table in 3-table pipeline: Channel → Node → Point. All three required. MUST call list_protocols before writing — both to get the exact Protocol name (never guess) AND to get correct ProtocolOptions/PrimaryStation/Address formats. Dependencies: DevicesChannels → DevicesNodes → DevicesPoints (requires UnsTags)."
+    },
+    "DevicesNodes": {
+      "schema": {
+        "TableType": "DevicesNodes",
+        "Category": "industrial",
+        "CanCreate": true,
+        "Description": "Device address configurations within a channel. WARNING: Deleting a Node does NOT auto-delete its DevicesPoints — delete all DevicesPoints referencing this Node first, or they become orphaned.",
+        "Properties": [
+          {
+            "Name": "Name",
+            "Type": "String",
+            "Required": true,
+            "Default": null,
+            "Description": "Node identifier (e.g., PLC_Line1)",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Channel",
+            "Type": "Reference",
+            "Required": true,
+            "Default": null,
+            "Description": "Parent communication channel (e.g., ModbusTCP_Channel)",
+            "ValidValues": null,
+            "ReferenceType": "DevicesChannels",
+            "Unit": null
+          },
+          {
+            "Name": "PrimaryStation",
+            "Type": "String",
+            "Required": true,
+            "Default": null,
+            "Description": "Main device address (e.g., 192.168.1.10:502)",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "BackupStation",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "Redundant device address",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Description",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "Node documentation",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "SyncDate",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Read-only. Date when the node configuration was last imported or synchronized. Set automatically by the Tags Import tool — do not set via API.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "SyncStation",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Read-only. Source details of the last import. Set automatically by the Tags Import tool — do not set via API.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "SyncSettings",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Read-only. Import method used for the last synchronization. Set automatically by the Tags Import tool — do not set via API.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Category",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Classification group for organizing device nodes.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          }
+        ],
+        "Predefined": [],
+        "Dependencies": [
+          "DevicesChannels"
+        ],
+        "DocLink": "https://docs.tatsoft.com/display/FX/Devices+Nodes+Reference",
+        "ExtendedInfo": null,
+        "CommonMistakes": {
+          "ChannelName": "Use 'Channel' instead (reference to DevicesChannels name)",
+          "Address": "Address is a DevicesPoints property, not Node. Use 'PrimaryStation' for the device connection address.",
+          "Protocol": "Protocol is set on the Channel, not the Node. Node inherits protocol from its Channel."
+        },
+        "MCPWriteGate": null
+      },
+      "guidance": "Second table in pipeline. Requires a Channel. Name is a PLAIN identifier (e.g., 'DeltaV_Server') — NEVER encode the Channel in the Name with dot-notation (e.g., 'NovaBio_DeltaV.DeltaV_Server' is WRONG). The Channel relationship lives in the Channel column. Protocol-dependent fields: PrimaryStation, BackupStation — MUST call list_protocols before writing. Never guess format."
+    },
+    "DevicesPoints": {
+      "schema": {
+        "TableType": "DevicesPoints",
+        "Category": "industrial",
+        "CanCreate": true,
+        "Description": "Tag to device address mappings",
+        "Properties": [
+          {
+            "Name": "TagName",
+            "Type": "Reference",
+            "Required": true,
+            "Default": null,
+            "Description": "Associated platform tag. Full path, no Tag. prefix. Column is 'TagName' (not 'Name') because this is a reference table — the row references a tag, not defines one.",
+            "ValidValues": null,
+            "ReferenceType": "UnsTags",
+            "Unit": null
+          },
+          {
+            "Name": "Node",
+            "Type": "Reference",
+            "Required": true,
+            "Default": null,
+            "Description": "Parent device node",
+            "ValidValues": null,
+            "ReferenceType": "DevicesNodes",
+            "Unit": null
+          },
+          {
+            "Name": "Address",
+            "Type": "String",
+            "Required": true,
+            "Default": null,
+            "Description": "Device register/location (format depends on protocol)",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "DataType",
+            "Type": "Enum",
+            "Required": false,
+            "Default": "Native",
+            "Description": "Data type override for point value. Only used when protocol schema has allowConfigDataType=true; otherwise leave as Native.",
+            "ValidValues": [
+              "Native",
+              "Bit",
+              "Byte",
+              "Char",
+              "Word",
+              "Short",
+              "Dword",
+              "Integer",
+              "Long",
+              "ULong",
+              "BCD",
+              "LBCD",
+              "Single",
+              "Real",
+              "ASCII",
+              "Unicode",
+              "OPCDateTime",
+              "Timer",
+              "Counter",
+              "Control",
+              "SBCD",
+              "LSBCD"
+            ],
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Modifiers",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "Byte order adjustments (e.g., SwapBytes, SwapWords)",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "AccessType",
+            "Type": "Reference",
+            "Required": true,
+            "Default": "ReadWrite",
+            "Description": "Read/Write permissions. Use predefined (Read, Write, ReadWrite) or custom DevicesAccessTypes.",
+            "ValidValues": null,
+            "ReferenceType": "DevicesAccessTypes",
+            "Unit": null
+          },
+          {
+            "Name": "Scaling",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "Value transformation (e.g., Div:10, Add:32)",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Notes",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "User-defined notes for this point. Free-text per-row documentation.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          }
+        ],
+        "Predefined": [],
+        "Dependencies": [
+          "DevicesNodes",
+          "DevicesAccessTypes",
+          "UnsTags"
+        ],
+        "DocLink": "https://docs.tatsoft.com/display/FX/Devices+Points+Reference",
+        "ExtendedInfo": {
+          "AddressFormat": "Address has two representations: summary returns the compact protocol string (e.g., 'RAMP;0;150;5'), full returns a parsed object with named fields (e.g., {Type, Min, Max, Step}). write_objects accepts both forms. To understand the field structure of a string-form address, call list_protocols for the protocol used by the parent channel."
+        },
+        "CommonMistakes": {
+          "Tag.Prefix": "TagName takes the path only WITHOUT the 'Tag.' prefix (e.g., 'Area1/Line1/Temperature', NOT 'Tag.Area1/Line1/Temperature')",
+          "NodeName": "Use 'Node' instead (reference to DevicesNodes name)",
+          "ChannelName": "Wrong level — Channel is on the Node, not the Point. Point references a Node which references a Channel.",
+          "Name": "DevicesPoints has no Name field. The row is identified by TagName + Node combination.",
+          "Type": "DevicesPoints has no writable 'Type' field — 'Type' is the internal object-type discriminator. For the point's value encoding use 'DataType' (Native, Word, Short, Real, …)."
+        },
+        "MCPWriteGate": null,
+        "KeyColumns": [
+          "TagName",
+          "Node"
+        ]
+      },
+      "guidance": "Third table in pipeline. Requires a Node. Maps tags to device addresses. Row is keyed by TagName + Node — there is NO Name column and NO ObjectName column. Required fields: TagName, Node, Address. Common omissions: DataType, AccessType. Protocol-dependent field: Address — MUST call list_protocols. TagName must use FULL tag path: 'Area1/Line1/Motor1.Speed' (not 'Motor1.Speed'). For UserType tags: map the top-level tag (e.g., Tag.Area1/Line1/Motor1) to read all members from consecutive addresses, or map individual members for independent address control."
+    }
+  },
+  "callNumber": 7
+}

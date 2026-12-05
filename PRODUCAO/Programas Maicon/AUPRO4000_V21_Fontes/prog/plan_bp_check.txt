@@ -1,0 +1,2 @@
+﻿NOHMICOMPILE
+EXPORT bp_check

@@ -1,0 +1,25 @@
+PLC DBS.db
+IMPORT tagtable|Tags_DB_IHM.xml
+IMPORT tagtable|Tags_Producao.xml
+IMPORT textlist|TL_Etapa_OP.xml
+IMPORT textlist|TL_Motivo_Pausa.xml
+IMPORT screen|Stub_01_Visao_Geral.xml
+IMPORT screen|Stub_02_Inversores.xml
+IMPORT screen|Stub_03_Malhas_PID.xml
+IMPORT screen|Stub_04_Instrumentos.xml
+IMPORT screen|Stub_05_Energia.xml
+IMPORT screen|Stub_06_Alarmes.xml
+IMPORT screen|Stub_07_Producao.xml
+IMPORT screen|Stub_08_Confirma_Abortar.xml
+GFXIMPORT Logo_Cabecalho.xml
+IMPORT template|Modelo_AUPRO.xml
+IMPORT screen|01_Visao_Geral.xml
+IMPORT screen|02_Inversores.xml
+IMPORT screen|03_Malhas_PID.xml
+IMPORT screen|04_Instrumentos.xml
+IMPORT screen|05_Energia.xml
+IMPORT screen|06_Alarmes.xml
+IMPORT screen|07_Producao.xml
+IMPORT screen|08_Confirma_Abortar.xml
+COMPILE
+EXPORTALL

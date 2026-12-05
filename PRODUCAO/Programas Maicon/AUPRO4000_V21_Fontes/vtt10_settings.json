@@ -1,0 +1,18 @@
+{
+  "recordedAt": "2026-12-03T16:32:39",
+  "deviceName": "VTT10_TEMPERATURA",
+  "deviceTypeIdentifier": "GSD:VIPI0FB5.GSD/D",
+  "deviceGroupPath": "(root)",
+  "headItemName": "VTT10_TEMPERATURA",
+  "headTypeIdentifier": "GSD:VIPI0FB5.GSD/DAP",
+  "dpAddress": 13,
+  "subnet": "PROFIBUS_1",
+  "masterSystem": "DP-Mastersystem",
+  "masterSystemNumber": "1",
+  "items": [
+    {"name": "Rack_0", "position": 0, "typeIdentifier": "GSD:VIPI0FB5.GSD/R", "addresses": [], "attributes": "Author=maicon.pasin; Classification=None; Comment=; CommentML=; Container=Siemens.Engineering.HW.DeviceImpl; GsdId=; GsdName=VIPI0FB5.GSD; GsdType=R; IsBuiltIn=False; IsPlugged=True; Items=Siemens.Engineering.HW.DeviceItemAssociation; Name=Rack_0; PositionNumber=0; TypeIdentifier=GSD:VIPI0FB5.GSD/R; TypeIdentifierNormalized=GSD:VIPI0FB5.GSD/R; "},
+    {"name": "VTT10_TEMPERATURA", "position": 0, "typeIdentifier": "GSD:VIPI0FB5.GSD/DAP", "addresses": [{"io": "Diagnosis", "start": -1, "lengthBits": 0}], "attributes": "Author=maicon.pasin; Classification=HM; Comment=; CommentML=; Container=Siemens.Engineering.HW.DeviceItemImpl; FirmwareVersion=1.00; GsdId=; GsdName=VIPI0FB5.GSD; GsdType=DAP; InterfaceOperatingMode=IoDevice; InterfaceType=Profibus; IsBuiltIn=False; IsPlugged=True; Items=Siemens.Engineering.HW.DeviceItemAssociation; Label=; Name=VTT10_TEMPERATURA; OrderNumber=; PositionNumber=0; TypeIdentifier=GSD:VIPI0FB5.GSD/DAP; TypeIdentifierNormalized=GSD:VIPI0FB5.GSD/DAP; "},
+    {"name": "Analog Input (short)_1", "position": 1, "typeIdentifier": "GSD:VIPI0FB5.GSD/M/0", "addresses": [{"io": "Input", "start": 91, "lengthBits": 40}], "attributes": "Author=maicon.pasin; Classification=None; Comment=; CommentML=; Container=Siemens.Engineering.HW.DeviceItemImpl; GsdId=0; GsdName=VIPI0FB5.GSD; GsdType=M; IsBuiltIn=False; IsPlugged=True; Items=Siemens.Engineering.HW.DeviceItemAssociation; Name=Analog Input (short)_1; PositionNumber=1; TypeIdentifier=GSD:VIPI0FB5.GSD/M/0; TypeIdentifierNormalized=GSD:VIPI0FB5.GSD/M/0; "}
+  ],
+  "nodeAttributes": "Address=13; ConnectedSubnet=Siemens.Engineering.HW.Subnet; Name=PB1; NodeId=PB1; NodeType=Profibus; "
+}

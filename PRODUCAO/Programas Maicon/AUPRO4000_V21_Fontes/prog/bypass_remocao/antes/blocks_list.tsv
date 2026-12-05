@@ -1,0 +1,19 @@
+Group	Type	Number	Name	Language	Consistent	KnowHow	Title	Exported
+	OB	30	Cyclic interrupt	LAD	True	False		xml
+	FB	1	FB_G120_TLG1	SCL	True	False	en-US:Comando SINAMICS G120 - telegrama padrão 1 (PROFIBUS DP)	source+xml
+	InstanceDB	12	DB_FY102	DB	True	False		source+xml
+	InstanceDB	13	DB_FY105	DB	True	False		source+xml
+	FC	10	FC INVERSORES	SCL	True	False	en-US:Inversores G120 pelo PROFIBUS DP (telegrama 1)	source+xml
+	FC	5	FC ACIONAMENTOS	SCL	True	False	en-US:Saídas digitais, válvula FV102 e torre de sinalização	source+xml
+	FC	1	FC CONV SAI ANALOG	SCL	True	False	en-US:Referências de velocidade e saídas analógicas	source+xml
+	GlobalDB	20	DB_IHM	DB	True	False	en-US:Interface do CLP com a IHM (KTP700) e o supervisório	source+xml
+	FC	2	FC CONV ENT	SCL	True	False	en-US:Conversão das entradas (valores de processo)	source+xml
+	FC	3	FC_PM5340_Palavras_Real	SCL	True	False	en-US:'Duas palavras Modbus -> REAL (IEEE 754)'	source+xml
+	FC	4	FC_PM5340_Decodifica_FP	SCL	True	False	en-US:'Decodifica o fator de potência 4Q FP PF do PM5300'	source+xml
+	FB	2	FB_PM5340_MODBUS	SCL	True	False	en-US:'Leitura do PM5340 via Modbus TCP (MB_CLIENT)'	source+xml
+	InstanceDB	1	DB_PM5340	DB	True	False		source+xml
+	FC	7	FC_ENERGIA_PM5340	SCL	True	False	en-US:Medidor de energia PM5340 (Modbus TCP)	source+xml
+	FC	8	FC_IOLINK_ESCALA	SCL	True	False	en-US:Escala provisória dos instrumentos IO-Link (AL1306)	source+xml
+	OB	1	Main	LAD	True	False	en-US:"Main Program Sweep (Cycle)"	xml
+	GlobalDB	90	DB_BYPASS_TESTE	DB	True	False	en-US:TEMPORÁRIO – teste de inversores, remover após comissionamento	source+xml
+	FC	6	FC CMD PROC	SCL	True	False	en-US:Comandos, intertravamentos e alarmes	source+xml

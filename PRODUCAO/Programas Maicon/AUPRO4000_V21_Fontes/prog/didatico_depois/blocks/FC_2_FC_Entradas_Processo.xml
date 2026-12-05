@@ -1,0 +1,430 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <DocumentInfo>
+    <Created>2026-12-05T16:41:26.8783373Z</Created>
+    <ExportSetting>WithDefaults</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>STEP 7 Professional</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>STEP 7 Safety</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <OptionPackage>
+        <DisplayName>Tech WebApplication</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>WinCC Basic/Comfort/Advanced</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>WinCC Unified</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+  <SW.Blocks.FC ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor>Exxer</HeaderAuthor>
+      <HeaderFamily>AUPRO</HeaderFamily>
+      <HeaderName />
+      <HeaderVersion>1.0</HeaderVersion>
+      <Interface>
+        <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+          <Section Name="Input" />
+          <Section Name="Output" />
+          <Section Name="InOut" />
+          <Section Name="Temp" />
+          <Section Name="Constant" />
+          <Section Name="Return">
+            <Member Name="Ret_Val" Datatype="Void" Accessibility="Public" />
+          </Section>
+        </Sections>
+      </Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>FC_Entradas_Processo</Name>
+      <Namespace />
+      <Number>2</Number>
+      <ProgrammingLanguage>SCL</ProgrammingLanguage>
+      <SetENOAutomatically>false</SetENOAutomatically>
+      <UDABlockProperties />
+      <UDAEnableTagReadback>false</UDAEnableTagReadback>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment">
+        <ObjectList>
+          <MultilingualTextItem ID="2" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text>Converte as medidas dos transmissores em valores de processo (PV_*) para as malhas PID e para a IHM.
+Os transmissores Vivace (PROFIBUS PA) já entregam o valor em unidade de engenharia (Real) + 1 byte de status.
+O status é tratado no FC6 (malha bloqueada com status ruim).
+Nível: VPT10_NIVEL (LIT-101, %ID79) convertido para litros pelo offset e fator do DB_IHM.Param (herdados da máquina antiga, conferir).
+Temperatura: VTT10 (%ID91, °C). A entrada analógica %IW64 da CPU não tem mais cabo (reserva).</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+      <SW.Blocks.CompileUnit ID="3" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource>
+            <StructuredText xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/StructuredText/v4">
+              <NewLine Num="1" UId="21" />
+              <Blank Num="1" UId="22" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="23">
+                <Text UId="24"> ===== 1. Nível do TQ-02 em litros =====</Text>
+              </LineComment>
+              <NewLine Num="1" UId="25" />
+              <Blank Num="1" UId="26" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="27">
+                <Text UId="28"> TODO conferir: offset -270 e fator 0,046913 L/unidade vêm da máquina antiga (faixa do VPT10_NIVEL e volume do tanque).</Text>
+              </LineComment>
+              <NewLine Num="1" UId="29" />
+              <Blank Num="1" UId="30" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="31">
+                <Text UId="32"> Soma o offset ao valor lido do transmissor</Text>
+              </LineComment>
+              <NewLine Num="1" UId="33" />
+              <Blank Num="1" UId="34" />
+              <Access Scope="GlobalVariable" UId="35">
+                <Symbol UId="36">
+                  <Component Name="NIVEL_TANQUE" UId="37">
+                    <BooleanAttribute Name="HasQuotes" UId="38">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="39" />
+              <Token Text=":=" UId="40" />
+              <Blank Num="1" UId="41" />
+              <Access Scope="GlobalVariable" UId="42">
+                <Symbol UId="43">
+                  <Component Name="NIVEL_REAL" UId="44">
+                    <BooleanAttribute Name="HasQuotes" UId="45">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="46" />
+              <Token Text="+" UId="47" />
+              <Blank Num="1" UId="48" />
+              <Access Scope="GlobalVariable" UId="49">
+                <Symbol UId="50">
+                  <Component Name="DB_IHM" UId="51">
+                    <BooleanAttribute Name="HasQuotes" UId="52">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="53" />
+                  <Component Name="Param" UId="54" />
+                  <Token Text="." UId="55" />
+                  <Component Name="Nivel_Offset" UId="56" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="57" />
+              <NewLine Num="1" UId="58" />
+              <Blank Num="1" UId="59" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="60">
+                <Text UId="61"> Multiplica pelo fator para obter litros</Text>
+              </LineComment>
+              <NewLine Num="1" UId="62" />
+              <Blank Num="1" UId="63" />
+              <Access Scope="GlobalVariable" UId="64">
+                <Symbol UId="65">
+                  <Component Name="NIVEL_LITROS" UId="66">
+                    <BooleanAttribute Name="HasQuotes" UId="67">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="68" />
+              <Token Text=":=" UId="69" />
+              <Blank Num="1" UId="70" />
+              <Access Scope="GlobalVariable" UId="71">
+                <Symbol UId="72">
+                  <Component Name="NIVEL_TANQUE" UId="73">
+                    <BooleanAttribute Name="HasQuotes" UId="74">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="75" />
+              <Token Text="*" UId="76" />
+              <Blank Num="1" UId="77" />
+              <Access Scope="GlobalVariable" UId="78">
+                <Symbol UId="79">
+                  <Component Name="DB_IHM" UId="80">
+                    <BooleanAttribute Name="HasQuotes" UId="81">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="82" />
+                  <Component Name="Param" UId="83" />
+                  <Token Text="." UId="84" />
+                  <Component Name="Nivel_Fator_L" UId="85" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="86" />
+              <NewLine Num="1" UId="87" />
+              <Blank Num="1" UId="88" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="89">
+                <Text UId="90"> Valor de processo da malha de nível (OB30)</Text>
+              </LineComment>
+              <NewLine Num="1" UId="91" />
+              <Blank Num="1" UId="92" />
+              <Access Scope="GlobalVariable" UId="93">
+                <Symbol UId="94">
+                  <Component Name="PV_Nivel" UId="95">
+                    <BooleanAttribute Name="HasQuotes" UId="96">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="97" />
+              <Token Text=":=" UId="98" />
+              <Blank Num="1" UId="99" />
+              <Access Scope="GlobalVariable" UId="100">
+                <Symbol UId="101">
+                  <Component Name="NIVEL_LITROS" UId="102">
+                    <BooleanAttribute Name="HasQuotes" UId="103">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="104" />
+              <NewLine Num="2" UId="105" />
+              <Blank Num="1" UId="106" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="107">
+                <Text UId="108"> ===== 2. Temperatura do TQ-01 (VTT10, já em °C) =====</Text>
+              </LineComment>
+              <NewLine Num="1" UId="109" />
+              <Blank Num="1" UId="110" />
+              <Access Scope="GlobalVariable" UId="111">
+                <Symbol UId="112">
+                  <Component Name="PV_Temp" UId="113">
+                    <BooleanAttribute Name="HasQuotes" UId="114">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="115" />
+              <Token Text=":=" UId="116" />
+              <Blank Num="1" UId="117" />
+              <Access Scope="GlobalVariable" UId="118">
+                <Symbol UId="119">
+                  <Component Name="TEMP_REAL" UId="120">
+                    <BooleanAttribute Name="HasQuotes" UId="121">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="122" />
+              <NewLine Num="2" UId="123" />
+              <Blank Num="1" UId="124" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="125">
+                <Text UId="126"> ===== 3. Pressão e vazão (já em unidade de engenharia) =====</Text>
+              </LineComment>
+              <NewLine Num="1" UId="127" />
+              <Blank Num="1" UId="128" />
+              <Access Scope="GlobalVariable" UId="129">
+                <Symbol UId="130">
+                  <Component Name="PV_Pressao" UId="131">
+                    <BooleanAttribute Name="HasQuotes" UId="132">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="133" />
+              <Token Text=":=" UId="134" />
+              <Blank Num="1" UId="135" />
+              <Access Scope="GlobalVariable" UId="136">
+                <Symbol UId="137">
+                  <Component Name="PRESSAO_REAL" UId="138">
+                    <BooleanAttribute Name="HasQuotes" UId="139">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="140" />
+              <NewLine Num="1" UId="141" />
+              <Blank Num="1" UId="142" />
+              <Access Scope="GlobalVariable" UId="143">
+                <Symbol UId="144">
+                  <Component Name="PV_Vazao" UId="145">
+                    <BooleanAttribute Name="HasQuotes" UId="146">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="147" />
+              <Token Text=":=" UId="148" />
+              <Blank Num="1" UId="149" />
+              <Access Scope="GlobalVariable" UId="150">
+                <Symbol UId="151">
+                  <Component Name="VAZAO_REAL" UId="152">
+                    <BooleanAttribute Name="HasQuotes" UId="153">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="154" />
+              <NewLine Num="2" UId="155" />
+              <Blank Num="1" UId="156" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="157">
+                <Text UId="158"> ===== 4. Valores de processo para a IHM =====</Text>
+              </LineComment>
+              <NewLine Num="1" UId="159" />
+              <Blank Num="1" UId="160" />
+              <Access Scope="GlobalVariable" UId="161">
+                <Symbol UId="162">
+                  <Component Name="DB_IHM" UId="163">
+                    <BooleanAttribute Name="HasQuotes" UId="164">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="165" />
+                  <Component Name="Status" UId="166" />
+                  <Token Text="." UId="167" />
+                  <Component Name="PV_Nivel_L" UId="168" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="169" />
+              <Token Text=":=" UId="170" />
+              <Blank Num="1" UId="171" />
+              <Access Scope="GlobalVariable" UId="172">
+                <Symbol UId="173">
+                  <Component Name="NIVEL_LITROS" UId="174">
+                    <BooleanAttribute Name="HasQuotes" UId="175">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="176" />
+              <NewLine Num="1" UId="177" />
+              <Blank Num="1" UId="178" />
+              <Access Scope="GlobalVariable" UId="179">
+                <Symbol UId="180">
+                  <Component Name="DB_IHM" UId="181">
+                    <BooleanAttribute Name="HasQuotes" UId="182">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="183" />
+                  <Component Name="Status" UId="184" />
+                  <Token Text="." UId="185" />
+                  <Component Name="PV_Temp_C" UId="186" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="187" />
+              <Token Text=":=" UId="188" />
+              <Blank Num="1" UId="189" />
+              <Access Scope="GlobalVariable" UId="190">
+                <Symbol UId="191">
+                  <Component Name="PV_Temp" UId="192">
+                    <BooleanAttribute Name="HasQuotes" UId="193">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="194" />
+              <NewLine Num="1" UId="195" />
+              <Blank Num="1" UId="196" />
+              <Access Scope="GlobalVariable" UId="197">
+                <Symbol UId="198">
+                  <Component Name="DB_IHM" UId="199">
+                    <BooleanAttribute Name="HasQuotes" UId="200">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="201" />
+                  <Component Name="Status" UId="202" />
+                  <Token Text="." UId="203" />
+                  <Component Name="PV_Pressao" UId="204" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="205" />
+              <Token Text=":=" UId="206" />
+              <Blank Num="1" UId="207" />
+              <Access Scope="GlobalVariable" UId="208">
+                <Symbol UId="209">
+                  <Component Name="PRESSAO_REAL" UId="210">
+                    <BooleanAttribute Name="HasQuotes" UId="211">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="212" />
+              <NewLine Num="1" UId="213" />
+              <Blank Num="1" UId="214" />
+              <Access Scope="GlobalVariable" UId="215">
+                <Symbol UId="216">
+                  <Component Name="DB_IHM" UId="217">
+                    <BooleanAttribute Name="HasQuotes" UId="218">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="219" />
+                  <Component Name="Status" UId="220" />
+                  <Token Text="." UId="221" />
+                  <Component Name="PV_Vazao" UId="222" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="223" />
+              <Token Text=":=" UId="224" />
+              <Blank Num="1" UId="225" />
+              <Access Scope="GlobalVariable" UId="226">
+                <Symbol UId="227">
+                  <Component Name="VAZAO_REAL" UId="228">
+                    <BooleanAttribute Name="HasQuotes" UId="229">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="230" />
+              <NewLine Num="1" UId="231" />
+              <Blank Num="1" UId="232" />
+              <Access Scope="GlobalVariable" UId="233">
+                <Symbol UId="234">
+                  <Component Name="DB_IHM" UId="235">
+                    <BooleanAttribute Name="HasQuotes" UId="236">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="237" />
+                  <Component Name="Status" UId="238" />
+                  <Token Text="." UId="239" />
+                  <Component Name="PV_Pos_Valvula_Pct" UId="240" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="241" />
+              <Token Text=":=" UId="242" />
+              <Blank Num="1" UId="243" />
+              <Access Scope="GlobalVariable" UId="244">
+                <Symbol UId="245">
+                  <Component Name="POS_REAL_VALV" UId="246">
+                    <BooleanAttribute Name="HasQuotes" UId="247">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="248" />
+              <NewLine Num="1" UId="249" />
+            </StructuredText>
+          </NetworkSource>
+          <ProgrammingLanguage>SCL</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="4" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="5" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text />
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+          <MultilingualText ID="6" CompositionName="Title">
+            <ObjectList>
+              <MultilingualTextItem ID="7" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text />
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <MultilingualText ID="8" CompositionName="Title">
+        <ObjectList>
+          <MultilingualTextItem ID="9" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text>Conversão das entradas (valores de processo)</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+    </ObjectList>
+  </SW.Blocks.FC>
+</Document>

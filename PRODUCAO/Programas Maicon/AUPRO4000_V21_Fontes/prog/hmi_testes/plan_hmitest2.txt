@@ -1,0 +1,22 @@
+# Teste 2 (tudo desfeito no ENDTEST)
+BEGIN
+KEEPGOING
+WATCHDEL Watch table_1|%QD72
+HMICONN
+HMIIMPORT tagtable|hmit/T_Tags.xml
+HMIIMPORT textlist|hmit2/TL1.xml
+HMIIMPORT template|hmit2/TP1.xml
+HMIIMPORT screen|hmit2/ST.xml
+HMIIMPORT screen|hmit2/P1.xml
+HMIIMPORT screen|hmit2/IO1.xml
+HMIIMPORT screen|hmit2/E1.xml
+HMIIMPORT screen|hmit2/E2.xml
+HMIIMPORT screen|hmit2/E3.xml
+HMIIMPORT screen|hmit2/A1.xml
+HMIIMPORT screen|hmit2/A2.xml
+HMIIMPORT screen|hmit2/AV1.xml
+HMIIMPORT screen|hmit2/AV2.xml
+HMIIMPORT global|hmit2/G1.xml
+HMIPROBE
+HMIEXPORT hmitest2
+ENDTEST

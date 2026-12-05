@@ -1,0 +1,13 @@
+# Remove avisos de desenvolvimento/comissionamento das telas HMI_1 (KTP700 Basic). XML validado antes no projeto headless (avisos\run.log).
+# Sobrescreve (Override) so as 4 telas que mudaram: 01 (titulo do painel IO-Link), 04 (aviso laranja), 05 (nota tecnica), 06 (titulo do painel).
+# Nao mexe no modelo, no grafico do logo, em tags, conexao, alarmes nem nas outras telas.
+MODCHECK
+BACKUP antes-remover-avisos
+BEGIN
+HMIIMPORT screen|avisos/01_Visao_Geral.xml
+HMIIMPORT screen|avisos/04_Instrumentos.xml
+HMIIMPORT screen|avisos/05_Energia.xml
+HMIIMPORT screen|avisos/06_Alarmes.xml
+END
+COMPILE
+HMIEXPORT avisos_depois

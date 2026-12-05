@@ -1,0 +1,5 @@
+NOHMICOMPILE
+BEGIN
+BLOCKATTR Cyclic interrupt|CyclicTime
+BLOCKATTR Cyclic interrupt|PhaseOffset
+ENDTEST

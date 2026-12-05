@@ -1,0 +1,64 @@
+FUNCTION "FC_Escalas_IOLink" : Void
+TITLE = Escala provisória dos instrumentos IO-Link (AL1306)
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 0.1
+//Converte o valor bruto dos instrumentos IO-Link (mestre AL1306) para unidade de engenharia e grava no DB_IHM.IOLink.
+//PROVISÓRIO - TODO confirmar modelo ifm/IODD de cada instrumento.
+//Premissa (formato comum ifm): o valor de processo é um inteiro de 16 bits com sinal na 1ª palavra do PD
+//(bytes 0-1, big-endian = palavra alta do DWord %ID). A escala é linear entre Param.<inst>_Raw_Min/Max e Min/Max
+//do DB_IHM.Param (valores brutos padrão 0..27648 escolhidos só para ter um ponto de partida).
+//Validade: bit 7 do PQI do mestre AL1306 (1 = dados de processo válidos) -> DB_IHM.IOLink.*_OK.
+//Com o PD inválido, o valor escalado continua sendo calculado: conferir o *_OK.
+   VAR_TEMP
+      palavraAlta : Word;   // Bits 31..16 do DWord de dados de processo (onde está o valor)
+      valorBruto : Int;   // Valor bruto do instrumento (16 bits com sinal)
+      valorNormalizado : Real;   // Valor bruto convertido para 0.0..1.0 dentro da faixa bruta
+   END_VAR
+
+
+BEGIN
+	// ===== 1. LT105 - nível do reservatório TQ-00 (X0.1), mm =====
+	// TODO confirmar modelo ifm/IODD: posição e resolução do valor no PD
+	// Pega a palavra alta do DWord: desloca 16 bits para a direita e fica com os 16 bits de baixo
+	#palavraAlta := DWORD_TO_WORD(SHR(IN := "IOL_LT105_PD0", N := 16));
+	#valorBruto := WORD_TO_INT(#palavraAlta);
+	// Normaliza (Raw_Min..Raw_Max -> 0..1) e escala (0..1 -> Min..Max em mm)
+	#valorNormalizado := NORM_X(MIN := "DB_IHM".Param.LT105_Raw_Min, VALUE := #valorBruto, MAX := "DB_IHM".Param.LT105_Raw_Max);
+	"DB_IHM".IOLink.LT105_Nivel_mm := SCALE_X(MIN := "DB_IHM".Param.LT105_Min_mm, VALUE := #valorNormalizado, MAX := "DB_IHM".Param.LT105_Max_mm);
+	// Dado válido = bit 7 do PQI em 1
+	"DB_IHM".IOLink.LT105_OK := "IOL_LT105_PQI".%X7;
+
+	// ===== 2. FTIT105 - vazão do retorno (X0.2), L/h =====
+	// TODO confirmar modelo ifm/IODD: o FTIT105 também mede temperatura (PD1..PD3, ainda sem uso)
+	#palavraAlta := DWORD_TO_WORD(SHR(IN := "IOL_FTIT105_PD0", N := 16));
+	#valorBruto := WORD_TO_INT(#palavraAlta);
+	#valorNormalizado := NORM_X(MIN := "DB_IHM".Param.FTIT105_Raw_Min, VALUE := #valorBruto, MAX := "DB_IHM".Param.FTIT105_Raw_Max);
+	"DB_IHM".IOLink.FTIT105_Vazao_Lh := SCALE_X(MIN := "DB_IHM".Param.FTIT105_Min_Lh, VALUE := #valorNormalizado, MAX := "DB_IHM".Param.FTIT105_Max_Lh);
+	"DB_IHM".IOLink.FTIT105_OK := "IOL_FTIT105_PQI".%X7;
+
+	// ===== 3. PTT105 - pressão do TQ-01 (X0.3), bar =====
+	// TODO confirmar modelo ifm/IODD
+	#palavraAlta := DWORD_TO_WORD(SHR(IN := "IOL_PTT105_PD0", N := 16));
+	#valorBruto := WORD_TO_INT(#palavraAlta);
+	#valorNormalizado := NORM_X(MIN := "DB_IHM".Param.PTT105_Raw_Min, VALUE := #valorBruto, MAX := "DB_IHM".Param.PTT105_Raw_Max);
+	"DB_IHM".IOLink.PTT105_Pressao_bar := SCALE_X(MIN := "DB_IHM".Param.PTT105_Min_bar, VALUE := #valorNormalizado, MAX := "DB_IHM".Param.PTT105_Max_bar);
+	"DB_IHM".IOLink.PTT105_OK := "IOL_PTT105_PQI".%X7;
+
+	// ===== 4. TT105a / TT105b - temperaturas pelo conversor IO-Link (X0.4), °C =====
+	// TODO confirmar modelo ifm/IODD do conversor e a escala dos conversores PT100 (U1, U2)
+	// Canal 1 (TT105a): o valor já é uma palavra (Word)
+	#valorBruto := WORD_TO_INT("IOL_TT105A_CH1");
+	#valorNormalizado := NORM_X(MIN := "DB_IHM".Param.TT105_Raw_Min, VALUE := #valorBruto, MAX := "DB_IHM".Param.TT105_Raw_Max);
+	"DB_IHM".IOLink.TT105a_Temp_C := SCALE_X(MIN := "DB_IHM".Param.TT105_Min_C, VALUE := #valorNormalizado, MAX := "DB_IHM".Param.TT105_Max_C);
+
+	// Canal 2 (TT105b): mesma escala do canal 1
+	#valorBruto := WORD_TO_INT("IOL_TT105B_CH2");
+	#valorNormalizado := NORM_X(MIN := "DB_IHM".Param.TT105_Raw_Min, VALUE := #valorBruto, MAX := "DB_IHM".Param.TT105_Raw_Max);
+	"DB_IHM".IOLink.TT105b_Temp_C := SCALE_X(MIN := "DB_IHM".Param.TT105_Min_C, VALUE := #valorNormalizado, MAX := "DB_IHM".Param.TT105_Max_C);
+
+	// Um único PQI para o conversor (os dois canais)
+	"DB_IHM".IOLink.TT105_OK := "IOL_TT105_PQI".%X7;
+END_FUNCTION
+

@@ -1,0 +1,90 @@
+﻿FUNCTION_BLOCK "FB_G120_TLG1"
+TITLE = Comando SINAMICS G120 - telegrama padrão 1 (PROFIBUS DP)
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 0.1
+//Comando de um inversor SINAMICS G120 pelo telegrama padrão 1 (STW1/NSOLL_A -> inversor; ZSW1/NIST_A <- inversor).
+//STW1: 16#047E = OFF1 (pronto, parado); 16#047F = ON (marcha); 16#04FE = reconhecer falha (bit 7, com bit 0 = 0).
+//Reset: cada borda de subida gera um pulso de 500 ms no bit 7 do STW1 (o inversor reconhece na borda do bit 7).
+//Com falha (ZSW1.3) o bit 0 (ON) não é ligado; depois do reconhecimento o ON volta e gera a borda que o inversor pede.
+//NSOLL: 16#4000 (16384) = 100 % da velocidade de referência p2000; SP_Pct limitado a -100..100 %; 0 sem Habilita.
+//Ordem dos bits: as palavras chegam do PROFIBUS em big-endian, igual ao S7; o bit n do valor da Word (%Xn) é o
+//bit n do STW1/ZSW1 do PROFIdrive. Por isso as constantes 16#047F e os testes ZSW1.%X0, %X2, %X3, %X7, %X9 valem direto.
+//No inversor: p0922 = 1 (telegrama padrão 1) e endereço DP em p0918.
+   VAR_INPUT 
+      Habilita : Bool;   // Comando de marcha (1 = ON, 0 = OFF1)
+      Reset : Bool;   // Reconhecer falha (borda de subida)
+      SP_Pct : Real;   // Referência de velocidade em % de p2000 (-100..100)
+      ZSW1 : Word;   // Palavra de estado 1 do inversor (PZD1 de entrada)
+      NIST : Int;   // Velocidade real normalizada (PZD2 de entrada), 16384 = 100 %
+   END_VAR
+
+   VAR_OUTPUT 
+      STW1 : Word;   // Palavra de comando 1 para o inversor (PZD1 de saída)
+      NSOLL : Int;   // Referência de velocidade normalizada (PZD2 de saída), 16384 = 100 %
+      Pronto : Bool;   // ZSW1.0 pronto para ligar
+      Operando : Bool;   // ZSW1.2 em operação
+      Falha : Bool;   // ZSW1.3 falha ativa
+      Alarme : Bool;   // ZSW1.7 alarme ativo
+      Vel_Pct : Real;   // Velocidade real em % de p2000
+      Comunicacao_OK : Bool;   // ZSW1.9 controle pelo CLP solicitado (0 se o barramento cair: a imagem de entrada zera)
+   END_VAR
+
+   VAR 
+      Reset_Ant : Bool;   // Estado anterior de Reset (detecção de borda)
+      Reset_Pulso : Bool;   // Pulso de reconhecimento em andamento
+      Tmr_Reset {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;   // Duração do pulso de reconhecimento
+   END_VAR
+
+   VAR_TEMP 
+      sp : Real;   // Referência limitada
+   END_VAR
+
+
+BEGIN
+	
+	 // Estado vindo do inversor
+	 #Pronto := #ZSW1.%X0;
+	 #Operando := #ZSW1.%X2;
+	 #Falha := #ZSW1.%X3;
+	 #Alarme := #ZSW1.%X7;
+	 #Comunicacao_OK := #ZSW1.%X9;
+	 #Vel_Pct := INT_TO_REAL(#NIST) * 100.0 / 16384.0;
+	
+	 // Reconhecimento de falha: pulso de 500 ms a cada borda de subida de Reset
+	 IF #Reset AND NOT #Reset_Ant THEN
+	     #Reset_Pulso := TRUE;
+	 END_IF;
+	 #Reset_Ant := #Reset;
+	 #Tmr_Reset(IN := #Reset_Pulso,
+	            PT := T#500ms);
+	 IF #Tmr_Reset.Q THEN
+	     #Reset_Pulso := FALSE;
+	 END_IF;
+	
+	 // Palavra de comando
+	 IF #Reset_Pulso THEN
+	     #STW1 := 16#04FE;   // OFF1 + reconhecer falha
+	 ELSIF #Habilita AND NOT #Falha THEN
+	     #STW1 := 16#047F;   // ON
+	 ELSE
+	     #STW1 := 16#047E;   // OFF1, pronto para ligar
+	 END_IF;
+	
+	 // Referência de velocidade
+	 #sp := #SP_Pct;
+	 IF #sp > 100.0 THEN
+	     #sp := 100.0;
+	 ELSIF #sp < -100.0 THEN
+	     #sp := -100.0;
+	 END_IF;
+	 IF #Habilita THEN
+	     #NSOLL := REAL_TO_INT(#sp * 16384.0 / 100.0);
+	 ELSE
+	     #NSOLL := 0;
+	 END_IF;
+	
+	
+END_FUNCTION_BLOCK
+

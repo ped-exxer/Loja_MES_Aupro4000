@@ -1,0 +1,265 @@
+FUNCTION "FC_Comandos_Intertravamentos" : Void
+TITLE = Comandos, intertravamentos e alarmes
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.0
+//Junta os comandos da IHM e das seletoras com os intertravamentos e calcula os comandos efetivos e os alarmes.
+//Saídas: memórias Sup_Hab_* e Hab_PID_* (usadas pelo FC5, FC1, FC10 FC_Inversores e OB30) e DB_IHM.Status/Alarme.
+//Regras:
+//  - Emergência (%I1.4 = 0): zera todos os comandos da IHM. Os inversores param por STO (fiação); o CLP tira a marcha.
+//  - Intertravamento da bomba (LSH101, LSL105, FSL102, PSH103) zera os comandos que ligam a bomba.
+//  - Intertravamento do aquecedor (TSH104, falta de nível LSL104) zera os comandos do aquecedor.
+//  - Uma seletora que ficou ligada durante um corte só volta a valer depois de ir para 0 (novo comando).
+//  - Malha PID só roda com o instrumento dela em status bom (byte de status PA >= 16#80, ou seja, bit 7 = 1).
+   VAR_TEMP
+      emergOK : Bool;   // 1 = relé de segurança RS1 OK
+      lsl105Ativo : Bool;   // 1 = nível baixo no reservatório TQ-00
+      fsl102Ativo : Bool;   // 1 = contraseco da bomba B1
+      lsl104Ativo : Bool;   // 1 = nível baixo no TQ-01
+      permBomba : Bool;   // 1 = bomba FY102 pode ligar
+      permAquec : Bool;   // 1 = aquecedor pode ligar
+      nPidBomba : Int;   // Quantas malhas foram pedidas para a bomba
+      conflito : Bool;   // Mais de uma malha pedida para a bomba
+      palavraAlarmes : Word;   // Montagem das palavras de alarme (bit n = alarme n)
+      seletoraS1Valida : Bool;   // S1 ligada e já rearmada (volta a valer depois de ir para 0)
+      seletoraS2Valida : Bool;   // S2 ligada e já rearmada
+      seletoraS3Valida : Bool;   // S3 ligada e já rearmada
+      seletoraS4Valida : Bool;   // S4 ligada e já rearmada
+      pedidoBomba : Bool;   // Bomba pedida na IHM ou pela seletora S1
+      pedidoAquecedor : Bool;   // Aquecedor pedido na IHM ou pela seletora S2
+      pedidoDreno : Bool;   // Dreno pedido na IHM ou pela seletora S3
+      pedidoArrefecimento : Bool;   // Arrefecimento pedido na IHM ou pela seletora S4
+   END_VAR
+
+
+BEGIN
+	// ===== 1. Leitura das chaves de segurança e de processo =====
+	#emergOK := "ED EMERGENCIA";       // %I1.4: 1 = segurança OK
+	#lsl104Ativo := NOT "ED LSL104";   // %I1.0: contato em 0 = TQ-01 sem nível (lógica do programa antigo)
+
+	// LSL105 e FSL102: o sentido do contato ainda precisa ser conferido no campo (ver DB_IHM.Param).
+	// Nível baixo no reservatório TQ-00
+	IF "DB_IHM".Param.LSL105_ATIVO_EM_1 THEN
+	    #lsl105Ativo := "ED LSL105";
+	ELSE
+	    #lsl105Ativo := NOT "ED LSL105";
+	END_IF;
+	// Contraseco da bomba B1
+	IF "DB_IHM".Param.FSL102_ATIVO_EM_1 THEN
+	    #fsl102Ativo := "ED FSL102";
+	ELSE
+	    #fsl102Ativo := NOT "ED FSL102";
+	END_IF;
+
+	// ===== 2. Permissões (intertravamentos) =====
+	// Bomba B1 (FY102): os mesmos sinais também abrem a marcha por fio (relés RA7, RA8, RA9).
+	// A bomba só pode ligar se nenhuma condição de bloqueio estiver ativa.
+	IF NOT #emergOK THEN
+	    #permBomba := FALSE;     // emergência acionada
+	ELSIF "ED LSH101" THEN
+	    #permBomba := FALSE;     // nível alto no TQ-02
+	ELSIF #lsl105Ativo THEN
+	    #permBomba := FALSE;     // nível baixo no reservatório TQ-00
+	ELSIF #fsl102Ativo THEN
+	    #permBomba := FALSE;     // contraseco: bomba sem água
+	ELSIF "ED PSH103" THEN
+	    #permBomba := FALSE;     // pressão alta no TQ-01
+	ELSE
+	    #permBomba := TRUE;      // tudo normal: bomba liberada
+	END_IF;
+
+	// Aquecedor TZ104: o TSH104 também abre o contator KM1 por fio (relé RA6).
+	IF NOT #emergOK THEN
+	    #permAquec := FALSE;     // emergência acionada
+	ELSIF "ED TSH104" THEN
+	    #permAquec := FALSE;     // temperatura alta no TQ-01
+	ELSIF #lsl104Ativo THEN
+	    #permAquec := FALSE;     // TQ-01 sem nível
+	ELSE
+	    #permAquec := TRUE;      // tudo normal: aquecedor liberado
+	END_IF;
+
+	// ===== 3. Corte: zera os comandos da IHM (exige um novo comando depois) =====
+	// Emergência: desliga todos os comandos
+	IF NOT #emergOK THEN
+	    "DB_IHM".Cmd.Liga_Bomba_FY102 := FALSE;
+	    "DB_IHM".Cmd.Liga_Arrefecimento := FALSE;
+	    "DB_IHM".Cmd.Liga_Aquecedor := FALSE;
+	    "DB_IHM".Cmd.Abre_Dreno_VY01 := FALSE;
+	    "DB_IHM".Cmd.Valvula_FV102_Man := FALSE;
+	    "DB_IHM".Cmd.PID_Nivel := FALSE;
+	    "DB_IHM".Cmd.PID_Pressao := FALSE;
+	    "DB_IHM".Cmd.PID_Vazao := FALSE;
+	    "DB_IHM".Cmd.PID_Temp := FALSE;
+	    "DB_IHM".Cmd.PID_Valvula := FALSE;
+	END_IF;
+	// Bomba bloqueada: desliga os comandos que usam a bomba
+	IF NOT #permBomba THEN
+	    "DB_IHM".Cmd.Liga_Bomba_FY102 := FALSE;
+	    "DB_IHM".Cmd.PID_Nivel := FALSE;
+	    "DB_IHM".Cmd.PID_Pressao := FALSE;
+	    "DB_IHM".Cmd.PID_Vazao := FALSE;
+	    "DB_IHM".Cmd.PID_Valvula := FALSE;
+	END_IF;
+	// Aquecedor bloqueado: desliga os comandos do aquecedor
+	IF NOT #permAquec THEN
+	    "DB_IHM".Cmd.Liga_Aquecedor := FALSE;
+	    "DB_IHM".Cmd.PID_Temp := FALSE;
+	END_IF;
+
+	// ===== 4. Rearme das seletoras do painel =====
+	// Depois de um corte, a seletora tem que voltar para 0 antes de religar.
+	// Rearme = 1 enquanto a seletora continuar ligada depois do corte; volta a 0 quando a seletora for para 0.
+
+	// S1 (%I0.0) bomba B1
+	IF NOT #permBomba THEN
+	    "DB_IHM".Status.Rearme_S1_Bomba := "ED CM LG FY102";
+	ELSIF NOT "ED CM LG FY102" THEN
+	    "DB_IHM".Status.Rearme_S1_Bomba := FALSE;
+	END_IF;
+	// S2 (%I0.1) aquecedor TZ104
+	IF NOT #permAquec THEN
+	    "DB_IHM".Status.Rearme_S2_Aquecedor := "ED CM LG TZ104";
+	ELSIF NOT "ED CM LG TZ104" THEN
+	    "DB_IHM".Status.Rearme_S2_Aquecedor := FALSE;
+	END_IF;
+	// S3 (%I0.2) dreno VY01
+	IF NOT #emergOK THEN
+	    "DB_IHM".Status.Rearme_S3_Dreno := "ED CM LG VY01";
+	ELSIF NOT "ED CM LG VY01" THEN
+	    "DB_IHM".Status.Rearme_S3_Dreno := FALSE;
+	END_IF;
+	// S4 (%I0.3) arrefecimento (ventilador M1 / FY105)
+	IF NOT #emergOK THEN
+	    "DB_IHM".Status.Rearme_S4_Arrefecimento := "ED CM LG ARREF FY105";
+	ELSIF NOT "ED CM LG ARREF FY105" THEN
+	    "DB_IHM".Status.Rearme_S4_Arrefecimento := FALSE;
+	END_IF;
+
+	// ===== 5. Qualidade dos instrumentos PROFIBUS PA =====
+	// Status bom = 16#80 ou mais, ou seja, bit 7 do byte de status em 1 (%X7 = bit 7)
+	"DB_IHM".Status.Inst_OK_Nivel := "ST_VPT10_NIVEL".%X7;
+	"DB_IHM".Status.Inst_OK_Pressao := "ST_VPT11_PRESSAO".%X7;
+	"DB_IHM".Status.Inst_OK_Vazao := "ST_VPT10_VAZAO".%X7;
+	"DB_IHM".Status.Inst_OK_Temp := "ST_VTT10".%X7;
+	"DB_IHM".Status.Inst_OK_Valvula := "ST_VVP10".%X7;
+
+	// ===== 6. Comandos efetivos (IHM OU seletora, e com permissão) =====
+	// Seletora vale se estiver ligada e não estiver esperando rearme
+	#seletoraS1Valida := "ED CM LG FY102" AND NOT "DB_IHM".Status.Rearme_S1_Bomba;
+	#seletoraS2Valida := "ED CM LG TZ104" AND NOT "DB_IHM".Status.Rearme_S2_Aquecedor;
+	#seletoraS3Valida := "ED CM LG VY01" AND NOT "DB_IHM".Status.Rearme_S3_Dreno;
+	#seletoraS4Valida := "ED CM LG ARREF FY105" AND NOT "DB_IHM".Status.Rearme_S4_Arrefecimento;
+
+	// Pedido = botão da IHM OU seletora válida
+	#pedidoBomba := "DB_IHM".Cmd.Liga_Bomba_FY102 OR #seletoraS1Valida;
+	#pedidoAquecedor := "DB_IHM".Cmd.Liga_Aquecedor OR #seletoraS2Valida;
+	#pedidoDreno := "DB_IHM".Cmd.Abre_Dreno_VY01 OR #seletoraS3Valida;
+	#pedidoArrefecimento := "DB_IHM".Cmd.Liga_Arrefecimento OR #seletoraS4Valida;
+
+	// Comando efetivo = pedido E permissão
+	"Sup_Hab_Bomba1" := #pedidoBomba AND #permBomba;
+	"Sup_Hab_Aquecedor" := #pedidoAquecedor AND #permAquec;
+	"Sup_Hab_Solenoide" := #pedidoDreno AND #emergOK;
+	"Sup_Hab_Ventilador" := #pedidoArrefecimento AND #emergOK;
+	"Sup_Hab_Valvula" := "DB_IHM".Cmd.Valvula_FV102_Man AND #emergOK;   // válvula FV102 só pela IHM
+
+	// Só uma malha pode comandar a bomba: se pedirem mais de uma, nenhuma roda (alarme Conflito_PID_Bomba).
+	// Conta quantas malhas da bomba foram pedidas
+	#nPidBomba := 0;
+	IF "DB_IHM".Cmd.PID_Nivel THEN
+	    #nPidBomba := #nPidBomba + 1;
+	END_IF;
+	IF "DB_IHM".Cmd.PID_Pressao THEN
+	    #nPidBomba := #nPidBomba + 1;
+	END_IF;
+	IF "DB_IHM".Cmd.PID_Vazao THEN
+	    #nPidBomba := #nPidBomba + 1;
+	END_IF;
+	#conflito := #nPidBomba > 1;
+
+	// Cada malha roda se: foi pedida, o equipamento tem permissão, o instrumento está bom
+	// e (malhas da bomba) não há conflito.
+	"Hab_PID_Nivel" := "DB_IHM".Cmd.PID_Nivel AND #permBomba AND "DB_IHM".Status.Inst_OK_Nivel AND NOT #conflito;
+	"Hab_PID_Pressao" := "DB_IHM".Cmd.PID_Pressao AND #permBomba AND "DB_IHM".Status.Inst_OK_Pressao AND NOT #conflito;
+	"Hab_PID_Vazao" := "DB_IHM".Cmd.PID_Vazao AND #permBomba AND "DB_IHM".Status.Inst_OK_Vazao AND NOT #conflito;
+	// Malha da válvula usa o medidor de vazão como instrumento
+	"Hab_PID_Valvula" := "DB_IHM".Cmd.PID_Valvula AND #permBomba AND "DB_IHM".Status.Inst_OK_Vazao;
+	"Hab_PID_Temp" := "DB_IHM".Cmd.PID_Temp AND #permAquec AND "DB_IHM".Status.Inst_OK_Temp;
+
+	// ===== 7. Status para a IHM =====
+	"DB_IHM".Status.Emergencia_OK := #emergOK;
+	"DB_IHM".Status.Permissao_Bomba := #permBomba;
+	"DB_IHM".Status.Permissao_Aquecedor := #permAquec;
+	"DB_IHM".Status.Modo_Auto_Bomba := "Hab_PID_Nivel" OR "Hab_PID_Pressao" OR "Hab_PID_Vazao";
+	"DB_IHM".Status.PID_Nivel_Ativo := "Hab_PID_Nivel";
+	"DB_IHM".Status.PID_Pressao_Ativo := "Hab_PID_Pressao";
+	"DB_IHM".Status.PID_Vazao_Ativo := "Hab_PID_Vazao";
+	"DB_IHM".Status.PID_Temp_Ativo := "Hab_PID_Temp";
+	"DB_IHM".Status.PID_Valvula_Ativo := "Hab_PID_Valvula";
+
+	// Falha dos inversores pelo contato do relé (borne 18, NF). Sentido em DB_IHM.Param.FALHA_INV_ATIVA_EM_1.
+	IF "DB_IHM".Param.FALHA_INV_ATIVA_EM_1 THEN
+	    "DB_IHM".Status.FY102.Falha_Contato := "ED FL INV FY102";
+	    "DB_IHM".Status.FY105.Falha_Contato := "ED FL INV FY105";
+	ELSE
+	    "DB_IHM".Status.FY102.Falha_Contato := NOT "ED FL INV FY102";
+	    "DB_IHM".Status.FY105.Falha_Contato := NOT "ED FL INV FY105";
+	END_IF;
+
+	// ===== 8. Alarmes para a IHM =====
+	"DB_IHM".Alarme.Emergencia := NOT #emergOK;
+	"DB_IHM".Alarme.LSH101_Nivel_Alto_TQ02 := "ED LSH101";
+	"DB_IHM".Alarme.LSL105_Nivel_Baixo_TQ00 := #lsl105Ativo;
+	"DB_IHM".Alarme.FSL102_Contraseco := #fsl102Ativo;
+	"DB_IHM".Alarme.PSH103_Pressao_Alta_TQ01 := "ED PSH103";
+	"DB_IHM".Alarme.TSH104_Temp_Alta_TQ01 := "ED TSH104";
+	"DB_IHM".Alarme.LSL104_Nivel_Baixo_TQ01 := #lsl104Ativo;
+	// Falha do inversor: pelo telegrama (ZSW1) ou pelo contato do relé
+	"DB_IHM".Alarme.FY102_Falha := "DB_FY102".Falha OR "DB_IHM".Status.FY102.Falha_Contato;
+	"DB_IHM".Alarme.FY105_Falha := "DB_FY105".Falha OR "DB_IHM".Status.FY105.Falha_Contato;
+	"DB_IHM".Alarme.FY102_Sem_Comunicacao := NOT "DB_FY102".Comunicacao_OK;
+	"DB_IHM".Alarme.FY105_Sem_Comunicacao := NOT "DB_FY105".Comunicacao_OK;
+	// Instrumento com status ruim
+	"DB_IHM".Alarme.Inst_Nivel_Ruim := NOT "DB_IHM".Status.Inst_OK_Nivel;
+	"DB_IHM".Alarme.Inst_Pressao_Ruim := NOT "DB_IHM".Status.Inst_OK_Pressao;
+	"DB_IHM".Alarme.Inst_Vazao_Ruim := NOT "DB_IHM".Status.Inst_OK_Vazao;
+	"DB_IHM".Alarme.Inst_Temp_Ruim := NOT "DB_IHM".Status.Inst_OK_Temp;
+	"DB_IHM".Alarme.Inst_Valvula_Ruim := NOT "DB_IHM".Status.Inst_OK_Valvula;
+	"DB_IHM".Alarme.Conflito_PID_Bomba := #conflito;
+	// Alguma seletora esperando ser levada a 0
+	"DB_IHM".Alarme.Rearme_Seletora := "DB_IHM".Status.Rearme_S1_Bomba
+	                                   OR "DB_IHM".Status.Rearme_S2_Aquecedor
+	                                   OR "DB_IHM".Status.Rearme_S3_Dreno
+	                                   OR "DB_IHM".Status.Rearme_S4_Arrefecimento;
+
+	// ===== 9. Palavras de alarme para a IHM Basic =====
+	// As mesmas informações em palavras (bit n = alarme n), para os alarmes discretos da IHM.
+	// Palavra 1: alarmes 0 a 15
+	#palavraAlarmes := 16#0000;
+	#palavraAlarmes.%X0 := "DB_IHM".Alarme.Emergencia;
+	#palavraAlarmes.%X1 := "DB_IHM".Alarme.LSH101_Nivel_Alto_TQ02;
+	#palavraAlarmes.%X2 := "DB_IHM".Alarme.LSL105_Nivel_Baixo_TQ00;
+	#palavraAlarmes.%X3 := "DB_IHM".Alarme.FSL102_Contraseco;
+	#palavraAlarmes.%X4 := "DB_IHM".Alarme.PSH103_Pressao_Alta_TQ01;
+	#palavraAlarmes.%X5 := "DB_IHM".Alarme.TSH104_Temp_Alta_TQ01;
+	#palavraAlarmes.%X6 := "DB_IHM".Alarme.LSL104_Nivel_Baixo_TQ01;
+	#palavraAlarmes.%X7 := "DB_IHM".Alarme.FY102_Falha;
+	#palavraAlarmes.%X8 := "DB_IHM".Alarme.FY105_Falha;
+	#palavraAlarmes.%X9 := "DB_IHM".Alarme.FY102_Sem_Comunicacao;
+	#palavraAlarmes.%X10 := "DB_IHM".Alarme.FY105_Sem_Comunicacao;
+	#palavraAlarmes.%X11 := "DB_IHM".Alarme.Inst_Nivel_Ruim;
+	#palavraAlarmes.%X12 := "DB_IHM".Alarme.Inst_Pressao_Ruim;
+	#palavraAlarmes.%X13 := "DB_IHM".Alarme.Inst_Vazao_Ruim;
+	#palavraAlarmes.%X14 := "DB_IHM".Alarme.Inst_Temp_Ruim;
+	#palavraAlarmes.%X15 := "DB_IHM".Alarme.Inst_Valvula_Ruim;
+	"DB_IHM".Alarmes_W1 := #palavraAlarmes;
+
+	// Palavra 2: alarmes 16 e 17
+	#palavraAlarmes := 16#0000;
+	#palavraAlarmes.%X0 := "DB_IHM".Alarme.Conflito_PID_Bomba;
+	#palavraAlarmes.%X1 := "DB_IHM".Alarme.Rearme_Seletora;
+	"DB_IHM".Alarmes_W2 := #palavraAlarmes;
+END_FUNCTION
+

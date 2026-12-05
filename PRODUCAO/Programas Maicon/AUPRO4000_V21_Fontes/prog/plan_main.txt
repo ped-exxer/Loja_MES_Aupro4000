@@ -1,0 +1,73 @@
+# Adaptação do programa do PLC_1 ao painel AUPRO4000 (projeto elétrico 208450 REV3)
+BACKUP antes-programa-painel-novo
+BEGIN
+# ---- Entradas digitais (folhas 5 e 6)
+TAGSET Default tag table|ED CM LG FY102|Bool|%I0.0|S1 seletora liga bomba B1 (FY102), modo manual
+TAGSET Default tag table|ED CM LG TZ104|Bool|%I0.1|S2 seletora liga resistor TZ104, modo manual
+TAGSET Default tag table|ED CM LG VY01|Bool|%I0.2|S3 seletora abre a solenoide de dreno VY01 (TQ-02), modo manual
+TAGREN ED CM LG B2|ED CM LG ARREF FY105
+TAGSET Default tag table|ED CM LG ARREF FY105|Bool|%I0.3|S4 seletora liga o arrefecimento (ventilador M1 pelo FY105 + válvula FV105), modo manual
+TAGSET Default tag table|ED LSL101|Bool|%I0.4|LSL101 nível baixo TQ-02 (NA, direto). Sem uso no programa
+TAGSET Default tag table|ED LSH101|Bool|%I0.5|LSH101 nível alto TQ-02 (via RA7, também abre a marcha do FY102 por fio). 1 = nível alto
+TAGSET Default tag table|ED PSH103|Bool|%I0.6|PSH103 pressostato TQ-01. 1 = pressão alta
+TAGSET Default tag table|ED TSH104|Bool|%I0.7|TSH104 termostato TQ-01 (via RA6, também abre KM1 por fio). 1 = temperatura alta
+TAGSET Default tag table|ED LSL104|Bool|%I1.0|LSL104 nível TQ-01 (direto). 0 = sem nível (corta o aquecedor)
+TAGSET Default tag table|ED LSL105|Bool|%I1.1|LSL105 nível baixo reservatório TQ-00 (via RA8). Sentido a conferir: DB_IHM.Param.LSL105_ATIVO_EM_1
+TAGSET Default tag table|ED FL INV FY102|Bool|%I1.2|Falha do inversor FY102 / bomba B1 (relé borne 18 NF). Sentido: DB_IHM.Param.FALHA_INV_ATIVA_EM_1
+TAGREN ED FL INV B2|ED FL INV FY105
+TAGSET Default tag table|ED FL INV FY105|Bool|%I1.3|Falha do inversor FY105 / ventilador M1 (relé borne 18 NF). Sentido: DB_IHM.Param.FALHA_INV_ATIVA_EM_1
+TAGSET Default tag table|ED EMERGENCIA|Bool|%I1.4|Relé de segurança RS1 (33-34): 1 = segurança OK, 0 = emergência (inversores em STO)
+TAGREN ED RESERVA 2|ED FSL102
+TAGSET Default tag table|ED FSL102|Bool|%I1.5|FSL102 contraseco da bomba B1 (via RA9). Sentido a conferir: DB_IHM.Param.FSL102_ATIVO_EM_1
+# ---- Entrada analógica sem cabo
+TAGREN EA TT104|EA RESERVA IW64
+TAGSET Default tag table|EA RESERVA IW64|Int|%IW64|Reserva (sem cabo). A temperatura vem do VTT10 (TEMP_REAL %ID91)
+# ---- Saídas digitais (folha 5)
+TAGSET Default tag table|SD FY102|Bool|%Q0.0|Permissão de marcha FY102 / bomba B1 (RA0 -> DI0, p0844 = r0722.0). Marcha e velocidade pelo PROFIBUS
+TAGSET Default tag table|SD TZ104|Bool|%Q0.1|Liga o contator KM1 do aquecedor TZ104 / TY104 (RA1)
+TAGSET Default tag table|SD VY01|Bool|%Q0.2|Abre a solenoide de dreno VY01 do TQ-02 (RA2)
+TAGREN SD B2|SD FY105
+TAGSET Default tag table|SD FY105|Bool|%Q0.3|Permissão de marcha FY105 / ventilador M1 (RA3 -> DI0, p0844 = r0722.0). Marcha e velocidade pelo PROFIBUS
+TAGSET Default tag table|SD VEL FIX FY102|Bool|%Q0.4|RA4 -> DI2 do FY102 (60 Hz fixo). Não usada: fica em 0, a velocidade vai pelo PROFIBUS
+TAGREN SD SIN H1 FY102|SD RESERVA Q0.5
+TAGSET Default tag table|SD RESERVA Q0.5|Bool|%Q0.5|Reserva (não há sinaleiro H1; a sinalização é a torre IO-Link X0.5)
+TAGREN SD SIN H2 B2|SD RESERVA Q0.6
+TAGSET Default tag table|SD RESERVA Q0.6|Bool|%Q0.6|Reserva (não há sinaleiro H2; a sinalização é a torre IO-Link X0.5)
+TAGREN SD SIN H3 TZ104|SD RESERVA Q0.7
+TAGSET Default tag table|SD RESERVA Q0.7|Bool|%Q0.7|Reserva (não há sinaleiro H3; a sinalização é a torre IO-Link X0.5)
+TAGREN SD SIN H4 VY01|SD RESERVA Q1.0
+TAGSET Default tag table|SD RESERVA Q1.0|Bool|%Q1.0|Reserva (não há sinaleiro H4; a sinalização é a torre IO-Link X0.5)
+# ---- Saídas analógicas (trocadas em relação ao programa antigo, folha 8)
+TAGSET Default tag table|SA TZ104|Int|%QW64|AQ0 -> controle do tiristor TY104 (aquecedor TZ104), 0..27648 = 0..100 %
+TAGSET Default tag table|SA FY102|Int|%QW66|AQ1 -> AI0 do FY102. Não usada (velocidade pelo PROFIBUS): fica em 0
+# ---- Comandos efetivos (agora escritos pelo FC6 a partir do DB_IHM.Cmd e das seletoras)
+TAGSET Default tag table|Sup_Hab_Bomba1|Bool||Efetivo (FC6): bomba B1 em manual (IHM ou S1, com intertravamentos)
+TAGREN Sup_Hab_Bomba2|Sup_Hab_Ventilador
+TAGSET Default tag table|Sup_Hab_Ventilador|Bool||Efetivo (FC6): arrefecimento, ventilador M1 / FY105 (IHM ou S4)
+TAGSET Default tag table|Sup_Hab_Aquecedor|Bool||Efetivo (FC6): aquecedor em manual (IHM ou S2, com intertravamentos)
+TAGSET Default tag table|Sup_Hab_Valvula|Bool||Efetivo (FC6): válvula FV102 em manual (IHM)
+TAGSET Default tag table|Sup_Hab_Solenoide|Bool||Efetivo (FC6): dreno VY01 (IHM ou S3)
+TAGSET Default tag table|Hab_PID_Nivel|Bool||Efetivo (FC6): malha de nível rodando (OB30)
+TAGSET Default tag table|Hab_PID_Pressao|Bool||Efetivo (FC6): malha de pressão rodando (OB30)
+TAGSET Default tag table|Hab_PID_Temp|Bool||Efetivo (FC6): malha de temperatura rodando (OB30)
+TAGSET Default tag table|Hab_PID_Vazao|Bool||Efetivo (FC6): malha de vazão pela bomba rodando (OB30)
+TAGSET Default tag table|Hab_PID_Valvula|Bool||Efetivo (FC6): malha de vazão pela válvula FV102 rodando (OB30)
+TAGSET Default tag table|PV_Temp|Real||Temperatura TQ-01 em °C (VTT10), entrada do PID_TEMPERATURA
+# ---- Blocos
+SRC DB_IHM.db
+BLOCKNUM DB_IHM|20
+SRC FC10_INVERSORES.scl
+BLOCKNUM FC INVERSORES|10
+SRC FC6_CMD_PROC.scl
+BLOCKNUM FC CMD PROC|6
+SRC FC5_ACIONAMENTOS.scl
+BLOCKNUM FC ACIONAMENTOS|5
+SRC FC2_CONV_ENT.scl
+BLOCKNUM FC CONV ENT|2
+SRC FC1_CONV_SAI_ANALOG.scl
+BLOCKNUM FC CONV SAI ANALOG|1
+XML OB1_Main.xml
+TODEL PID_VAZAO
+END
+COMPILE
+EXPORT export_final

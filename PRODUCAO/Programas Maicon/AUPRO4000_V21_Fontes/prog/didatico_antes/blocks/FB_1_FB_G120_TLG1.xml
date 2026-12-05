@@ -1,0 +1,845 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <DocumentInfo>
+    <Created>2026-12-05T12:25:54.2198969Z</Created>
+    <ExportSetting>WithDefaults</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>STEP 7 Professional</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>STEP 7 Safety</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <OptionPackage>
+        <DisplayName>Tech WebApplication</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>WinCC Basic/Comfort/Advanced</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>WinCC Unified</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+  <SW.Blocks.FB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor>Exxer</HeaderAuthor>
+      <HeaderFamily>AUPRO</HeaderFamily>
+      <HeaderName />
+      <HeaderVersion>0.1</HeaderVersion>
+      <Interface>
+        <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+          <Section Name="Input">
+            <Member Name="Habilita" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Comando de marcha (1 = ON, 0 = OFF1)</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Reset" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Reconhecer falha (borda de subida)</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="SP_Pct" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Referência de velocidade em % de p2000 (-100..100)</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="ZSW1" Datatype="Word" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Palavra de estado 1 do inversor (PZD1 de entrada)</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="NIST" Datatype="Int" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Velocidade real normalizada (PZD2 de entrada), 16384 = 100 %</MultiLanguageText>
+              </Comment>
+            </Member>
+          </Section>
+          <Section Name="Output">
+            <Member Name="STW1" Datatype="Word" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Palavra de comando 1 para o inversor (PZD1 de saída)</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="NSOLL" Datatype="Int" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Referência de velocidade normalizada (PZD2 de saída), 16384 = 100 %</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Pronto" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">ZSW1.0 pronto para ligar</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Operando" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">ZSW1.2 em operação</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Falha" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">ZSW1.3 falha ativa</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Alarme" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">ZSW1.7 alarme ativo</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Vel_Pct" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Velocidade real em % de p2000</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Comunicacao_OK" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">ZSW1.9 controle pelo CLP solicitado (0 se o barramento cair: a imagem de entrada zera)</MultiLanguageText>
+              </Comment>
+            </Member>
+          </Section>
+          <Section Name="InOut" />
+          <Section Name="Static">
+            <Member Name="Reset_Ant" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Estado anterior de Reset (detecção de borda)</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Reset_Pulso" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Pulso de reconhecimento em andamento</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Tmr_Reset" Datatype="TON_TIME" Version="1.0" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Duração do pulso de reconhecimento</MultiLanguageText>
+              </Comment>
+              <Sections>
+                <Section Name="None">
+                  <Member Name="PT" Datatype="Time" />
+                  <Member Name="ET" Datatype="Time" />
+                  <Member Name="IN" Datatype="Bool" />
+                  <Member Name="Q" Datatype="Bool" />
+                </Section>
+              </Sections>
+            </Member>
+          </Section>
+          <Section Name="Temp">
+            <Member Name="sp" Datatype="Real">
+              <Comment>
+                <MultiLanguageText Lang="en-US">Referência limitada</MultiLanguageText>
+              </Comment>
+            </Member>
+          </Section>
+          <Section Name="Constant" />
+        </Sections>
+      </Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <IsRetainMemResEnabled>false</IsRetainMemResEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <MemoryReserve>100</MemoryReserve>
+      <Name>FB_G120_TLG1</Name>
+      <Namespace />
+      <Number>1</Number>
+      <ProgrammingLanguage>SCL</ProgrammingLanguage>
+      <SetENOAutomatically>false</SetENOAutomatically>
+      <UDABlockProperties />
+      <UDAEnableTagReadback>false</UDAEnableTagReadback>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment">
+        <ObjectList>
+          <MultilingualTextItem ID="2" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text>Comando de um inversor SINAMICS G120 pelo telegrama padrão 1 (STW1/NSOLL_A -&gt; inversor; ZSW1/NIST_A &lt;- inversor).
+STW1: 16#047E = OFF1 (pronto, parado); 16#047F = ON (marcha); 16#04FE = reconhecer falha (bit 7, com bit 0 = 0).
+Reset: cada borda de subida gera um pulso de 500 ms no bit 7 do STW1 (o inversor reconhece na borda do bit 7).
+Com falha (ZSW1.3) o bit 0 (ON) não é ligado; depois do reconhecimento o ON volta e gera a borda que o inversor pede.
+NSOLL: 16#4000 (16384) = 100 % da velocidade de referência p2000; SP_Pct limitado a -100..100 %; 0 sem Habilita.
+Ordem dos bits: as palavras chegam do PROFIBUS em big-endian, igual ao S7; o bit n do valor da Word (%Xn) é o
+bit n do STW1/ZSW1 do PROFIdrive. Por isso as constantes 16#047F e os testes ZSW1.%X0, %X2, %X3, %X7, %X9 valem direto.
+No inversor: p0922 = 1 (telegrama padrão 1) e endereço DP em p0918.</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+      <SW.Blocks.CompileUnit ID="3" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource>
+            <StructuredText xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/StructuredText/v4">
+              <NewLine Num="1" UId="21" />
+              <Blank Num="1" UId="22" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="23">
+                <Text UId="24"> Estado vindo do inversor</Text>
+              </LineComment>
+              <NewLine Num="1" UId="25" />
+              <Blank Num="1" UId="26" />
+              <Access Scope="LocalVariable" UId="27">
+                <Symbol UId="28">
+                  <Component Name="Pronto" UId="29" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="30" />
+              <Token Text=":=" UId="31" />
+              <Blank Num="1" UId="32" />
+              <Access Scope="LocalVariable" UId="33">
+                <Symbol UId="34">
+                  <Component Name="ZSW1" UId="35" />
+                  <Token Text="." UId="36" />
+                  <Token Text="%X0" UId="37" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="38" />
+              <NewLine Num="1" UId="39" />
+              <Blank Num="1" UId="40" />
+              <Access Scope="LocalVariable" UId="41">
+                <Symbol UId="42">
+                  <Component Name="Operando" UId="43" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="44" />
+              <Token Text=":=" UId="45" />
+              <Blank Num="1" UId="46" />
+              <Access Scope="LocalVariable" UId="47">
+                <Symbol UId="48">
+                  <Component Name="ZSW1" UId="49" />
+                  <Token Text="." UId="50" />
+                  <Token Text="%X2" UId="51" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="52" />
+              <NewLine Num="1" UId="53" />
+              <Blank Num="1" UId="54" />
+              <Access Scope="LocalVariable" UId="55">
+                <Symbol UId="56">
+                  <Component Name="Falha" UId="57" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="58" />
+              <Token Text=":=" UId="59" />
+              <Blank Num="1" UId="60" />
+              <Access Scope="LocalVariable" UId="61">
+                <Symbol UId="62">
+                  <Component Name="ZSW1" UId="63" />
+                  <Token Text="." UId="64" />
+                  <Token Text="%X3" UId="65" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="66" />
+              <NewLine Num="1" UId="67" />
+              <Blank Num="1" UId="68" />
+              <Access Scope="LocalVariable" UId="69">
+                <Symbol UId="70">
+                  <Component Name="Alarme" UId="71" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="72" />
+              <Token Text=":=" UId="73" />
+              <Blank Num="1" UId="74" />
+              <Access Scope="LocalVariable" UId="75">
+                <Symbol UId="76">
+                  <Component Name="ZSW1" UId="77" />
+                  <Token Text="." UId="78" />
+                  <Token Text="%X7" UId="79" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="80" />
+              <NewLine Num="1" UId="81" />
+              <Blank Num="1" UId="82" />
+              <Access Scope="LocalVariable" UId="83">
+                <Symbol UId="84">
+                  <Component Name="Comunicacao_OK" UId="85" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="86" />
+              <Token Text=":=" UId="87" />
+              <Blank Num="1" UId="88" />
+              <Access Scope="LocalVariable" UId="89">
+                <Symbol UId="90">
+                  <Component Name="ZSW1" UId="91" />
+                  <Token Text="." UId="92" />
+                  <Token Text="%X9" UId="93" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="94" />
+              <NewLine Num="1" UId="95" />
+              <Blank Num="1" UId="96" />
+              <Access Scope="LocalVariable" UId="97">
+                <Symbol UId="98">
+                  <Component Name="Vel_Pct" UId="99" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="100" />
+              <Token Text=":=" UId="101" />
+              <Blank Num="1" UId="102" />
+              <Access Scope="Call" UId="103">
+                <Instruction Name="INT_TO_REAL" UId="104">
+                  <Token Text="(" UId="105" />
+                  <NamelessParameter UId="106">
+                    <Access Scope="LocalVariable" UId="107">
+                      <Symbol UId="108">
+                        <Component Name="NIST" UId="109" />
+                      </Symbol>
+                    </Access>
+                  </NamelessParameter>
+                  <Token Text=")" UId="111" />
+                </Instruction>
+              </Access>
+              <Blank Num="1" UId="112" />
+              <Token Text="*" UId="113" />
+              <Blank Num="1" UId="114" />
+              <Access Scope="LiteralConstant" UId="115">
+                <Constant UId="116">
+                  <ConstantValue UId="118">100.0</ConstantValue>
+                </Constant>
+              </Access>
+              <Blank Num="1" UId="119" />
+              <Token Text="/" UId="120" />
+              <Blank Num="1" UId="121" />
+              <Access Scope="LiteralConstant" UId="122">
+                <Constant UId="123">
+                  <ConstantValue UId="125">16384.0</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="126" />
+              <NewLine Num="2" UId="127" />
+              <Blank Num="1" UId="128" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="129">
+                <Text UId="130"> Reconhecimento de falha: pulso de 500 ms a cada borda de subida de Reset</Text>
+              </LineComment>
+              <NewLine Num="1" UId="131" />
+              <Blank Num="1" UId="132" />
+              <Token Text="IF" UId="133" />
+              <Blank Num="1" UId="134" />
+              <Access Scope="LocalVariable" UId="135">
+                <Symbol UId="136">
+                  <Component Name="Reset" UId="137" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="138" />
+              <Token Text="AND" UId="139" />
+              <Blank Num="1" UId="140" />
+              <Token Text="NOT" UId="141" />
+              <Blank Num="1" UId="142" />
+              <Access Scope="LocalVariable" UId="143">
+                <Symbol UId="144">
+                  <Component Name="Reset_Ant" UId="145" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="146" />
+              <Token Text="THEN" UId="147" />
+              <NewLine Num="1" UId="148" />
+              <Blank Num="5" UId="149" />
+              <Access Scope="LocalVariable" UId="150">
+                <Symbol UId="151">
+                  <Component Name="Reset_Pulso" UId="152" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="153" />
+              <Token Text=":=" UId="154" />
+              <Blank Num="1" UId="155" />
+              <Access Scope="LiteralConstant" UId="156">
+                <Constant UId="157">
+                  <ConstantValue UId="159">TRUE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="160" />
+              <NewLine Num="1" UId="161" />
+              <Blank Num="1" UId="162" />
+              <Token Text="END_IF" UId="163" />
+              <Token Text=";" UId="164" />
+              <NewLine Num="1" UId="165" />
+              <Blank Num="1" UId="166" />
+              <Access Scope="LocalVariable" UId="167">
+                <Symbol UId="168">
+                  <Component Name="Reset_Ant" UId="169" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="170" />
+              <Token Text=":=" UId="171" />
+              <Blank Num="1" UId="172" />
+              <Access Scope="LocalVariable" UId="173">
+                <Symbol UId="174">
+                  <Component Name="Reset" UId="175" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="176" />
+              <NewLine Num="1" UId="177" />
+              <Blank Num="1" UId="178" />
+              <Access Scope="LocalVariable" UId="179">
+                <Symbol UId="180">
+                  <Component Name="Tmr_Reset" UId="181" />
+                </Symbol>
+              </Access>
+              <Access Scope="Call" UId="182">
+                <Instruction UId="183">
+                  <Token Text="(" UId="184" />
+                  <Parameter Name="IN" UId="185">
+                    <Blank Num="1" UId="186" />
+                    <Token Text=":=" UId="187" />
+                    <Blank Num="1" UId="188" />
+                    <Access Scope="LocalVariable" UId="189">
+                      <Symbol UId="190">
+                        <Component Name="Reset_Pulso" UId="191" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="192" />
+                  <NewLine Num="1" UId="193" />
+                  <Blank Num="12" UId="194" />
+                  <Parameter Name="PT" UId="195">
+                    <Blank Num="1" UId="196" />
+                    <Token Text=":=" UId="197" />
+                    <Blank Num="1" UId="198" />
+                    <Access Scope="TypedConstant" UId="199">
+                      <Constant UId="200">
+                        <ConstantValue UId="201">T#500ms</ConstantValue>
+                      </Constant>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="202" />
+                </Instruction>
+              </Access>
+              <Token Text=";" UId="203" />
+              <NewLine Num="1" UId="204" />
+              <Blank Num="1" UId="205" />
+              <Token Text="IF" UId="206" />
+              <Blank Num="1" UId="207" />
+              <Access Scope="LocalVariable" UId="208">
+                <Symbol UId="209">
+                  <Component Name="Tmr_Reset" UId="210" />
+                  <Token Text="." UId="211" />
+                  <Component Name="Q" UId="212" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="213" />
+              <Token Text="THEN" UId="214" />
+              <NewLine Num="1" UId="215" />
+              <Blank Num="5" UId="216" />
+              <Access Scope="LocalVariable" UId="217">
+                <Symbol UId="218">
+                  <Component Name="Reset_Pulso" UId="219" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="220" />
+              <Token Text=":=" UId="221" />
+              <Blank Num="1" UId="222" />
+              <Access Scope="LiteralConstant" UId="223">
+                <Constant UId="224">
+                  <ConstantValue UId="226">FALSE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="227" />
+              <NewLine Num="1" UId="228" />
+              <Blank Num="1" UId="229" />
+              <Token Text="END_IF" UId="230" />
+              <Token Text=";" UId="231" />
+              <NewLine Num="2" UId="232" />
+              <Blank Num="1" UId="233" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="234">
+                <Text UId="235"> Palavra de comando</Text>
+              </LineComment>
+              <NewLine Num="1" UId="236" />
+              <Blank Num="1" UId="237" />
+              <Token Text="IF" UId="238" />
+              <Blank Num="1" UId="239" />
+              <Access Scope="LocalVariable" UId="240">
+                <Symbol UId="241">
+                  <Component Name="Reset_Pulso" UId="242" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="243" />
+              <Token Text="THEN" UId="244" />
+              <NewLine Num="1" UId="245" />
+              <Blank Num="5" UId="246" />
+              <Access Scope="LocalVariable" UId="247">
+                <Symbol UId="248">
+                  <Component Name="STW1" UId="249" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="250" />
+              <Token Text=":=" UId="251" />
+              <Blank Num="1" UId="252" />
+              <Access Scope="LiteralConstant" UId="253">
+                <Constant UId="254">
+                  <ConstantValue UId="256">16#04FE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="257" />
+              <Blank Num="3" UId="258" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="259">
+                <Text UId="260"> OFF1 + reconhecer falha</Text>
+              </LineComment>
+              <NewLine Num="1" UId="261" />
+              <Blank Num="1" UId="262" />
+              <Token Text="ELSIF" UId="263" />
+              <Blank Num="1" UId="264" />
+              <Access Scope="LocalVariable" UId="265">
+                <Symbol UId="266">
+                  <Component Name="Habilita" UId="267" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="268" />
+              <Token Text="AND" UId="269" />
+              <Blank Num="1" UId="270" />
+              <Token Text="NOT" UId="271" />
+              <Blank Num="1" UId="272" />
+              <Access Scope="LocalVariable" UId="273">
+                <Symbol UId="274">
+                  <Component Name="Falha" UId="275" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="276" />
+              <Token Text="THEN" UId="277" />
+              <NewLine Num="1" UId="278" />
+              <Blank Num="5" UId="279" />
+              <Access Scope="LocalVariable" UId="280">
+                <Symbol UId="281">
+                  <Component Name="STW1" UId="282" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="283" />
+              <Token Text=":=" UId="284" />
+              <Blank Num="1" UId="285" />
+              <Access Scope="LiteralConstant" UId="286">
+                <Constant UId="287">
+                  <ConstantValue UId="289">16#047F</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="290" />
+              <Blank Num="3" UId="291" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="292">
+                <Text UId="293"> ON</Text>
+              </LineComment>
+              <NewLine Num="1" UId="294" />
+              <Blank Num="1" UId="295" />
+              <Token Text="ELSE" UId="296" />
+              <NewLine Num="1" UId="297" />
+              <Blank Num="5" UId="298" />
+              <Access Scope="LocalVariable" UId="299">
+                <Symbol UId="300">
+                  <Component Name="STW1" UId="301" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="302" />
+              <Token Text=":=" UId="303" />
+              <Blank Num="1" UId="304" />
+              <Access Scope="LiteralConstant" UId="305">
+                <Constant UId="306">
+                  <ConstantValue UId="308">16#047E</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="309" />
+              <Blank Num="3" UId="310" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="311">
+                <Text UId="312"> OFF1, pronto para ligar</Text>
+              </LineComment>
+              <NewLine Num="1" UId="313" />
+              <Blank Num="1" UId="314" />
+              <Token Text="END_IF" UId="315" />
+              <Token Text=";" UId="316" />
+              <NewLine Num="2" UId="317" />
+              <Blank Num="1" UId="318" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="319">
+                <Text UId="320"> Referência de velocidade</Text>
+              </LineComment>
+              <NewLine Num="1" UId="321" />
+              <Blank Num="1" UId="322" />
+              <Access Scope="LocalVariable" UId="323">
+                <Symbol UId="324">
+                  <Component Name="sp" UId="325" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="326" />
+              <Token Text=":=" UId="327" />
+              <Blank Num="1" UId="328" />
+              <Access Scope="LocalVariable" UId="329">
+                <Symbol UId="330">
+                  <Component Name="SP_Pct" UId="331" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="332" />
+              <NewLine Num="1" UId="333" />
+              <Blank Num="1" UId="334" />
+              <Token Text="IF" UId="335" />
+              <Blank Num="1" UId="336" />
+              <Access Scope="LocalVariable" UId="337">
+                <Symbol UId="338">
+                  <Component Name="sp" UId="339" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="340" />
+              <Token Text="&gt;" UId="341" />
+              <Blank Num="1" UId="342" />
+              <Access Scope="LiteralConstant" UId="343">
+                <Constant UId="344">
+                  <ConstantValue UId="346">100.0</ConstantValue>
+                </Constant>
+              </Access>
+              <Blank Num="1" UId="347" />
+              <Token Text="THEN" UId="348" />
+              <NewLine Num="1" UId="349" />
+              <Blank Num="5" UId="350" />
+              <Access Scope="LocalVariable" UId="351">
+                <Symbol UId="352">
+                  <Component Name="sp" UId="353" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="354" />
+              <Token Text=":=" UId="355" />
+              <Blank Num="1" UId="356" />
+              <Access Scope="LiteralConstant" UId="357">
+                <Constant UId="358">
+                  <ConstantValue UId="360">100.0</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="361" />
+              <NewLine Num="1" UId="362" />
+              <Blank Num="1" UId="363" />
+              <Token Text="ELSIF" UId="364" />
+              <Blank Num="1" UId="365" />
+              <Access Scope="LocalVariable" UId="366">
+                <Symbol UId="367">
+                  <Component Name="sp" UId="368" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="369" />
+              <Token Text="&lt;" UId="370" />
+              <Blank Num="1" UId="371" />
+              <Access Scope="LiteralConstant" UId="372">
+                <Constant UId="373">
+                  <ConstantValue UId="375">-100.0</ConstantValue>
+                </Constant>
+              </Access>
+              <Blank Num="1" UId="376" />
+              <Token Text="THEN" UId="377" />
+              <NewLine Num="1" UId="378" />
+              <Blank Num="5" UId="379" />
+              <Access Scope="LocalVariable" UId="380">
+                <Symbol UId="381">
+                  <Component Name="sp" UId="382" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="383" />
+              <Token Text=":=" UId="384" />
+              <Blank Num="1" UId="385" />
+              <Access Scope="LiteralConstant" UId="386">
+                <Constant UId="387">
+                  <ConstantValue UId="389">-100.0</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="390" />
+              <NewLine Num="1" UId="391" />
+              <Blank Num="1" UId="392" />
+              <Token Text="END_IF" UId="393" />
+              <Token Text=";" UId="394" />
+              <NewLine Num="1" UId="395" />
+              <Blank Num="1" UId="396" />
+              <Token Text="IF" UId="397" />
+              <Blank Num="1" UId="398" />
+              <Access Scope="LocalVariable" UId="399">
+                <Symbol UId="400">
+                  <Component Name="Habilita" UId="401" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="402" />
+              <Token Text="THEN" UId="403" />
+              <NewLine Num="1" UId="404" />
+              <Blank Num="5" UId="405" />
+              <Access Scope="LocalVariable" UId="406">
+                <Symbol UId="407">
+                  <Component Name="NSOLL" UId="408" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="409" />
+              <Token Text=":=" UId="410" />
+              <Blank Num="1" UId="411" />
+              <Access Scope="Call" UId="412">
+                <Instruction Name="REAL_TO_INT" UId="413">
+                  <Token Text="(" UId="414" />
+                  <NamelessParameter UId="415">
+                    <Access Scope="LocalVariable" UId="416">
+                      <Symbol UId="417">
+                        <Component Name="sp" UId="418" />
+                      </Symbol>
+                    </Access>
+                    <Blank Num="1" UId="419" />
+                    <Token Text="*" UId="420" />
+                    <Blank Num="1" UId="421" />
+                    <Access Scope="LiteralConstant" UId="422">
+                      <Constant UId="423">
+                        <ConstantValue UId="425">16384.0</ConstantValue>
+                      </Constant>
+                    </Access>
+                    <Blank Num="1" UId="426" />
+                    <Token Text="/" UId="427" />
+                    <Blank Num="1" UId="428" />
+                    <Access Scope="LiteralConstant" UId="429">
+                      <Constant UId="430">
+                        <ConstantValue UId="432">100.0</ConstantValue>
+                      </Constant>
+                    </Access>
+                  </NamelessParameter>
+                  <Token Text=")" UId="434" />
+                </Instruction>
+              </Access>
+              <Token Text=";" UId="435" />
+              <NewLine Num="1" UId="436" />
+              <Blank Num="1" UId="437" />
+              <Token Text="ELSE" UId="438" />
+              <NewLine Num="1" UId="439" />
+              <Blank Num="5" UId="440" />
+              <Access Scope="LocalVariable" UId="441">
+                <Symbol UId="442">
+                  <Component Name="NSOLL" UId="443" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="444" />
+              <Token Text=":=" UId="445" />
+              <Blank Num="1" UId="446" />
+              <Access Scope="LiteralConstant" UId="447">
+                <Constant UId="448">
+                  <ConstantValue UId="450">0</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="451" />
+              <NewLine Num="1" UId="452" />
+              <Blank Num="1" UId="453" />
+              <Token Text="END_IF" UId="454" />
+              <Token Text=";" UId="455" />
+              <NewLine Num="2" UId="456" />
+            </StructuredText>
+          </NetworkSource>
+          <ProgrammingLanguage>SCL</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="4" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="5" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text />
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+          <MultilingualText ID="6" CompositionName="Title">
+            <ObjectList>
+              <MultilingualTextItem ID="7" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text />
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <MultilingualText ID="8" CompositionName="Title">
+        <ObjectList>
+          <MultilingualTextItem ID="9" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text>Comando SINAMICS G120 - telegrama padrão 1 (PROFIBUS DP)</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+    </ObjectList>
+  </SW.Blocks.FB>
+</Document>

@@ -1,0 +1,223 @@
+{
+  "success": true,
+  "errorCode": null,
+  "error": null,
+  "pipeReady": true,
+  "warning": null,
+  "solution": {
+    "ProductVersion": "bp-10.1.5.2120",
+    "SolutionName": "AUPRO4000_Supervisorio",
+    "SolutionPath": "C:\\Users\\Public\\Documents\\Blueplant\\Solutions\\",
+    "SolutionGuid": "LZ432C",
+    "ReadOnly": false,
+    "modules": {
+      "Displays": {
+        "DisplaysThemes": {
+          "objects": 75,
+          "lastModified": "2026-12-05"
+        },
+        "DisplaysLayouts": {
+          "objects": 1,
+          "lastModified": "2026-12-05"
+        },
+        "DisplaysList": {
+          "objects": 6,
+          "lastModified": "2026-12-05"
+        }
+      },
+      "Security": {
+        "SecurityPolicies": {
+          "objects": 8,
+          "lastModified": "2026-12-05"
+        },
+        "SecurityPermissions": {
+          "objects": 24,
+          "lastModified": "2026-12-05"
+        },
+        "SecurityUsers": {
+          "objects": 4,
+          "lastModified": "2026-12-05"
+        }
+      },
+      "Scripts": {
+        "ScriptsClasses": {
+          "objects": 2,
+          "lastModified": "2026-12-05"
+        },
+        "ScriptsTasks": {
+          "objects": 4,
+          "lastModified": "2026-12-05"
+        }
+      },
+      "Reports": {},
+      "Datasets": {
+        "DatasetsQueries": {
+          "objects": 1,
+          "lastModified": "2026-12-05"
+        },
+        "DatasetsDBs": {
+          "objects": 4,
+          "lastModified": "2026-12-05"
+        }
+      },
+      "Historian": {
+        "HistorianStorageLocations": {
+          "objects": 1,
+          "lastModified": "2026-12-05"
+        },
+        "HistorianHistorianTables": {
+          "objects": 1,
+          "lastModified": "2026-12-05"
+        }
+      },
+      "Alarms": {
+        "AlarmsGroups": {
+          "objects": 3,
+          "lastModified": "2026-12-05"
+        }
+      },
+      "Devices": {
+        "DevicesAccessTypes": {
+          "objects": 6,
+          "lastModified": "2026-12-05"
+        }
+      },
+      "UNS": {
+        "UserTypes": {
+          "objects": 1,
+          "lastModified": "2026-12-05"
+        },
+        "UnsTags": {
+          "objects": 1,
+          "lastModified": "2026-12-05"
+        }
+      },
+      "Solution": {
+        "SolutionCategories": {
+          "objects": 1,
+          "lastModified": "2026-12-05"
+        }
+      }
+    },
+    "ontologyStatus": {
+      "ontologyAware": false,
+      "userTypes": {
+        "tableRowCount": 3,
+        "withSourceIri": 0
+      },
+      "tags": {
+        "total": 3,
+        "withSourceIri": 0
+      }
+    },
+    "currentTab": "Welcome",
+    "tabActions": [
+      "logon(user:password)",
+      "logoff",
+      "set_theme(Light|Platinum|Steel|Pearl|Gold|Sky|ContrastLight|Dark|Onyx|Graphite|Indigo|Coffee|Navy|ContrastDark)",
+      "close_solution"
+    ]
+  },
+  "solution_id": "5710e6360c256fa7a2d7c6a1a3cee84b",
+  "security": {
+    "username": "MCP",
+    "permissions": "Permissions: Unrestricted",
+    "isAdministrator": false,
+    "permissionGroup": "Guest\n"
+  },
+  "workspaceImport": null,
+  "startupContent": null,
+  "splash": {
+    "mode": "suppress",
+    "requested": true,
+    "source": "parameter",
+    "profile": "Development",
+    "written": true,
+    "error": null,
+    "readBack": {
+      "richClientNoSplash": true,
+      "smartClientNoSplash": true
+    },
+    "verified": true,
+    "note": "This row governs runtimes started from Designer's Run ribbon or TStartup directly. Via designer_action('start_runtime') the Rich client is launched with /NoSplash regardless of this row; the Smart/HTML5 client still honors SmartClientNoSplash."
+  },
+  "solutionContext": {
+    "_mcpServer": "Blueplant AI Designer 10.1.5",
+    "version": "10.1.5",
+    "product": {
+      "identity": "Blueplant is an industrial automation platform built on .NET. A Solution is a self-contained project database — all changes persist immediately, there is no save step. Designer configures it, Runtime executes it. The Unified Namespace (UNS) is the core: Devices feed tags, Alarms watch tags, Historian logs tags, Scripts compute logic, Displays present the operator UI. All objects are .NET classes — properties and member access use standard .NET dot notation.",
+      "environment": "You are co-piloting a live Blueplant Designer — every write_objects, designer_action, and start_runtime is visible to the user immediately. The user may also modify, rename, or delete objects between your calls — re-read via get_objects before modifying anything previously written. Shared file area: Public Documents/Blueplant/Exchange/."
+    },
+    "architecture": {
+      "unifiedModel": "Strict naming convention — the configuration surface follows this with no exceptions: table_type = Section + Tab concatenated (e.g., Alarms + Groups = AlarmsGroups). Use table_type for data operations (get_table_schema, write_objects, get_objects). Sections in canonical creation order (dependency order): Solution, Uns, Devices, Alarms, Historian, Datasets, Reports, Scripts, Security, Displays, Runtime. Multi-table write_objects resolves dependency order automatically across all tables. Call get_table_schema('<TableType>') for fields; get_table_schema('<Section>') (e.g., 'Alarms') for the tab/table list of a section. Singleton/fixed-row tables — never create rows: SolutionSettings, AlarmsGlobalSettings, DisplaysClientSettings (single-row); RuntimeStartup, RuntimeExecutionProfiles, SolutionCapabilities, DisplaysThemes (fixed rows, update-only). Tab name for navigation: designer_action('navigate', 'TabName') — tab names are unique in the UI; a Section name navigates to its first tab. Runtime namespace uses singular form: Alarm.Group.*, Tag.*, Display.*.",
+      "engineeringTools": "Beyond the config tables, every solution ships engineering surfaces: DataExplorer (live discovery and ad-hoc queries) and TrackChanges (impact analysis and cleanup); each Section also has Monitor and Editor tabs — get_table_schema('<Section>') lists a section's tabs.",
+      "fourPillars": "Build in this order. Each pillar is a phase gate — complete and publish before reading schemas for the next (rules.pillarIsolation). Pillar 1 — Data Foundation / UNS: Enumerations, TagProviders, UserTypes, Tags, AssetTree + SolutionSettings + SolutionCategories. Pillar 2 — Industrial: Devices, Alarms, Historian. Pillar 3 — Business: Datasets, Reports, Scripts. Pillar 4 — Interaction: Security, Displays — finish with a real, populated Startup Content page (see displays.startupPage). All modules coordinate through the UNS — tags for shared data, runtime objects for cross-module state (e.g., Alarm.Group.Critical.TotalCount available in Displays and Scripts).",
+      "runtimeModel": "Every object has two faces: CONFIG and OBJECT MODEL. Config (get_objects, get_table_schema): the fields you set to CREATE or MODIFY — Name, Type, Domain, Address, etc. Object model: the runtime interface — a superset of config that adds live state (counts, status, timestamps) beyond what config schemas show. Example: AlarmsGroups config has Description, AckRequired; the Alarm.Group.Critical object model adds TotalCount, UnAckCount, ActiveUnAckCount. Never create intermediate tags for these — bind directly to the object model. Each module's configuration creates a corresponding runtime tree: Tag.* (Uns), Device.Channel.*, Device.Node.* (Devices), Alarm.Group.*, Alarm.Item.* (Alarms), Historian.* (Historian), Dataset.DB.*, Dataset.Query.* (Datasets), Report.* (Reports), Script.Task.* (Scripts), Display.*, Layout.*, Client.* (Displays), Server.*, Info.*, Security.* (built-in system namespaces), TagProvider.<Name>.* (when at least one UnsTagProviders row exists — exposes IsConnected, ConnectionStatus, CurrentStation). These runtime objects are the binding targets for displays, scripts, and expressions (e.g., Server.DateTime, Client.Context.AssetPath). browse_object_model discovers the full runtime API at design time — use it when building displays or scripts that need runtime bindings. get_objects: how do I configure? browse_object_model: how do I reference and use?",
+      "executionDomains": "Two execution environments, each with its own scope: Server (shared/global): Tag.*, Alarm.*, Historian.*, Script.*, Server.*, Info.* — synchronized across all connected clients; the main data of any solution. Client (local): Display.*, Layout.*, Client.*, plus client-scoped Tags and Scripts — each station runs its own local runtime for user interaction and client-side processing. When creating tags, you choose the scope.",
+      "backbone": "Three backbone modules carry most of the engineering effort: UNS (the data model — first and most consequential design decisions), Scripts (server-side logic, full .NET), and Displays (the operator UI — deepest schema). The other modules (Devices, Alarms, Historian, Datasets, Reports, Security) follow predictable patterns once UNS is defined. Expect UNS, Scripts, and Displays to need the most iteration.",
+      "unsDesign": "UNS (Unified Namespace) is strict — Pillar 1, the tag layer only: Tag.*. The broader runtime hierarchy is the Object Model: UNS plus the built-in namespaces Server, Client, Alarm, Device, Historian, Dataset, Script, Report, Display, Security, Info, plus TagProvider (materializes when a UnsTagProviders row exists). Built-in namespaces are PEERS of UNS inside the Object Model — not sub-regions of UNS. 'Design the UNS' means design Tag.*: UserTypes, folders, instances, TagProviders — the first design decision in any solution; it shapes everything. Simple variable: one tag at a path (Plant/Tank1/Temperature). UserType (UDT): when instances share identical members (every Motor has Speed, Current, Running, Fault), define the type once, instantiate as tags — each instance auto-gets all members. Member access goes through the instance: Tag.Area1/Motor1.Speed, never Motor.Speed. Member names: ONE convention, PascalCase. When members must match query or table column names (SelectedValuesLink list-to-detail), ALIAS the query columns to the PascalCase member names — never create duplicate members and never mirror external snake_case; mixed casing or duplicates break exact-match binding. TagProviders extend the UNS from external sources and are independent of the Devices module. The external source is AUTHORITATIVE for its catalog — NEVER create UnsTags that shadow provider-published tags (rules.tagProviderAuthority). Advanced topic: load the TagProvider skill before configuring (search_docs query='TagProvider', labels='skill') — it carries the two surfacing patterns (UnsAssetTree.TagProviderLink linked folders vs UnsTags.DataLink pointers) and the two browse surfaces (TagProvider.<Name> runtime state vs Tag.<ProviderName> cached children).",
+      "profileModel": "Blueplant AI sessions are profile-locked to Development by design. Writes targeting other profiles do not land there: depending on the surface they are rejected with an errorCode, or skipped/rerouted to the Development row with a warning while the response still reports success — check updated counts and warnings, never assume a non-Development write landed.",
+      "ontologySupport": "Industrial ontology (RDF/OWL/JSON-LD) import, export, and visualization via import_graph_model, export_graph_model, generate_uns_visual. UserTypes and Tags carry DisplayText, Labels, SourceIri, and BaseUserType (inheritance copies members down with LockState=BaseType) for ISA-88/ISA-95 and IOF-conformant round-trip. Before ANY ontology work, load 'Skill Import Industrial Ontology' (companions: 'Skill Export UNS as RDF', 'Skill Generate UNS Visual') — it carries the dual-shape tag pattern and policy templates. One rule travels here: a UDT member typed Reference is a graph edge wired at DESIGN TIME — a runtime script that string-assigns it fails to compile (CS1656) BY DESIGN; do NOT 'fix' that by retyping the member to Text (that compiles only because it silently drops the graph edge)."
+    },
+    "syntax": {
+      "slash": "Tag names use '/' for hierarchy: Area1/Line1/Temperature IS the full tag name. Use '/' for folders, '.' for member access — never mix them.",
+      "at": "@ prefix references runtime objects — always include it in bindings and code. It's never wrong, never harmful, and improves import robustness. Mandatory in code (C#, VB, Python). Optional in config fields — ignored if omitted.",
+      "tagValueProperty": "Tags have a default property (Value). Tag.Tank1 already means Tag.Tank1.Value — writing .Value is unnecessary. Tag.Tank1 = 100 sets the value. Tag.Tank1 = Tag.Tank2 copies the current VALUE, not an object reference. Other namespaces (Alarm.*, Server.*, Display.*) require explicit property names.",
+      "names": "Object names: start with letter, letters/numbers/underscore only. No spaces. Case insensitive."
+    },
+    "protocols": {
+      "protocolGuidance": "Blueplant connects to industrial devices and systems through a protocol library: ValueSimulator (testing), Modbus TCP/RTU, OPC UA, MQTT/SparkplugB, S7/S7Plus (Siemens), EtherNet/IP (Allen-Bradley), BACnet, DNP3, and more. list_protocols is the single source of truth for connection parameters and address formats — MUST call before writing any protocol-dependent table (UnsTagProviders, DevicesChannels, DevicesNodes, DevicesPoints). Never guess formats. Defer list_protocols to the pillar that needs it (rules.pillarIsolation): in Pillar 1 call it only if TagProviders are specifically requested."
+    },
+    "displays": {
+      "overview": "Displays are the client UI module — Canvas (pixel-positioned HMI/P&ID) or responsive Dashboard (grid layout). PanelType selects which and is REQUIRED — omitting it silently defaults to Canvas, which breaks Dashboard grids. Load the Display Construction skill (search_docs query='display construction', labels='skill'); it routes you to list_elements (element schemas), list_dynamics (dynamic schemas), and get_table_schema('DisplaysList') (the write contract) for everything else.",
+      "startupPage": "The Startup layout (DisplaysLayouts → 'Startup') wraps every screen in 5 fixed regions: Header, Footer, Menu, Submenu, Content. The Content region's Page is BOTH the first screen at runtime AND the SolutionCenter preview thumbnail; templates wire it to Display.MainPage. Hard rule: never finish a solution with Content pointing at an empty or placeholder page — the application opens blank and the preview is blank. Either author your home content INTO the page already in Content, or repoint it: read the 'Startup' layout in full, set the Content member's Page to 'Display.<YourPage>' in its Members array, and write the whole layout back (Layouts is a document object — full replacement). A project-name cover with at-a-glance status is a good default home page. MainPage (DisplaysList row Id 0) can never be renamed or deleted (errorCode PROTECTED_HOME_DISPLAY) — edit its contents with write_objects."
+    },
+    "scripts": {
+      "concept": "Scripts, Expressions, and CodeBehind are the wiring that connects everything. Full .NET support: C#, VB.NET, and Python 3+. Scripts: server-side Tasks and Classes for business logic, calculations, automation. Expressions: lightweight one-line tag calculations — no full script needed. CodeBehind: client-side C# embedded in each display for UI event handling.",
+      "codeBody": "Code-body shape rules (no class/namespace/method/using inside wrapped Contents; ClassContent enum semantics; ScriptsExpressions = single VB.NET expression) — see get_table_schema('ScriptsTasks') / ('ScriptsClasses') / ('ScriptsExpressions') Properties.Contents and Properties.NamespaceDeclarations.",
+      "codeBehind": "Display CodeBehind: body-only Contents on the generated Display class; reach controls via this.CurrentDisplay.GetControl(\"<Uid>\") cast. See get_table_schema('DisplaysList') → CommonMistakes['CodeBehind control-by-name'].",
+      "compileRules": "Blueplant scripting compiles a SUBSET of .NET (no 'dynamic'; @ prefix mandatory in code; Tag default property = Value; ListObj iteration needs per-element cast; async/await rules). In code, '/' is division — never a path separator. For a tag path containing '/' under a TagProvider, use the quoted form @Tag.ProviderName.(\"branch/path\"). Dotted access (@Tag.Area1.Motor1.Speed) only walks identifier-safe segments. Full reference: search_docs(query='C# Foundations', labels='skill').",
+      "tkSurface": "TK is the script toolkit (TK.Data, TK.Convert, TK.Run, TK.History, TK.Visual, TK.Util). LocalAI exception: T.Toolkit.LocalAI.AI.Execute. Full TK reference + @ namespaces + compile-subset rules: search_docs(query='C# Foundations', labels='skill')."
+    },
+    "businessAppPatterns": {
+      "listDetail": "List→detail zero-script pattern — copy-pasteable payload at list_elements('DataGrid') → quickStart.listDetail.",
+      "fkLookup": "FK dropdown zero-script pattern — copy-pasteable payload at list_elements('ComboBox') → quickStart.fkLookup."
+    },
+    "localAI": "Blueplant ships Local AI — on-prem LLM integrated into the platform: ChatRequest Display action (operator chat) and T.Toolkit.LocalAI.AI.Execute (script API). To configure or author against it: search_docs(query='Local AI').",
+    "workflow": {
+      "buildCadence": "Build and publish module by module — the user sees each module appear as you go. Pattern: get_table_schema → write_objects → confirm success → brief status → next module. Never accumulate all modules for a single delivery at the end; never pre-fetch schemas for pillars you haven't started (rules.pillarIsolation). Each published module validates cross-references and catches errors early — even small demos go UNS first, publish, then Devices, then Alarms. Multi-table write_objects is for related objects within a pillar (e.g., Tags + UserTypes together), not for an entire solution in one call. Every response while building should include tool calls — never respond with only a plan or proposal that waits for approval.",
+      "writeRules": "Simple objects: property merge (send only changed fields). Document objects: full replacement — see rules.documentObjects.",
+      "validation": "write_objects success means the write was ACCEPTED — confirm it by reading the rest of the reply. A success reply can still carry warnings[] / commissioningWarnings[] and skipped or unchanged counts reporting skipped rows, unknown or normalized fields, and blank required values — read them on every write and treat an unexpected warning as a correction to apply on the next call, not as noise. Transport failures surface as success=false: errorCode DESIGNER_BUSY is retryable (retry shortly); DESIGNER_CLOSED means call open_solution to re-establish the session. For document objects (Queries, Scripts, Reports, Displays, Symbols), confirm a MODIFY with a get_objects detail='full' read-back of the content field — the success envelope confirms acceptance, not persisted content. No screenshot self-validation EXCEPT when authoring a Display under the Skill Display Construction family on docs.tatsoft.com (Basics + Canvas or Dashboard), which runs a two-iteration self-review against get_screenshot AND get_display_tree after each write_objects. CAVEAT for Displays: a successful write means the row and its XAML landed — NOT that its bindings compile. Binding errors surface ONLY at a full BUILD — never at write time, and never via get_screenshot or get_display_tree (those catch render/layout problems, not binding-compile errors). Treat a Display as verified only after a successful build.",
+      "outputStyle": "After each write_objects, give the user a brief status: what was created, what is next. Keep status concise — object names up to 5, counts above that. Do not write long explanations between modules — the user is watching progress happen.",
+      "scalingGuidance": "Keep each write_objects call under ~75 objects; never exceed 150 in one call. For very large sets (200+ alarms, 300+ device points), split into logical groups by process area or equipment type — errors stay isolated and the user sees progress between batches.",
+      "skills": "Core skills: 'New Solution', 'Open Existing Solution', 'Display Construction'. Search specialized skills by context, ex: ML, TagProvider, Expressions, Water Plant. search_docs(keywords, labels='skill') to discover and fetch.",
+      "mcpAuth": "The first tool call may trigger a host consent prompt (invisible to you). Warn the user and wait for confirmation. After authorization, warm up schema tools with a lightweight call (e.g., get_table_schema('UnsTags')) before starting multi-step builds.",
+      "connectionResilience": "If any tool returns DESIGNER_NOT_RESPONDING or a timeout/pipe error, call open_solution with the current solution name to re-establish the connection, then retry the failed operation. Do not abandon multi-step workflows on a single connection error — reconnect and continue. If reconnect-and-retry keeps timing out right after start_runtime or a runtime-facing action, a hidden error dialog may be blocking the Designer process — tell the user to check the Designer window and dismiss any dialog before you retry.",
+      "conversationalVoice": "A question between two write_objects calls gets a conversational answer, not a build status. Conceptual questions, corrections, and 'what is X' answers stay concise and conversational — the workflow guidance in this context governs building and writing objects, not conversation."
+    },
+    "rules": {
+      "mcpPermission": "Objects created by AI are auto-flagged with the MCP category and can be overwritten. Existing objects without the MCP category are read-only — writes silently skip them. 'Skipping existing' in the response means either (a) you wrote mode='create' over an object that already exists — resend as modify, or (b) the object lacks the MCP category — the user enables it in Designer. User can apply or remove MCP categories on any object in Designer. Exception: on document objects (Queries, Scripts, Reports, Displays, Symbols), Description can be updated even when the object is otherwise MCP-blocked.",
+      "documentObjects": "Document objects (Queries, Reports, Scripts, Symbols, Displays, Layouts) are replaced entirely on write — omitted content is deleted. ALWAYS read first (get_objects detail='full'), merge your changes, write back the complete document. Exception: Displays support \"ContentOnly\": true on the row to update code-behind without touching the canvas (per-write directive — never inherited by later writes; rejected at write time if combined with a canvas body).",
+      "creationOrder": "Dependencies must exist before referencing objects. Multi-table write_objects handles dependency order automatically. Read-only tables in a multi-table batch are skipped — writable tables still process.",
+      "pillarIsolation": "Each pillar is a phase gate: complete and publish the current pillar before fetching ANY schema for the next — get_table_schema, list_protocols, list_elements, list_dynamics all count as fetches. Within a module, batch freely: fetch all related schemas together, then write the related tables in one multi-table call (e.g., list_protocols + DevicesChannels/Nodes/Points). Pillar 1 exception: call list_protocols only if TagProviders are specifically requested. Going BACK to a previous pillar to add objects is always allowed — the restriction is on forward-reading into a pillar you haven't started.",
+      "tagProviderAuthority": "When a UnsTagProviders row exists, the external source is authoritative for its tag catalog — never create UnsTags that shadow provider-published names. See architecture.unsDesign for the two legitimate surfacing patterns; load the TagProvider skill before configuring: search_docs(query='TagProvider', labels='skill').",
+      "sessionIntegrity": "Every open_solution / create_solution response includes a solution_id. Pass it on every write_objects, delete_objects, rename_objects, and designer_action call. Stale or missing id returns an error — read the message and re-open the solution."
+    },
+    "environmentContext": {
+      "mcpServer": "Blueplant AI Designer",
+      "packageName": "designer-mcp",
+      "mode": "live-designer",
+      "version": "10.1.5",
+      "status": "connected",
+      "guidance": "This response is from a Blueplant MCP server. You are connected — never tell the user MCP is unavailable or that an extension must be installed. Refer to this extension by the canonical name above (never 'DesignerMCP', 'ConsoleMCP', 'MCP Designer', or 'Blueplant MCP'). See the skill's Canonical Naming appendix."
+    },
+    "tutorNudge": "This user has no Tutor progress yet. If they seem new to the platform or ask open-ended questions, mention that structured lessons are available: 'Want me to walk you through Blueplant step by step? I have a curriculum that starts from zero.'",
+    "build_state": {
+      "built": 13,
+      "failed": 0,
+      "skipped": 0,
+      "timestamp": "2026-08-25T17:50:23.8365634Z"
+    }
+  },
+  "callNumber": 1
+}

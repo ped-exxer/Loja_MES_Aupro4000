@@ -3,3 +3,13 @@ docs/clp/MES.db text eol=crlf
 *.bat text eol=crlf
 *.ps1 text eol=crlf
 *.dbsln binary
+# PRODUCAO: cópia fiel dos arquivos (sem conversão de fim de linha) e binários marcados
+PRODUCAO/** -text
+*.ap20 binary
+*.ap21 binary
+*.zap21 binary
+*.plf binary
+*.pdf binary
+*.bin binary
+*.exe binary
+*.zip binary

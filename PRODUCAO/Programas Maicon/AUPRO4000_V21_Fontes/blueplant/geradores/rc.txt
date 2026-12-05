@@ -1,0 +1,149 @@
+{
+  "connection": {
+    "solutionName": null,
+    "profileName": "Development",
+    "computerName": "EXXER-EST211",
+    "onlineConfig": true,
+    "uptime": "12 seconds, 784 milliseconds",
+    "license": {
+      "evaluationMode": "",
+      "timeRemaining": "3 hours, 58 minutes"
+    }
+  },
+  "context": {
+    "namespaces": {
+      "Tag": {
+        "description": "User process data - the primary data layer",
+        "examples": [
+          "Tag.Temperature1",
+          "Tag.Plant1/Line2/Pressure",
+          "Tag.Plant1/Line2/Pump1.Speed"
+        ],
+        "note": "Use '/' for folders, '.' for UDT members"
+      },
+      "Server": {
+        "description": "Server-wide information (same for all clients)",
+        "examples": [
+          "Server.ComputerName",
+          "Server.ComputerIP",
+          "Server.OSVersion"
+        ],
+        "note": "Solution identity (SolutionName, ProductVersion, ProfileName) lives under Info.Solution.* / Info.Profile.*"
+      },
+      "Client": {
+        "description": "Client-scope settings root (CultureInfo, Localization, UserName, Theme). Client-scope state is per-station and lives in each connected client process; read from this server-side MCP it returns the server-side configuration snapshot / default, NOT a specific connected client's live state, and without a meaningful quality/timestamp (Quality comes back null with a QualityNote).",
+        "examples": [
+          "Client.CultureInfo",
+          "Client.Localization",
+          "Client.UserName"
+        ],
+        "note": "Server-scope roots (Tag, Server, Alarm, Device, Info) return real live value+quality+timestamp; Client.* / Display.* / Layout.* (Client scope) do not — see FrameworX-Glossary.md §2.10."
+      },
+      "Info": {
+        "description": "System diagnostics",
+        "examples": [
+          "Info.CPU",
+          "Info.Memory",
+          "Info.DiskSpace"
+        ]
+      },
+      "Alarm": {
+        "description": "Alarm system status and groups",
+        "examples": [
+          "Alarm.TotalCount",
+          "Alarm.UnAckCount",
+          "Alarm.Group.Critical.ActiveCount"
+        ]
+      },
+      "Device": {
+        "description": "Communication device status",
+        "examples": [
+          "Device.Channel.Modbus1.Status",
+          "Device.Node.PLC1.Connected"
+        ]
+      }
+    },
+    "qualityCodes": {
+      "good": {
+        "code": 192,
+        "meaning": "Good quality - value is reliable"
+      },
+      "bad": {
+        "code": 0,
+        "meaning": "Bad quality - value may be stale or invalid"
+      },
+      "uncertain": {
+        "code": 64,
+        "meaning": "Uncertain - value exists but quality unknown"
+      }
+    },
+    "workflows": {
+      "findTag": "runtime_search_uns('keyword') → runtime_get_value(path)",
+      "exploreStructure": "runtime_browse_object_model('Tag') → drill down with path",
+      "historicalAnalysis": "runtime_get_value (verify exists) → runtime_get_tag_history(name, start, end)",
+      "alarmCurrent": "runtime_get_active_alarms() → alarms IN ALARM STATE now",
+      "alarmPast": "runtime_query_alarm_history(sql) → historical records",
+      "describeObject": "runtime_describe_object(path=...) or (iri=...) → one object's full context",
+      "listByType": "runtime_list_instances(user_type, include_derived?, name_mask?) → live instances of a UDT"
+    },
+    "dateFormat": {
+      "format": "ISO 8601",
+      "example": "2025-01-17T08:00:00"
+    },
+    "objType": {
+      "Tag": {
+        "description": "Live runtime tag instance — the user-facing data layer.",
+        "properties": [
+          "Name",
+          "Type",
+          "Value",
+          "Quality",
+          "Timestamp",
+          "Min",
+          "Max",
+          "Retentive",
+          "Domain",
+          "DisplayText",
+          "Units",
+          "EngUnits",
+          "Description",
+          "Labels",
+          "SourceIri",
+          "Attributes"
+        ]
+      },
+      "UserType": {
+        "description": "UDT (User-defined Type) definition with ontology metadata.",
+        "properties": [
+          "Name",
+          "Description",
+          "DisplayText",
+          "Labels",
+          "SourceIri",
+          "BaseUserType",
+          "Attributes"
+        ]
+      },
+      "Member": {
+        "description": "Member-def inside a UDT — declares a sub-tag-like field; property set is nearly identical to Tag.",
+        "properties": [
+          "Name",
+          "Type",
+          "Min",
+          "Max",
+          "Units",
+          "Domain",
+          "DisplayText",
+          "Description",
+          "Labels",
+          "SourceIri",
+          "Attributes"
+        ]
+      }
+    }
+  },
+  "customTools": [],
+  "warnings": [
+    "runtime_starting — Server.SolutionName not yet bound. Retry runtime_connect in 1-2 seconds."
+  ]
+}

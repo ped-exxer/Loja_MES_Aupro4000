@@ -1,0 +1,27 @@
+Group	Type	Number	Name	Language	Consistent	KnowHow	Title	Exported
+	InstanceDB	12	DB_FY102	DB	True	False		source+xml
+	InstanceDB	13	DB_FY105	DB	True	False		source+xml
+	InstanceDB	1	DB_PM5340	DB	True	False		source+xml
+	FB	1	FB_Inversor_G120	SCL	True	False	en-US:Comando SINAMICS G120 - telegrama padrão 1 (PROFIBUS DP)	source+xml
+	FC	3	FC_Modbus_Palavras_Real	SCL	True	False	en-US:'Duas palavras Modbus -> REAL (IEEE 754)'	source+xml
+	FC	4	FC_Decodifica_Fator_Potencia	SCL	True	False	en-US:'Decodifica o fator de potência 4Q FP PF do PM5300'	source+xml
+	FB	2	FB_Medidor_PM5340	SCL	True	False	en-US:'Leitura do PM5340 via Modbus TCP (MB_CLIENT)'	source+xml
+	FC	2	FC_Entradas_Processo	SCL	True	False	en-US:Conversão das entradas (valores de processo)	source+xml
+	FC	7	FC_Medidor_Energia	SCL	True	False	en-US:Medidor de energia PM5340 (Modbus TCP)	source+xml
+	FC	10	FC_Inversores	SCL	True	False	en-US:Inversores G120 pelo PROFIBUS DP (telegrama 1)	source+xml
+	GlobalDB	41	MB_Simulador	DB	True	False	en-US:Mapa Modbus do Simmaq 3DX (40001..40066) para o MES	source+xml
+	FC	8	FC_Escalas_IOLink	SCL	True	False	en-US:Escala provisória dos instrumentos IO-Link (AL1306)	source+xml
+	FC	13	FC_Mapa_Simulador	SCL	True	False	en-US:Mapa Modbus do Simmaq 3DX (DB MB_Simulador)	source+xml
+	OB	1	Main	LAD	True	False	en-US:"Main Program Sweep (Cycle)"	xml
+	GlobalDB	20	DB_IHM	DB	True	False	en-US:Interface do CLP com a IHM (KTP700) e o supervisório	source+xml
+	GlobalDB	32	DB_OP	DB	True	False	en-US:Interface da sequência da OP (produção com o MES)	source+xml
+	GlobalDB	40	MES	DB	True	False		source+xml
+	GlobalDB	30	DB_BluePlant	DB	True	False	en-US:Interface do CLP com o supervisório BluePlant	source+xml
+	FB	3	FB_Sequencia_OP	SCL	True	False	en-US:Sequência da OP (batelada pedida pelo MES)	source+xml
+	InstanceDB	31	DB_Sequencia_OP	DB	True	False		source+xml
+	FC	6	FC_Comandos_Intertravamentos	SCL	True	False	en-US:Comandos, intertravamentos e alarmes	source+xml
+	FC	11	FC_Comunicacao_MES	SCL	True	False	en-US:Comunicação com o MES (DB MES)	source+xml
+	FC	12	FC_Comunicacao_BluePlant	SCL	True	False	en-US:Comunicação com o supervisório BluePlant	source+xml
+	FC	1	FC_Saidas_Analogicas	SCL	True	False	en-US:Referências de velocidade e saídas analógicas	source+xml
+	FC	5	FC_Acionamentos	SCL	True	False	en-US:Saídas digitais, válvula FV102 e torre de sinalização	source+xml
+	OB	30	Cyclic interrupt	LAD	True	False		xml

@@ -1,0 +1,194 @@
+﻿nome	byte.bit	tipo	sentido	unidade	descricao	endereco_s7
+Assinatura	0.0	Word	L (CLP->BluePlant)		constante 16#4250 ("BP")	DB30.DBW0
+Versao	2.0	Int	L (CLP->BluePlant)		versão do layout (sobe a cada mudança)	DB30.DBW2
+VidaClp	4.0	Word	L (CLP->BluePlant)		+1 a cada 100 ms (o BluePlant vê o CLP vivo)	DB30.DBW4
+Reservado0	6.0	Word	L (CLP->BluePlant)		reserva	DB30.DBW6
+Emergencia_OK	8.0	Bool	L (CLP->BluePlant)		1 = relé de segurança RS1 OK	DB30.DBX8.0
+Permissao_Bomba	8.1	Bool	L (CLP->BluePlant)		1 = nenhum intertravamento impede a bomba FY102	DB30.DBX8.1
+Permissao_Aquecedor	8.2	Bool	L (CLP->BluePlant)		1 = nenhum intertravamento impede o aquecedor	DB30.DBX8.2
+Bomba_FY102_Ligada	8.3	Bool	L (CLP->BluePlant)		marcha da bomba B1 (%Q0.0)	DB30.DBX8.3
+Arrefecimento_Ligado	8.4	Bool	L (CLP->BluePlant)		marcha do ventilador M1 (%Q0.3)	DB30.DBX8.4
+Aquecedor_Ligado	8.5	Bool	L (CLP->BluePlant)		contator KM1 do aquecedor (%Q0.1)	DB30.DBX8.5
+Dreno_VY01_Aberto	8.6	Bool	L (CLP->BluePlant)		solenoide VY01 (%Q0.2)	DB30.DBX8.6
+Valvula_FV102_Ativa	8.7	Bool	L (CLP->BluePlant)		válvula FV102 em manual ou em malha	DB30.DBX8.7
+Modo_Auto_Bomba	9.0	Bool	L (CLP->BluePlant)		alguma malha comanda a bomba B1	DB30.DBX9.0
+PID_Nivel_Ativo	9.1	Bool	L (CLP->BluePlant)		malha de nível rodando	DB30.DBX9.1
+PID_Pressao_Ativo	9.2	Bool	L (CLP->BluePlant)		malha de pressão rodando	DB30.DBX9.2
+PID_Vazao_Ativo	9.3	Bool	L (CLP->BluePlant)		malha de vazão (bomba) rodando	DB30.DBX9.3
+PID_Temp_Ativo	9.4	Bool	L (CLP->BluePlant)		malha de temperatura rodando	DB30.DBX9.4
+PID_Valvula_Ativo	9.5	Bool	L (CLP->BluePlant)		malha de vazão pela válvula rodando	DB30.DBX9.5
+Reserva_9_6	9.6	Bool	L (CLP->BluePlant)		reserva	DB30.DBX9.6
+Reserva_9_7	9.7	Bool	L (CLP->BluePlant)		reserva	DB30.DBX9.7
+FY102_Pronto	10.0	Bool	L (CLP->BluePlant)		inversor da bomba pronto para ligar	DB30.DBX10.0
+FY102_Operando	10.1	Bool	L (CLP->BluePlant)		inversor da bomba em operação	DB30.DBX10.1
+FY102_Falha	10.2	Bool	L (CLP->BluePlant)		falha pelo PROFIBUS	DB30.DBX10.2
+FY102_Alarme	10.3	Bool	L (CLP->BluePlant)		alarme ativo	DB30.DBX10.3
+FY102_Comunicacao_OK	10.4	Bool	L (CLP->BluePlant)		comunicação PROFIBUS OK	DB30.DBX10.4
+FY102_Falha_Contato	10.5	Bool	L (CLP->BluePlant)		falha pelo contato do relé (%I1.2)	DB30.DBX10.5
+FY102_Sem_Girar	10.6	Bool	L (CLP->BluePlant)		B1 com marcha e o inversor sem "em operação" (falha travada até Reset_Falhas)	DB30.DBX10.6
+Reserva_10_7	10.7	Bool	L (CLP->BluePlant)		reserva	DB30.DBX10.7
+FY105_Pronto	11.0	Bool	L (CLP->BluePlant)		inversor do ventilador pronto para ligar	DB30.DBX11.0
+FY105_Operando	11.1	Bool	L (CLP->BluePlant)		inversor do ventilador em operação	DB30.DBX11.1
+FY105_Falha	11.2	Bool	L (CLP->BluePlant)		falha pelo PROFIBUS	DB30.DBX11.2
+FY105_Alarme	11.3	Bool	L (CLP->BluePlant)		alarme ativo	DB30.DBX11.3
+FY105_Comunicacao_OK	11.4	Bool	L (CLP->BluePlant)		comunicação PROFIBUS OK	DB30.DBX11.4
+FY105_Falha_Contato	11.5	Bool	L (CLP->BluePlant)		falha pelo contato do relé (%I1.3)	DB30.DBX11.5
+FY105_Sem_Girar	11.6	Bool	L (CLP->BluePlant)		M1 com marcha e o inversor sem "em operação" (falha travada até Reset_Falhas)	DB30.DBX11.6
+Reserva_11_7	11.7	Bool	L (CLP->BluePlant)		reserva	DB30.DBX11.7
+Inst_OK_Nivel	12.0	Bool	L (CLP->BluePlant)		status PA do VPT10 nível (LIT-101) bom	DB30.DBX12.0
+Inst_OK_Pressao	12.1	Bool	L (CLP->BluePlant)		status PA do VPT11 pressão bom	DB30.DBX12.1
+Inst_OK_Vazao	12.2	Bool	L (CLP->BluePlant)		status PA do VPT10 vazão bom	DB30.DBX12.2
+Inst_OK_Temp	12.3	Bool	L (CLP->BluePlant)		status PA do VTT10 temperatura bom	DB30.DBX12.3
+Inst_OK_Valvula	12.4	Bool	L (CLP->BluePlant)		status PA do readback da VVP10 bom	DB30.DBX12.4
+LT105_OK	12.5	Bool	L (CLP->BluePlant)		dado IO-Link do LT105 válido	DB30.DBX12.5
+FTIT105_OK	12.6	Bool	L (CLP->BluePlant)		dado IO-Link do FTIT105 válido	DB30.DBX12.6
+PTT105_OK	12.7	Bool	L (CLP->BluePlant)		dado IO-Link do PTT105 válido	DB30.DBX12.7
+TT105_OK	13.0	Bool	L (CLP->BluePlant)		dado IO-Link do conversor TT105 válido	DB30.DBX13.0
+PM5340_Comunicacao_OK	13.1	Bool	L (CLP->BluePlant)		medidor de energia respondendo	DB30.DBX13.1
+Rearme_S1	13.2	Bool	L (CLP->BluePlant)		seletora S1 (bomba) precisa voltar a 0	DB30.DBX13.2
+Rearme_S2	13.3	Bool	L (CLP->BluePlant)		seletora S2 (aquecedor) precisa voltar a 0	DB30.DBX13.3
+Rearme_S3	13.4	Bool	L (CLP->BluePlant)		seletora S3 (dreno) precisa voltar a 0	DB30.DBX13.4
+Rearme_S4	13.5	Bool	L (CLP->BluePlant)		seletora S4 (arrefecimento) precisa voltar a 0	DB30.DBX13.5
+LSL101_TQ02	13.6	Bool	L (CLP->BluePlant)		chave LSL101 do TQ-02 (%I0.4)	DB30.DBX13.6
+Pronto_Para_Pedido	13.7	Bool	L (CLP->BluePlant)		bancada pronta para pegar o próximo pedido do MES (DB_OP.Status.Pronto_Para_Pedido)	DB30.DBX13.7
+Modo_Automatico	14.0	Bool	L (CLP->BluePlant)		modo automático (DB_IHM.Cmd.Modo_Automatico): a sequência da OP comanda	DB30.DBX14.0
+Producao_Habilitada	14.1	Bool	L (CLP->BluePlant)		produção habilitada: pega os pedidos do MES em série (Iniciar_Retomar liga, Parar_Apos_Batelada desliga)	DB30.DBX14.1
+Pedido_Disponivel	14.2	Bool	L (CLP->BluePlant)		há pedido do MES disponível	DB30.DBX14.2
+MES_Comunicacao_OK	14.3	Bool	L (CLP->BluePlant)		vida do MES andando	DB30.DBX14.3
+BP_Comunicacao_OK	14.4	Bool	L (CLP->BluePlant)		o CLP está vendo a vida do BluePlant (VidaBP) andar	DB30.DBX14.4
+Somente_Local	14.5	Bool	L (CLP->BluePlant)		"Somente local" ligado na IHM: comandos do BluePlant ignorados	DB30.DBX14.5
+Aguarda_Confirmacao_Devolver	14.6	Bool	L (CLP->BluePlant)		sequência esperando confirmar a devolução	DB30.DBX14.6
+OP_Pausada	14.7	Bool	L (CLP->BluePlant)		OP em pausa	DB30.DBX14.7
+Reserva15	15.0	Byte	L (CLP->BluePlant)		reserva	DB30.DBB15
+Alarmes_W1	16.0	Word	L (CLP->BluePlant)	bits	DB_IHM.Alarmes_W1 (bit 0 emergência .. bit 15 VVP10 ruim). Bit n da palavra = DBX17.n (n<8) / DBX16.(n-8)	DB30.DBW16
+Alarmes_W2	18.0	Word	L (CLP->BluePlant)	bits	DB_IHM.Alarmes_W2 (bit 0 conflito de malhas, 1 rearme de seletora, 2 tempo-limite de etapa, 3 OP em pausa, 4 instrumento ruim na OP, 5 TQ-02 sem produto ao aguardar, 6 B1 sem girar, 7 M1 sem girar, 8 aquecedor manual desligado por tempo, 9 temperatura máxima do aquecedor, 10 aquecimento implausível, 11 tempo máximo da OP; bit n = DBX19.n (n<8) / DBX18.(n-8))	DB30.DBW18
+Alarme_MES	20.0	Word	L (CLP->BluePlant)	código	o mesmo código de Alarme publicado no DB MES (FC11)	DB30.DBW20
+Reservado1	22.0	Word	L (CLP->BluePlant)		reserva	DB30.DBW22
+PV_Nivel_TQ02	24.0	Real	L (CLP->BluePlant)	L	nível do TQ-02 (L), LIT-101	DB30.DBD24
+PV_Pressao_TQ01	28.0	Real	L (CLP->BluePlant)	bar	pressão do TQ-01 (bar), PIT-103	DB30.DBD28
+PV_Vazao	32.0	Real	L (CLP->BluePlant)	L/min	vazão (L/min), FIT-102	DB30.DBD32
+PV_Temp_TQ01	36.0	Real	L (CLP->BluePlant)	°C	temperatura do TQ-01 (°C), TIT-104	DB30.DBD36
+PV_Pos_Valvula	40.0	Real	L (CLP->BluePlant)	%	posição lida da válvula FV102 (%)	DB30.DBD40
+MV_Bomba	44.0	Real	L (CLP->BluePlant)	%	velocidade enviada ao FY102 (%)	DB30.DBD44
+MV_Aquecedor	48.0	Real	L (CLP->BluePlant)	%	potência enviada ao aquecedor (%)	DB30.DBD48
+MV_Valvula	52.0	Real	L (CLP->BluePlant)	%	abertura enviada à válvula FV102 (%)	DB30.DBD52
+MV_Arrefecimento	56.0	Real	L (CLP->BluePlant)	%	velocidade enviada ao FY105 (%)	DB30.DBD56
+FY102_Vel	60.0	Real	L (CLP->BluePlant)	%	velocidade real da bomba (%)	DB30.DBD60
+FY105_Vel	64.0	Real	L (CLP->BluePlant)	%	velocidade real do ventilador (%)	DB30.DBD64
+LT105_Nivel	68.0	Real	L (CLP->BluePlant)	mm	nível do reservatório (mm), IO-Link	DB30.DBD68
+FTIT105_Vazao	72.0	Real	L (CLP->BluePlant)	L/h	vazão do retorno (L/h), IO-Link	DB30.DBD72
+PTT105_Pressao	76.0	Real	L (CLP->BluePlant)	bar	pressão do TQ-01 (bar), IO-Link	DB30.DBD76
+TE_TQ02	80.0	Real	L (CLP->BluePlant)	°C	TE-105a temperatura da água do TQ-02 (°C), conversor X0.4 canal 2	DB30.DBD80
+TE_Reservatorio	84.0	Real	L (CLP->BluePlant)	°C	TE-105b temperatura do reservatório (°C), conversor X0.4 canal 1	DB30.DBD84
+Energia_V	88.0	Real	L (CLP->BluePlant)	V	tensão (V), PM5340	DB30.DBD88
+Energia_A	92.0	Real	L (CLP->BluePlant)	A	corrente (A)	DB30.DBD92
+Energia_kW	96.0	Real	L (CLP->BluePlant)	kW	potência ativa (kW)	DB30.DBD96
+Energia_kVAR	100.0	Real	L (CLP->BluePlant)	kVAR	potência reativa (kVAR)	DB30.DBD100
+Energia_kVA	104.0	Real	L (CLP->BluePlant)	kVA	potência aparente (kVA)	DB30.DBD104
+Energia_FP	108.0	Real	L (CLP->BluePlant)	-	fator de potência (-1..+1)	DB30.DBD108
+Energia_Hz	112.0	Real	L (CLP->BluePlant)	Hz	frequência (Hz)	DB30.DBD112
+Energia_kWh	116.0	Real	L (CLP->BluePlant)	kWh	energia ativa (kWh)	DB30.DBD116
+SP_Ativo_Nivel	120.0	Real	L (CLP->BluePlant)	L	setpoint que a malha de nível usa agora (L), SP_Nivel %MD50	DB30.DBD120
+SP_Ativo_Pressao	124.0	Real	L (CLP->BluePlant)	bar	setpoint de pressão em uso (bar), SP_Pressao %MD54	DB30.DBD124
+SP_Ativo_Vazao	128.0	Real	L (CLP->BluePlant)	L/min	setpoint de vazão em uso (L/min), SP_Vazao %MD58	DB30.DBD128
+SP_Ativo_Temp	132.0	Real	L (CLP->BluePlant)	°C	setpoint de temperatura em uso (°C), SP_Temp %MD62	DB30.DBD132
+OP_Numero	136.0	DInt	L (CLP->BluePlant)		OP em execução	DB30.DBD136
+OP_Estado	140.0	Int	L (CLP->BluePlant)	código	o mesmo Estado do DB MES (0 ocioso e pronto, 1 em produção, 2 parada: OP em pausa ou ociosa sem poder pegar pedido, 3 em falha: alarme)	DB30.DBW140
+OP_Etapa	142.0	Int	L (CLP->BluePlant)	código	etapa da OP	DB30.DBW142
+OP_Rodada	144.0	Int	L (CLP->BluePlant)		rodada atual	DB30.DBW144
+OP_Rodadas	146.0	Int	L (CLP->BluePlant)		total de rodadas	DB30.DBW146
+OP_SpVolume	148.0	Real	L (CLP->BluePlant)	L	volume pedido (L)	DB30.DBD148
+OP_SpTemperatura	152.0	Real	L (CLP->BluePlant)	°C	temperatura pedida (°C)	DB30.DBD152
+OP_SpVazao	156.0	Real	L (CLP->BluePlant)	L/min	vazão pedida (L/min)	DB30.DBD156
+OP_SpPressao	160.0	Real	L (CLP->BluePlant)	bar	pressão pedida (bar)	DB30.DBD160
+OP_Tempo_Etapa	164.0	DInt	L (CLP->BluePlant)	ms	tempo na etapa (ms)	DB30.DBD164
+OP_Tempo_Total	168.0	DInt	L (CLP->BluePlant)	ms	tempo total da OP (ms)	DB30.DBD168
+Ultima_OP	172.0	DInt	L (CLP->BluePlant)		última OP publicada	DB30.DBD172
+Ultima_ResultadoOp	176.0	Int	L (CLP->BluePlant)	código	resultado da última OP, 1/2	DB30.DBW176
+Ultimo_Resultado_Pedido	178.0	Int	L (CLP->BluePlant)	código	último código de recusa dado ao MES	DB30.DBW178
+Pedido_Disponivel_Op	180.0	DInt	L (CLP->BluePlant)		número da OP disponível no MES	DB30.DBD180
+Motivo_Parada	184.0	Int	L (CLP->BluePlant)	código	motivo da pausa: 0 nenhum, 1 intertravamento, 2 emergência, 3 instrumento ruim, 4 tempo-limite, 5 modo manual	DB30.DBW184
+Retorno_SP_Fora_Da_Faixa	186.0	Bool	L (CLP->BluePlant)		o último setpoint escrito pelo BluePlant foi recusado (fora da faixa)	DB30.DBX186.0
+Retorno_Cmd_Recusado_Local	186.1	Bool	L (CLP->BluePlant)		o último comando do BluePlant foi ignorado por "Somente local"	DB30.DBX186.1
+Retorno_Cmd_Recusado_Auto	186.2	Bool	L (CLP->BluePlant)		comando manual ignorado em modo automático	DB30.DBX186.2
+Reserva_186_3	186.3	Bool	L (CLP->BluePlant)		reserva	DB30.DBX186.3
+Reserva_186_4	186.4	Bool	L (CLP->BluePlant)		reserva	DB30.DBX186.4
+Reserva_186_5	186.5	Bool	L (CLP->BluePlant)		reserva	DB30.DBX186.5
+Reserva_186_6	186.6	Bool	L (CLP->BluePlant)		reserva	DB30.DBX186.6
+Reserva_186_7	186.7	Bool	L (CLP->BluePlant)		reserva	DB30.DBX186.7
+Reserva187	187.0	Byte	L (CLP->BluePlant)		reserva	DB30.DBB187
+Reserva_Leitura	188.0	Array[0..67] of Byte	L (CLP->BluePlant)		reserva de leitura, para crescer sem mexer no que existe	DB30.DBB188..DBB255
+VidaBP	256.0	Word	E (BluePlant->CLP)		o BluePlant soma 1 a cada 1 s (watchdog do FC12, limite 5 s)	DB30.DBW256
+Liga_Bomba_FY102	258.0	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): liga a bomba B1 em manual	DB30.DBX258.0
+Desliga_Bomba_FY102	258.1	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): desliga a bomba B1	DB30.DBX258.1
+Liga_Arrefecimento	258.2	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): liga o arrefecimento (M1 + FV105)	DB30.DBX258.2
+Desliga_Arrefecimento	258.3	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): desliga o arrefecimento	DB30.DBX258.3
+Liga_Aquecedor	258.4	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): liga o aquecedor em manual	DB30.DBX258.4
+Desliga_Aquecedor	258.5	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): desliga o aquecedor	DB30.DBX258.5
+Abre_Dreno_VY01	258.6	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): abre o dreno VY01	DB30.DBX258.6
+Fecha_Dreno_VY01	258.7	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): fecha o dreno VY01	DB30.DBX258.7
+Liga_Valvula_FV102_Man	259.0	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): válvula FV102 em manual	DB30.DBX259.0
+Desliga_Valvula_FV102_Man	259.1	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): tira a válvula FV102 do manual	DB30.DBX259.1
+Reset_Falhas	259.2	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): reconhece as falhas dos inversores	DB30.DBX259.2
+Reserva_259_3	259.3	Bool	E (BluePlant->CLP)		reserva	DB30.DBX259.3
+Reserva_259_4	259.4	Bool	E (BluePlant->CLP)		reserva	DB30.DBX259.4
+Reserva_259_5	259.5	Bool	E (BluePlant->CLP)		reserva	DB30.DBX259.5
+Reserva_259_6	259.6	Bool	E (BluePlant->CLP)		reserva	DB30.DBX259.6
+Reserva_259_7	259.7	Bool	E (BluePlant->CLP)		reserva	DB30.DBX259.7
+Liga_PID_Nivel	260.0	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): liga a malha de nível	DB30.DBX260.0
+Desliga_PID_Nivel	260.1	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): desliga a malha de nível	DB30.DBX260.1
+Liga_PID_Pressao	260.2	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): liga a malha de pressão	DB30.DBX260.2
+Desliga_PID_Pressao	260.3	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): desliga a malha de pressão	DB30.DBX260.3
+Liga_PID_Vazao	260.4	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): liga a malha de vazão (bomba)	DB30.DBX260.4
+Desliga_PID_Vazao	260.5	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): desliga a malha de vazão (bomba)	DB30.DBX260.5
+Liga_PID_Temp	260.6	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): liga a malha de temperatura	DB30.DBX260.6
+Desliga_PID_Temp	260.7	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): desliga a malha de temperatura	DB30.DBX260.7
+Liga_PID_Valvula	261.0	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): liga a malha de vazão pela válvula	DB30.DBX261.0
+Desliga_PID_Valvula	261.1	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): desliga a malha de vazão pela válvula	DB30.DBX261.1
+Reserva_261_2	261.2	Bool	E (BluePlant->CLP)		reserva	DB30.DBX261.2
+Reserva_261_3	261.3	Bool	E (BluePlant->CLP)		reserva	DB30.DBX261.3
+Reserva_261_4	261.4	Bool	E (BluePlant->CLP)		reserva	DB30.DBX261.4
+Reserva_261_5	261.5	Bool	E (BluePlant->CLP)		reserva	DB30.DBX261.5
+Reserva_261_6	261.6	Bool	E (BluePlant->CLP)		reserva	DB30.DBX261.6
+Reserva_261_7	261.7	Bool	E (BluePlant->CLP)		reserva	DB30.DBX261.7
+Modo_Automatico	262.0	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): modo automático	DB30.DBX262.0
+Modo_Manual	262.1	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): modo manual	DB30.DBX262.1
+Iniciar_Retomar	262.2	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): iniciar a produção / retomar a OP em pausa	DB30.DBX262.2
+Parar_Apos_Batelada	262.3	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): parar após a batelada	DB30.DBX262.3
+Abortar_OP	262.4	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): abortar a OP	DB30.DBX262.4
+Confirma_Devolver	262.5	Bool	E (BluePlant->CLP)		PULSO (escrever 1 no bit; o CLP volta a 0): confirmar a devolução	DB30.DBX262.5
+Reserva_262_6	262.6	Bool	E (BluePlant->CLP)		reserva	DB30.DBX262.6
+Reserva_262_7	262.7	Bool	E (BluePlant->CLP)		reserva	DB30.DBX262.7
+Reserva263	263.0	Byte	E (BluePlant->CLP)		reserva	DB30.DBB263
+SP_Nivel_L	264.0	Real	E (BluePlant->CLP)	L	setpoint de nível do TQ-02 (L), faixa 0 a 22	DB30.DBD264
+SP_Pressao	268.0	Real	E (BluePlant->CLP)	bar	setpoint de pressão do TQ-01 (bar), faixa 0 a 3,0 (máximo do contrato; PSH-103 atua em 3,8)	DB30.DBD268
+SP_Vazao	272.0	Real	E (BluePlant->CLP)	L/min	setpoint de vazão (L/min), faixa 1 a 6	DB30.DBD272
+SP_Temp_C	276.0	Real	E (BluePlant->CLP)	°C	setpoint de temperatura do TQ-01 (°C), faixa 0 a 68	DB30.DBD276
+SP_Bomba_Man	280.0	Real	E (BluePlant->CLP)	%	velocidade da bomba em manual (%), 0 a 100	DB30.DBD280
+SP_Aquecedor_Man	284.0	Real	E (BluePlant->CLP)	%	potência do aquecedor em manual (%), 0 a 100	DB30.DBD284
+SP_Valvula_Man	288.0	Real	E (BluePlant->CLP)	%	abertura da válvula FV102 em manual (%), 0 a 100	DB30.DBD288
+SP_Arrefecimento	292.0	Real	E (BluePlant->CLP)	%	velocidade do ventilador M1 no arrefecimento (%), 0 a 100	DB30.DBD292
+SP_FV105_Abertura	296.0	Real	E (BluePlant->CLP)	%	abertura da válvula FV105 no arrefecimento (%), 0 a 100	DB30.DBD296
+Reserva_Escrita	300.0	Array[0..19] of Byte	E (BluePlant->CLP)		reserva de escrita	DB30.DBB300..DBB319
+Clock_10Hz_Anterior	320.0	Bool	Interno (uso do CLP, BluePlant nao usa)		Clock_10Hz do ciclo anterior (borda de 100 ms)	DB30.DBX320.0
+VidaBP_Anterior	322.0	Word	Interno (uso do CLP, BluePlant nao usa)		último valor visto de Escrita.VidaBP	DB30.DBW322
+Tempo_Sem_Vida_BP_ms	324.0	DInt	Interno (uso do CLP, BluePlant nao usa)	ms	há quanto tempo VidaBP está parado (ms)	DB30.DBD324
+SP_Nivel_L_Ultimo	328.0	Real	Interno (uso do CLP, BluePlant nao usa)	L	último valor que o FC12 deixou em Escrita.SP_Nivel_L	DB30.DBD328
+SP_Pressao_Ultimo	332.0	Real	Interno (uso do CLP, BluePlant nao usa)	bar	idem Escrita.SP_Pressao	DB30.DBD332
+SP_Vazao_Ultimo	336.0	Real	Interno (uso do CLP, BluePlant nao usa)	L/min	idem Escrita.SP_Vazao	DB30.DBD336
+SP_Temp_C_Ultimo	340.0	Real	Interno (uso do CLP, BluePlant nao usa)	°C	idem Escrita.SP_Temp_C	DB30.DBD340
+SP_Bomba_Man_Ultimo	344.0	Real	Interno (uso do CLP, BluePlant nao usa)	%	idem Escrita.SP_Bomba_Man	DB30.DBD344
+SP_Aquecedor_Man_Ultimo	348.0	Real	Interno (uso do CLP, BluePlant nao usa)	%	idem Escrita.SP_Aquecedor_Man	DB30.DBD348
+SP_Valvula_Man_Ultimo	352.0	Real	Interno (uso do CLP, BluePlant nao usa)	%	idem Escrita.SP_Valvula_Man	DB30.DBD352
+SP_Arrefecimento_Ultimo	356.0	Real	Interno (uso do CLP, BluePlant nao usa)	%	idem Escrita.SP_Arrefecimento	DB30.DBD356
+SP_FV105_Abertura_Ultimo	360.0	Real	Interno (uso do CLP, BluePlant nao usa)	%	idem Escrita.SP_FV105_Abertura	DB30.DBD360
+Origem_BP.Bomba	364.0	Bool	Interno (uso do CLP, BluePlant nao usa)		1 = DB_IHM.Cmd.Liga_Bomba_FY102 foi ligado pelo BluePlant (desligado se a vida do BluePlant cair)	DB30.DBX364.0
+Origem_BP.Arrefecimento	364.1	Bool	Interno (uso do CLP, BluePlant nao usa)		1 = DB_IHM.Cmd.Liga_Arrefecimento foi ligado pelo BluePlant (desligado se a vida do BluePlant cair)	DB30.DBX364.1
+Origem_BP.Aquecedor	364.2	Bool	Interno (uso do CLP, BluePlant nao usa)		1 = DB_IHM.Cmd.Liga_Aquecedor foi ligado pelo BluePlant (desligado se a vida do BluePlant cair)	DB30.DBX364.2
+Origem_BP.Dreno	364.3	Bool	Interno (uso do CLP, BluePlant nao usa)		1 = DB_IHM.Cmd.Abre_Dreno_VY01 foi ligado pelo BluePlant (desligado se a vida do BluePlant cair)	DB30.DBX364.3
+Origem_BP.Valvula_Man	364.4	Bool	Interno (uso do CLP, BluePlant nao usa)		1 = DB_IHM.Cmd.Valvula_FV102_Man foi ligado pelo BluePlant (desligado se a vida do BluePlant cair)	DB30.DBX364.4
+Origem_BP.PID_Nivel	364.5	Bool	Interno (uso do CLP, BluePlant nao usa)		1 = DB_IHM.Cmd.PID_Nivel foi ligado pelo BluePlant (desligado se a vida do BluePlant cair)	DB30.DBX364.5
+Origem_BP.PID_Pressao	364.6	Bool	Interno (uso do CLP, BluePlant nao usa)		1 = DB_IHM.Cmd.PID_Pressao foi ligado pelo BluePlant (desligado se a vida do BluePlant cair)	DB30.DBX364.6
+Origem_BP.PID_Vazao	364.7	Bool	Interno (uso do CLP, BluePlant nao usa)		1 = DB_IHM.Cmd.PID_Vazao foi ligado pelo BluePlant (desligado se a vida do BluePlant cair)	DB30.DBX364.7
+Origem_BP.PID_Temp	365.0	Bool	Interno (uso do CLP, BluePlant nao usa)		1 = DB_IHM.Cmd.PID_Temp foi ligado pelo BluePlant (desligado se a vida do BluePlant cair)	DB30.DBX365.0
+Origem_BP.PID_Valvula	365.1	Bool	Interno (uso do CLP, BluePlant nao usa)		1 = DB_IHM.Cmd.PID_Valvula foi ligado pelo BluePlant (desligado se a vida do BluePlant cair)	DB30.DBX365.1

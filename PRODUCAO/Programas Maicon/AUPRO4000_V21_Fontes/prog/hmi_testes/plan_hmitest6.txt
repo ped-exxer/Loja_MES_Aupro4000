@@ -1,0 +1,34 @@
+# Teste 6 (tudo desfeito)
+BEGIN
+KEEPGOING
+HMICONN
+HMIIMPORT tagtable|hmit/T_Tags.xml
+HMIIMPORT screen|hmit6/IO_0.xml
+HMIIMPORT screen|hmit6/IOp_0.xml
+HMIIMPORT screen|hmit6/IO_1.xml
+HMIIMPORT screen|hmit6/IOp_1.xml
+HMIIMPORT screen|hmit6/IO_2.xml
+HMIIMPORT screen|hmit6/IOp_2.xml
+HMIIMPORT screen|hmit6/IO_3.xml
+HMIIMPORT screen|hmit6/IOp_3.xml
+HMIIMPORT screen|hmit6/IO_4.xml
+HMIIMPORT screen|hmit6/IOp_4.xml
+HMIIMPORT screen|hmit6/IO_5.xml
+HMIIMPORT screen|hmit6/IOp_5.xml
+HMIIMPORT screen|hmit6/EV_noparam.xml
+HMIIMPORT screen|hmit6/EVT_String.xml
+HMIIMPORT screen|hmit6/EVT_System.String.xml
+HMIIMPORT screen|hmit6/EVT_Int32.xml
+HMIIMPORT screen|hmit6/EVT_System.Int32.xml
+HMIIMPORT screen|hmit6/EVL_scr.xml
+HMIIMPORT screen|hmit6/EVB_Value.xml
+HMIIMPORT screen|hmit6/EVB_Press.xml
+HMIIMPORT screen|hmit6/AN_trig.xml
+HMIIMPORT screen|hmit6/AN_val0.xml
+HMIIMPORT screen|hmit6/AN_val1.xml
+HMIIMPORT screen|hmit6/AN_val2.xml
+HMIIMPORT screen|hmit6/AN_val3.xml
+HMIIMPORT screen|hmit6/AN_word.xml
+HMIIMPORT screen|hmit6/Start.xml
+HMIEXPORT hmitest6
+ENDTEST

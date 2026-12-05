@@ -1,0 +1,52 @@
+﻿FUNCTION "FC_PM5340_Palavras_Real" : Void
+TITLE = 'Duas palavras Modbus -> REAL (IEEE 754)'
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Bancada
+FAMILY : PM5340
+VERSION : 0.1
+// =====================================================================================
+//  Leitura do medidor Schneider PowerLogic PM5340 via Modbus TCP - CLP S7-1200 (FW V4.7)
+//  Fonte para importar no TIA Portal V21 (Fontes externas > Gerar blocos a partir da fonte).
+//
+//  Blocos desta fonte (a ordem importa: as FCs vêm antes do FB que as usa):
+//    1) FC_PM5340_Palavras_Real  - junta 2 registradores (palavra alta primeiro) em REAL
+//    2) FC_PM5340_Decodifica_FP  - decodifica o fator de potência no formato "4Q FP PF"
+//    3) FB_PM5340_MODBUS         - máquina de estados que lê o medidor com MB_CLIENT
+//
+//  Mapa de registradores: "PM51xx_PM53xx_PMC Register List_v2011_v2021_R01.xls"
+//  (Schneider, FAQ FA234017 - https://www.se.com/us/en/faqs/FA234017/).
+//  Ver PM5340_LEIA-ME.md para a tabela completa e os passos de teste.
+// =====================================================================================
+// O PM5340 envia cada FLOAT32 em 2 registradores: primeiro a palavra ALTA, depois a BAIXA
+// (ordem "big-endian", a mesma do S7). O valor "não disponível" do medidor é 16#FFC0_0000 (NaN).
+// Qualquer NaN/infinito vira 0.0 e Valido = FALSE, para não propagar NaN nas contas do CLP.
+   VAR_INPUT 
+      Alta : Word;   // registrador N   (palavra mais significativa)
+      Baixa : Word;   // registrador N+1 (palavra menos significativa)
+   END_VAR
+
+   VAR_OUTPUT 
+      Valor : Real;   // valor convertido
+      Valido : Bool;   // FALSE = medidor informou "não disponível" (N/A)
+   END_VAR
+
+   VAR_TEMP 
+      Bruto : DWord;   // as 2 palavras juntas, como 32 bits
+   END_VAR
+
+
+BEGIN
+	// Junta as palavras: alta nos bits 31..16, baixa nos bits 15..0
+	#Bruto := SHL(IN := WORD_TO_DWORD(#Alta), N := 16) OR WORD_TO_DWORD(#Baixa);
+	
+	// Expoente com todos os bits em 1 = NaN ou infinito (inclui o N/A 16#FFC0_0000)
+	IF (#Bruto AND 16#7F80_0000) = 16#7F80_0000 THEN
+	    #Valor := 0.0;
+	    #Valido := FALSE;
+	ELSE
+	    // No S7-1200/1500, DWORD_TO_REAL copia o padrão de bits sem alterar (não é conversão numérica)
+	    #Valor := DWORD_TO_REAL(#Bruto);
+	    #Valido := TRUE;
+	END_IF;
+END_FUNCTION
+

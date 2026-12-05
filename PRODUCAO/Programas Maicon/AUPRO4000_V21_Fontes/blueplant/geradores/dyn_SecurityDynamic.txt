@@ -1,0 +1,98 @@
+{
+  "success": true,
+  "dynamic": {
+    "ElementType": "SecurityDynamic",
+    "Category": "Dynamic",
+    "CanvasOnly": false,
+    "Description": "Control element access based on user security level. Hide, disable, or require permissions.",
+    "Properties": [
+      {
+        "Name": "DisableLink",
+        "Type": "String",
+        "Required": false,
+        "Default": "",
+        "Description": "Tag expression that disables the element when non-zero (e.g., '@Tag.Plant/MaintenanceMode'). When the expression evaluates to non-zero, the element is disabled.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "VerifyPermissions",
+        "Type": "Boolean",
+        "Required": false,
+        "Default": false,
+        "Description": "If true, enables permission-based access control using the Permissions bitmask.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "Permissions",
+        "Type": "Long",
+        "Required": false,
+        "Default": 0,
+        "Description": "Permission group bitmask (long). When VerifyPermissions is true, the logged-in user must have matching permission bits to access the element.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "SecurityLevel",
+        "Type": "Integer",
+        "Required": false,
+        "Default": null,
+        "Description": "Minimum security level required (numeric).",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "ESignRequired",
+        "Type": "Boolean",
+        "Required": false,
+        "Default": false,
+        "Description": "Require electronic signature for actions.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "ConfirmRequired",
+        "Type": "Boolean",
+        "Required": false,
+        "Default": false,
+        "Description": "If true, shows a confirmation dialog before allowing the action.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "ConfirmMessage",
+        "Type": "String",
+        "Required": false,
+        "Default": "",
+        "Description": "Custom confirmation message text. If empty, defaults to 'Confirm'.",
+        "ValidValues": null,
+        "Unit": null
+      }
+    ],
+    "DocLink": "https://docs.tatsoft.com/display/FX/Dynamic+Behavior+Control+Reference",
+    "ExtendedInfo": {
+      "Example": {
+        "Type": "SecurityDynamic",
+        "SecurityLevel": 2,
+        "DisableLink": "@Tag.Plant/MaintenanceMode"
+      },
+      "PermissionExample": {
+        "Type": "SecurityDynamic",
+        "VerifyPermissions": true,
+        "Permissions": 1
+      },
+      "ESignExample": {
+        "Type": "SecurityDynamic",
+        "ESignRequired": true,
+        "ConfirmRequired": true,
+        "ConfirmMessage": "Are you sure you want to proceed?"
+      },
+      "Notes": "Essential for industrial applications requiring access control. DisableLink is an expression/tag binding (string), not a boolean. Use 'DisableLink' (not 'Disable') — both set the same value, but export always returns 'DisableLink'. VerifyPermissions is a boolean flag that activates permission checking. Permissions is a long bitmask for permission groups — there is no 'Permission' (singular string) property."
+    }
+  },
+  "category": "Security",
+  "stackingNote": "Multiple dynamics stack on one element; they apply in fixed order (Action -> ... -> TextOutput, by eDisplayDynamics order). Verify the combined visual result at runtime.",
+  "rendersOrder": 5,
+  "callNumber": 49
+}

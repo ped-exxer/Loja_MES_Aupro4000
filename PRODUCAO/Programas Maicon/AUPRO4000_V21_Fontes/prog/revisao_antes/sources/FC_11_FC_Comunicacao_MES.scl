@@ -1,0 +1,207 @@
+﻿FUNCTION "FC_Comunicacao_MES" : Void
+TITLE = Comunicação com o MES (DB MES)
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 2.0
+//Troca com o MES pelo DB "MES" (layout do contrato packages\contrato-clp, importado sem editar).
+//Chamado por ÚLTIMO no OB1 (depois do FB3, FC6, FC2 e FC8: valores do ciclo atual).
+//  - Vida do CLP (VidaClp) e vigia da vida do MES (VidaMes parado por 5 s = MES fora: não pega pedido novo;
+//    a OP em curso continua e é publicada normalmente quando terminar).
+//  - Aperto de mão (ROTEIRO 6.4): o MES deixa um pedido (SeqPedido <> EcoSeq e NumeroOp <> 0). Quando a bancada
+//    está livre (DB_OP.Status.Pronto_Para_Pedido, FB3), sem alarme e com o MES vivo, o FC11 copia SeqPedido primeiro,
+//    depois os valores, confere que SeqPedido não mudou, confere as faixas (dupla checagem), grava Resultado e
+//    ecoa a CÓPIA em EcoSeq, tudo no mesmo ciclo. Aceito: entrega o pedido ao FB3 (DB_OP.Pedido.Novo).
+//    NumeroOp = 0 = nenhum pedido: não pega nada (mesmo com SeqPedido <> EcoSeq).
+//  - Fim da OP: copia DB_OP.Fim para o DB MES com OpConcluida por ÚLTIMO.
+//  - Estado, Etapa, OpExecucao, Alarme (o de menor código) e as temperaturas TE-105a/b ao vivo.
+//A área de escrita do MES (VidaMes, SeqPedido, NumeroOp, Sp*) só é lida. A assinatura nunca é escrita.
+   VAR_TEMP 
+      alarme : Int;   // Código de alarme a publicar (o de menor código ativo)
+      borda100ms : Bool;   // 1 = passaram 100 ms
+      pegar : Bool;   // 1 = a bancada vai pegar o pedido disponível neste ciclo
+      seq : Word;   // Cópia de SeqPedido (copiada ANTES dos valores)
+      numeroOp : DInt;   // Cópia do pedido
+      spVolume : Real;
+      spTemperatura : Real;
+      spVazao : Real;
+      spPressao : Real;
+      camposFora : Int;   // Quantos campos da receita estão fora da faixa
+      resultado : Int;   // Resultado do pedido (0 aceito, > 0 motivo da recusa)
+   END_VAR
+
+   VAR CONSTANT 
+      ESTADO_OCIOSO : Int := 0;   // Códigos de Estado do contrato
+      ESTADO_EM_PRODUCAO : Int := 1;
+      ESTADO_PARADA : Int := 2;
+      ESTADO_EM_FALHA : Int := 3;
+      RECUSA_FORA_DA_FAIXA : Int := 1;   // Códigos de Resultado (RECUSA em codigos.ts): mais de um campo fora
+      RECUSA_VOLUME : Int := 2;
+      RECUSA_TEMPERATURA : Int := 3;
+      RECUSA_VAZAO : Int := 4;
+      RECUSA_PRESSAO : Int := 5;
+   END_VAR
+
+
+BEGIN
+	
+	
+	   // ===== 1. Vida do CLP =====
+	   // +1 a cada 100 ms (borda de subida do Clock_10Hz). O MES considera o CLP parado se VidaClp não mudar por 5 s.
+	   #borda100ms := "Clock_10Hz" AND NOT "MES_Clock_10Hz_Anterior";
+	   "MES_Clock_10Hz_Anterior" := "Clock_10Hz";
+	   IF #borda100ms THEN
+	       "MES".VidaClp := UINT_TO_WORD(WORD_TO_UINT("MES".VidaClp) + 1);
+	   END_IF;
+	
+	   // ===== 2. Vida do MES =====
+	   // VidaMes mudou: MES vivo. Parado: conta o tempo a cada 100 ms. Sem vida, só não pega pedido novo.
+	   IF "MES".VidaMes <> "DB_OP".Interno.VidaMes_Anterior THEN
+	       "DB_OP".Interno.VidaMes_Anterior := "MES".VidaMes;
+	       "DB_OP".Interno.Tempo_Sem_Vida_MES_ms := 0;
+	   ELSIF #borda100ms AND "DB_OP".Interno.Tempo_Sem_Vida_MES_ms < "DB_OP".Param.Tempo_Vida_MES_ms THEN
+	       "DB_OP".Interno.Tempo_Sem_Vida_MES_ms := "DB_OP".Interno.Tempo_Sem_Vida_MES_ms + 100;
+	   END_IF;
+	   "DB_OP".Status.MES_OK := "DB_OP".Interno.Tempo_Sem_Vida_MES_ms < "DB_OP".Param.Tempo_Vida_MES_ms;
+	
+	   // ===== 3. Alarme: o intertravamento ativo de menor código (codigos.ts, ALARME; 12..14 propostos) =====
+	   IF "DB_IHM".Alarme.Emergencia THEN
+	       #alarme := 1;    // emergência (%I1.4)
+	   ELSIF "DB_IHM".Alarme.PSH103_Pressao_Alta_TQ01 THEN
+	       #alarme := 2;    // PSH-103 pressão alta no TQ-01
+	   ELSIF "DB_IHM".Alarme.TSH104_Temp_Alta_TQ01 THEN
+	       #alarme := 3;    // TSH-104 temperatura alta no TQ-01
+	   ELSIF "DB_IHM".Alarme.LSL104_Nivel_Baixo_TQ01 AND "DB_OP".Status.TQ01_Exige_Nivel THEN
+	       #alarme := 4;    // LSL-104 TQ-01 sem nível, só nas etapas que precisam de água no TQ-01 (D7)
+	   ELSIF "DB_IHM".Alarme.FSL102_Contraseco THEN
+	       #alarme := 5;    // FSL-102 bomba B1 sem água (contraseco)
+	   ELSIF "DB_IHM".Alarme.LSL105_Nivel_Baixo_TQ00 THEN
+	       #alarme := 6;    // LSL do reservatório (no programa: LSL105 / TQ-00)
+	   ELSIF "DB_IHM".Alarme.LSH101_Nivel_Alto_TQ02 THEN
+	       #alarme := 7;    // LSH-101 TQ-02 cheio
+	   ELSIF "DB_OP".Alarme.LSL101_Sem_Produto THEN
+	       #alarme := 8;    // LSL-101 TQ-02 sem nível na etapa aguardar (FB3, D7)
+	   // 9 PTT-106 (falta de ar de instrumento): reservado, sem leitura (D6).
+	   ELSIF "DB_IHM".Alarme.FY102_Falha OR "DB_IHM".Alarme.FY102_Sem_Comunicacao THEN
+	       #alarme := 10;   // FY-102 falha do inversor da bomba B1
+	   ELSIF "DB_IHM".Alarme.FY105_Falha OR "DB_IHM".Alarme.FY105_Sem_Comunicacao THEN
+	       #alarme := 11;   // FY-105 falha do inversor do ventilador M1
+	   ELSIF "DB_OP".Alarme.Instrumento_Ruim THEN
+	       #alarme := 12;   // PROPOSTO (D8): instrumento PA das malhas da OP com status ruim
+	   ELSIF "DB_IHM".Alarme.Conflito_PID_Bomba THEN
+	       #alarme := 13;   // PROPOSTO (D8): mais de uma malha pedida para a bomba B1
+	   ELSIF "DB_OP".Alarme.Timeout_Etapa THEN
+	       #alarme := 14;   // PROPOSTO (D8): etapa passou do tempo-limite (OP em pausa)
+	   ELSE
+	       #alarme := 0;    // nenhum
+	   END_IF;
+	   "MES".Alarme := INT_TO_WORD(#alarme);   // Alarme é Word no contrato
+	   "DB_OP".Status.Alarme_MES := #alarme;
+	
+	   // ===== 4. Pedido disponível no MES =====
+	   // SeqPedido <> EcoSeq com NumeroOp = 0 é "nenhum pedido": não conta.
+	   "DB_OP".Status.Pedido_Disponivel := "MES".SeqPedido <> "MES".EcoSeq AND "MES".NumeroOp <> 0;
+	   IF "DB_OP".Status.Pedido_Disponivel THEN
+	       "DB_OP".Status.Pedido_Disponivel_Op := "MES".NumeroOp;
+	   ELSE
+	       "DB_OP".Status.Pedido_Disponivel_Op := 0;
+	   END_IF;
+	
+	   // ===== 5. Fim da OP: bloco da OP terminada, com OpConcluida por ÚLTIMO =====
+	   IF "DB_OP".Fim.Publicar THEN
+	       "MES".ResultadoOp := "DB_OP".Fim.ResultadoOp;
+	       "MES".VolumeProduzido := "DB_OP".Fim.VolumeProduzido;
+	       "MES".TemperaturaProduto := "DB_OP".Fim.TemperaturaProduto;
+	       "MES".TempoPressurizar := "DB_OP".Fim.TempoPressurizar;
+	       "MES".TempoAquecer := "DB_OP".Fim.TempoAquecer;
+	       "MES".TempoTransferir := "DB_OP".Fim.TempoTransferir;
+	       "MES".TempoDevolver := "DB_OP".Fim.TempoDevolver;
+	       "MES".TempoResfriar := "DB_OP".Fim.TempoResfriar;
+	       "MES".OpConcluida := "DB_OP".Fim.NumeroOp;   // POR ÚLTIMO: o MES lê o bloco quando este número muda
+	       "DB_OP".Fim.Publicar := FALSE;
+	   END_IF;
+	
+	   // ===== 6. Pegar o pedido ("recebi") =====
+	   // Bancada livre (FB3), nenhum alarme, MES vivo e pedido disponível.
+	   #pegar := "DB_OP".Status.Pedido_Disponivel
+	             AND "DB_OP".Status.Pronto_Para_Pedido
+	             AND "DB_OP".Status.MES_OK
+	             AND #alarme = 0
+	             AND NOT "DB_OP".Pedido.Novo;
+	   IF #pegar THEN
+	       // 6.1 Copia o número do pedido PRIMEIRO, depois os valores
+	       #seq := "MES".SeqPedido;
+	       #numeroOp := "MES".NumeroOp;
+	       #spVolume := "MES".SpVolume;
+	       #spTemperatura := "MES".SpTemperatura;
+	       #spVazao := "MES".SpVazao;
+	       #spPressao := "MES".SpPressao;
+	       // 6.2 Confere que o MES não trocou o pedido no meio da cópia (senão tenta de novo no próximo ciclo)
+	       IF "MES".SeqPedido = #seq AND #numeroOp <> 0 THEN
+	           // 6.3 Dupla checagem das faixas. NOT (x >= min AND x <= max) também pega Real inválido (NaN)
+	           #camposFora := 0;
+	           #resultado := 0;
+	           IF NOT (#spVolume >= "DB_OP".Param.Faixa_Volume_Min AND #spVolume <= "DB_OP".Param.Faixa_Volume_Max) THEN
+	               #camposFora := #camposFora + 1;
+	               #resultado := #RECUSA_VOLUME;
+	           END_IF;
+	           IF NOT (#spTemperatura >= "DB_OP".Param.Faixa_Temp_Min AND #spTemperatura <= "DB_OP".Param.Faixa_Temp_Max) THEN
+	               #camposFora := #camposFora + 1;
+	               #resultado := #RECUSA_TEMPERATURA;
+	           END_IF;
+	           IF NOT (#spVazao >= "DB_OP".Param.Faixa_Vazao_Min AND #spVazao <= "DB_OP".Param.Faixa_Vazao_Max) THEN
+	               #camposFora := #camposFora + 1;
+	               #resultado := #RECUSA_VAZAO;
+	           END_IF;
+	           IF NOT (#spPressao >= "DB_OP".Param.Faixa_Pressao_Min AND #spPressao <= "DB_OP".Param.Faixa_Pressao_Max) THEN
+	               #camposFora := #camposFora + 1;
+	               #resultado := #RECUSA_PRESSAO;
+	           END_IF;
+	           IF #camposFora > 1 THEN
+	               #resultado := #RECUSA_FORA_DA_FAIXA;   // mais de um campo fora
+	           END_IF;
+	
+	           // 6.4 Aceito: entrega o pedido ao FB3, que começa a OP no próximo ciclo
+	           IF #resultado = 0 THEN
+	               "DB_OP".Pedido.NumeroOp := #numeroOp;
+	               "DB_OP".Pedido.SpVolume := #spVolume;
+	               "DB_OP".Pedido.SpTemperatura := #spTemperatura;
+	               "DB_OP".Pedido.SpVazao := #spVazao;
+	               "DB_OP".Pedido.SpPressao := #spPressao;
+	               "DB_OP".Pedido.Novo := TRUE;
+	           END_IF;
+	
+	           // 6.5 Resultado e eco da CÓPIA, no mesmo ciclo da cópia
+	           "MES".Resultado := #resultado;
+	           "DB_OP".Status.Ultimo_Resultado_Pedido := #resultado;
+	           "MES".EcoSeq := #seq;
+	       END_IF;
+	   END_IF;
+	
+	   // ===== 7. Estado, etapa e OP em produção =====
+	   // OP em produção: a do FB3, ou a que acabou de ser aceita (o FB3 começa no próximo ciclo)
+	   IF "DB_OP".Pedido.Novo THEN
+	       "MES".OpExecucao := "DB_OP".Pedido.NumeroOp;
+	   ELSE
+	       "MES".OpExecucao := "DB_OP".Status.OpExecucao;
+	   END_IF;
+	   "MES".Etapa := "DB_OP".Status.Etapa;
+	   // 3 em falha com alarme; 2 parada com a OP em pausa; 1 em produção; 0 ocioso
+	   IF #alarme <> 0 THEN
+	       "MES".Estado := #ESTADO_EM_FALHA;
+	   ELSIF "DB_OP".Status.OP_Pausada THEN
+	       "MES".Estado := #ESTADO_PARADA;
+	   ELSIF "DB_OP".Status.OP_Ativa OR "DB_OP".Pedido.Novo THEN
+	       "MES".Estado := #ESTADO_EM_PRODUCAO;
+	   ELSE
+	       "MES".Estado := #ESTADO_OCIOSO;
+	   END_IF;
+	
+	   // ===== 8. Temperaturas ao vivo =====
+	   // TE-105a = água do TQ-02 (conversor X0.4 canal 2); TE-105b = reservatório (canal 1). Projeto elétrico folha 9.
+	   "MES".TemperaturaTq02 := "DB_IHM".IOLink.TE105a_Temp_C;
+	   "MES".TemperaturaReservatorio := "DB_IHM".IOLink.TE105b_Temp_C;
+	
+	
+END_FUNCTION
+

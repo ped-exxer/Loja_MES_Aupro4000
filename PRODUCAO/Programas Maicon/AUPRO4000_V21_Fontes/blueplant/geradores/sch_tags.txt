@@ -1,0 +1,362 @@
+{
+  "success": true,
+  "tableType": "UnsTags",
+  "schema": {
+    "TableType": "UnsTags",
+    "Category": "data",
+    "CanCreate": true,
+    "Description": "Process variable tags — the central data model. Tags represent real-time variables with history, alarms, and device connections.",
+    "Properties": [
+      {
+        "Name": "Name",
+        "Type": "String",
+        "Required": true,
+        "Default": null,
+        "Description": "Tag name with full path using / separators (e.g., Area1/Tank1/Temperature). Folders created automatically.",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "Type",
+        "Type": "String",
+        "Required": true,
+        "Default": "Integer",
+        "Description": "Data type. Built-in scalar (Digital, Integer, Long, Double, Decimal, Text, Json, DateTime, TimeSpan, Guid, DataTable, Image, Timer); `Reference` for a typed cross-tag pointer (set RefTargetName / Parameters to the target UDT name; per-instance value is the target tag's `<path>/Attr` path string, round-trips to OWL ObjectProperty on ontology export); or a UserType name for composition.",
+        "ValidValues": [
+          "Digital",
+          "Integer",
+          "Long",
+          "Double",
+          "Decimal",
+          "Text",
+          "Json",
+          "DateTime",
+          "TimeSpan",
+          "Guid",
+          "DataTable",
+          "Image",
+          "Timer",
+          "Reference",
+          "<UnsUserTypes.Name>"
+        ],
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "Description",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Tag description (max 1024 chars)",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "Domain",
+        "Type": "Enum",
+        "Required": false,
+        "Default": "Server",
+        "Description": "Execution scope. Server = shared across all clients. Client = local to each session.",
+        "ValidValues": [
+          "Server",
+          "Client"
+        ],
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "Array",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Max array index (not count). Array=10 creates [0] to [10]. 2D: 5,5. Access: Tag.Name[i]",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "StartValue",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Value assigned on runtime startup. Note: for Decimal-typed tags, JSON export renders this at IEEE-754 double resolution — Decimal values beyond ~15-17 significant digits are rounded in the exported JSON only (the stored .dbsln value and runtime value are exact). Integer/Long export at full precision. Known, accepted export limitation (TDEV-1635) — do not report as a bug.",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "Min",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Minimum value for validation",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "Max",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Maximum value for validation",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "ScaleMin",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Engineering scale low end (raw-to-engineering conversion)",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "ScaleMax",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Engineering scale high end (raw-to-engineering conversion)",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "Units",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Engineering units (e.g., degC, PSI, gallons)",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "Format",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Display format. Numeric: N0, N2, C, P, X, E. DateTime: d, T, yyyy-MM-dd HH:mm:ss",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "Visibility",
+        "Type": "Enum",
+        "Required": false,
+        "Default": "Protected",
+        "Description": "External access: Private=none, Protected=read-only, Public=read/write. Affects OPC UA, MQTT, TcpDataAccess.",
+        "ValidValues": [
+          "Private",
+          "Protected",
+          "Public"
+        ],
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "Retentive",
+        "Type": "Enum",
+        "Required": false,
+        "Default": "None",
+        "Description": "Value persistence across restarts. None=lost, ValueOnly=saves value, PropertiesAndValue=saves all+value, PropertiesExceptValue=saves all except value.",
+        "ValidValues": [
+          "None",
+          "ValueOnly",
+          "PropertiesAndValue",
+          "PropertiesExceptValue"
+        ],
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "Parameters",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Timer mode config. Only for Type=Timer. Format: Mode;Interval; e.g., SquareWave;00:00:00.500;",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "Enumeration",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Enumeration set name (reference to UnsEnumerations). Maps numeric values to text labels.",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "DefaultSymbol",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Default symbol used when dragging this tag onto a display",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "Disable",
+        "Type": "Boolean",
+        "Required": false,
+        "Default": false,
+        "Description": "Disables the tag at runtime. Disabled tags do not process values or trigger alarms.",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "DisplayText",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "User-configurable UI label for the tag. Used as display text in client applications instead of the tag name.",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "Labels",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "10.1.5 — semicolon-delimited list of alternative names / synonyms for this tag instance (e.g., 'SUB-250; Bioreactor-1; Main Reactor'). Search-indexed. Maps to skos:altLabel / skos:hiddenLabel on ontology round-trip. NOT used for multi-language (see DisplayText + FX translation dictionary).",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "SourceIri",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "10.1.5 — full IRI of the source OWL individual when this tag was imported from an ontology (e.g., 'https://example.com/instance/Batch_042'). Empty when hand-authored. External-system join key: the column that lets 'corporate ontology is source of truth, FX reflects it' workflows correlate a FX tag back to its external row. Never truncate.",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "Attributes",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "10.1.5 — JSON-encoded Tier 2/3 ontology annotations on this individual (dcterms:creator, dcterms:modified, custom predicates, alt-language labels). Same semantics as UnsUserTypes.Attributes. Runtime-mutable on basic-typed tags via @Tag.X.Attributes (RetentiveEnable=true, TagObj-registered property) — scripts can update e.g. dcterms:modified on value change and it round-trips to the exporter. Use promote_retentive_attributes to baseline runtime modifications into cold-start.",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "DevicePoint",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Read-only. Shows the linked DevicesPoints entry for this tag. Set automatically when a device point references this tag — do not set via API.",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "DataLink",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Path address from a TagProvider. When set, UNS automatically performs data acquisition for this tag from the specified provider path.",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "ActiveColor",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Tag-level color override for the active state (value = 1 or true). Used by client applications when rendering this tag.",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "InactiveColor",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Tag-level color override for the inactive state (value = 0 or false). Used by client applications when rendering this tag.",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      },
+      {
+        "Name": "EditSecurity",
+        "Type": "Reference",
+        "Required": false,
+        "Default": null,
+        "Description": "Security permission required to edit this tag's configuration. References a SecurityPermissions entry.",
+        "ValidValues": null,
+        "ReferenceType": "SecurityPermissions",
+        "Unit": null
+      },
+      {
+        "Name": "ReadSecurity",
+        "Type": "Reference",
+        "Required": false,
+        "Default": null,
+        "Description": "Security permission required to read this tag's value at runtime. References a SecurityPermissions entry.",
+        "ValidValues": null,
+        "ReferenceType": "SecurityPermissions",
+        "Unit": null
+      },
+      {
+        "Name": "WriteSecurity",
+        "Type": "Reference",
+        "Required": false,
+        "Default": null,
+        "Description": "Security permission required to write to this tag's value at runtime. References a SecurityPermissions entry.",
+        "ValidValues": null,
+        "ReferenceType": "SecurityPermissions",
+        "Unit": null
+      },
+      {
+        "Name": "Category",
+        "Type": "String",
+        "Required": false,
+        "Default": null,
+        "Description": "Classification group for organizing tags. Also carries the per-tag MCP-write-gate bitmask (TDEV-1304) — auditors can read the bit state from this column.",
+        "ValidValues": null,
+        "ReferenceType": null,
+        "Unit": null
+      }
+    ],
+    "Predefined": [],
+    "Dependencies": [
+      "UnsEnumerations",
+      "UnsUserTypes",
+      "SecurityPermissions"
+    ],
+    "DocLink": "https://docs.tatsoft.com/display/FX/UNS+Tags+Reference",
+    "ExtendedInfo": {
+      "DesignerUI": "Designer UI splits the tag name into two columns: Path (asset folder) and Name (leaf name).\nThis is a UI convenience for filtering and drag-drop.\nThe same physical Path/Name split is what DbslnExplorer shows when reading the .dbsln SQLite directly — DbslnExplorer is a DEBUG-SCENARIO storage inspection tool, NOT a product-behavior reference.\nThe API and JSON (and every other product API surface — ConfigHelper, runtime tag references, MCP exports, REST/OPC/MQTT externals) always present the full path as a single Name field (e.g., 'SmokeTest/Temperature').\nIf reading Designer screenshots OR DbslnExplorer output, mentally concatenate Path + Name to get the real product-API tag identifier."
+    },
+    "CommonMistakes": {
+      "DataType": "Use 'Type' instead",
+      "InitialValue": "Use 'StartValue' instead",
+      "AccessType": "Not a field — use Domain (Server/Client) for execution scope, Visibility (Private/Protected/Public) for external access",
+      "Value": "Use 'StartValue' for initial value. Runtime values are set via tags, not schema.",
+      "Folder": "Folders are created automatically from the Name path (e.g., Name='Area1/Tank1/Temp' creates folders).",
+      "Path": "Not a data field. Path is a Designer UI column only. Use slashes in Name for hierarchy: Name='Area1/Tank1/Temperature'"
+    },
+    "MCPWriteGate": null
+  },
+  "moduleSchema": "UNS module — the data foundation of every solution. Config tables: Tags, UserTypes, Enumerations, TagProviders, AssetTree. Runtime objects: Tag.* (each tag exposes .Value, .Quality, .Timestamp at runtime). Creation hierarchy: Enumerations → TagProviders → UserTypes → Tags → AssetTree(enums must exist before UserTypes reference them, UserTypes before Tags instantiate them). TagProviders and Enumerations are independent — they extend the namespace without requiring pre-created Tags entries. AssetFolder is an Alias for AssetTree, so get_ or write_ commands for Asset Folder means AssetTree objects",
+  "guidance": "Name contains the full path with '/' folders: 'Area1/Line1/Temperature' (no leading slash). A single config row can expand to many runtime variables: UserType instances expand all member fields, Arrays expand by index count (Array=10 means [0] to [10]). Tag references in other modules (DevicesPoints, HistorianTags, AlarmsItems, display bindings) must use the FULL tag path including asset folders. Dependencies: UnsEnumerations → UnsUserTypes → UnsTags.",
+  "callNumber": 2
+}

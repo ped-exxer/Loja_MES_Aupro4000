@@ -1,0 +1,2931 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <DocumentInfo>
+    <Created>2026-12-05T12:25:54.7074411Z</Created>
+    <ExportSetting>WithDefaults</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>STEP 7 Professional</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>STEP 7 Safety</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <OptionPackage>
+        <DisplayName>Tech WebApplication</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>WinCC Basic/Comfort/Advanced</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>WinCC Unified</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+  <SW.Blocks.FB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor>Bancada</HeaderAuthor>
+      <HeaderFamily>PM5340</HeaderFamily>
+      <HeaderName />
+      <HeaderVersion>0.1</HeaderVersion>
+      <Interface>
+        <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+          <Section Name="Input">
+            <Member Name="Habilita" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">TRUE = lê o medidor; FALSE = fecha a conexão</MultiLanguageText>
+              </Comment>
+              <StartValue>TRUE</StartValue>
+            </Member>
+            <Member Name="Periodo_ms" Datatype="DInt" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">intervalo entre ciclos de leitura, em ms</MultiLanguageText>
+              </Comment>
+              <StartValue>1000</StartValue>
+            </Member>
+            <Member Name="Interface_HW" Datatype="HW_ANY" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">ID de hardware da porta PROFINET da CPU ("Local~PROFINET_interface_1"; conferir em Constantes do sistema)</MultiLanguageText>
+              </Comment>
+              <StartValue>64</StartValue>
+            </Member>
+            <Member Name="ID_Conexao" Datatype="CONN_OUC" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">ID da conexão TCP; único na CPU (não repetir em outro MB_CLIENT/TSEND_C)</MultiLanguageText>
+              </Comment>
+              <StartValue>1</StartValue>
+            </Member>
+            <Member Name="IP_Medidor" Datatype="Array[1..4] of Byte" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">10.0.100.22</MultiLanguageText>
+              </Comment>
+              <Subelement Path="1">
+                <StartValue>16#000A</StartValue>
+              </Subelement>
+              <Subelement Path="2">
+                <StartValue>16#0000</StartValue>
+              </Subelement>
+              <Subelement Path="3">
+                <StartValue>16#0064</StartValue>
+              </Subelement>
+              <Subelement Path="4">
+                <StartValue>16#0016</StartValue>
+              </Subelement>
+            </Member>
+            <Member Name="Porta" Datatype="UInt" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">porta Modbus TCP do medidor</MultiLanguageText>
+              </Comment>
+              <StartValue>502</StartValue>
+            </Member>
+          </Section>
+          <Section Name="Output">
+            <Member Name="I1_A" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">corrente fase A (reg. 3000) [A]</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="I_Med_A" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">corrente média (reg. 3010) [A]</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="V_AN_V" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">tensão fase A-neutro (reg. 3028) [V]</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="V_LN_Med_V" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">tensão fase-neutro média (reg. 3036) [V]</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="V_LL_Med_V" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">tensão fase-fase média (reg. 3026) [V] (0 em ligação monofásica F-N)</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="P_kW" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">potência ativa total (reg. 3060) [kW]</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Q_kVAR" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">potência reativa total (reg. 3068) [kVAR]</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="S_kVA" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">potência aparente total (reg. 3076) [kVA]</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="FP" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">fator de potência total já decodificado (reg. 3084), -1..+1</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="FP_Capacitivo" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">TRUE = FP adiantado (carga capacitiva)</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Freq_Hz" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">frequência (reg. 3110) [Hz]</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Energia_kWh" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">energia ativa entregue (reg. 2700) [kWh]</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Comunicacao_OK" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">TRUE = último ciclo de leitura completo sem erro</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Erro" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">TRUE = último ciclo terminou com erro (os valores ficam com a última leitura boa)</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Status" Datatype="Word" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">STATUS do MB_CLIENT no último erro (16#0000 = OK; 16#FFFF = tempo esgotado no FB)</MultiLanguageText>
+              </Comment>
+            </Member>
+          </Section>
+          <Section Name="InOut" />
+          <Section Name="Static">
+            <Member Name="ClienteModbus" Datatype="MB_CLIENT" Version="6.0" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">instância múltipla do MB_CLIENT</MultiLanguageText>
+              </Comment>
+              <Sections>
+                <Section Name="Input">
+                  <Member Name="REQ" Datatype="Bool" />
+                  <Member Name="DISCONNECT" Datatype="Bool" />
+                  <Member Name="MB_MODE" Datatype="USInt" />
+                  <Member Name="MB_DATA_ADDR" Datatype="UDInt" />
+                  <Member Name="MB_DATA_LEN" Datatype="UInt" />
+                  <Member Name="RD_MB_DATA_ADDR" Datatype="UInt" />
+                  <Member Name="RD_MB_DATA_LEN" Datatype="UInt" />
+                  <Member Name="WR_MB_DATA_ADDR" Datatype="UInt" />
+                  <Member Name="WR_MB_DATA_LEN" Datatype="UInt" />
+                </Section>
+                <Section Name="Output">
+                  <Member Name="DONE" Datatype="Bool" />
+                  <Member Name="BUSY" Datatype="Bool" />
+                  <Member Name="ERROR" Datatype="Bool" />
+                  <Member Name="STATUS" Datatype="Word" />
+                </Section>
+                <Section Name="InOut">
+                  <Member Name="MB_DATA_PTR" Datatype="Variant" />
+                  <Member Name="CONNECT" Datatype="Variant" />
+                  <Member Name="RD_MB_DATA_PTR" Datatype="Variant" />
+                  <Member Name="WR_MB_DATA_PTR" Datatype="Variant" />
+                </Section>
+                <Section Name="Static">
+                  <Member Name="TCON" Datatype="TCON" Version="4.0">
+                    <Sections>
+                      <Section Name="Input">
+                        <Member Name="REQ" Datatype="Bool" />
+                        <Member Name="ID" Datatype="CONN_OUC" />
+                      </Section>
+                      <Section Name="Output">
+                        <Member Name="DONE" Datatype="Bool" />
+                        <Member Name="BUSY" Datatype="Bool" />
+                        <Member Name="ERROR" Datatype="Bool" />
+                        <Member Name="STATUS" Datatype="Word" />
+                      </Section>
+                      <Section Name="InOut">
+                        <Member Name="CONNECT" Datatype="Variant" />
+                      </Section>
+                      <Section Name="Static" />
+                    </Sections>
+                  </Member>
+                  <Member Name="TDISCON" Datatype="TDISCON" Version="2.1">
+                    <Sections>
+                      <Section Name="Input">
+                        <Member Name="REQ" Datatype="Bool" />
+                        <Member Name="ID" Datatype="CONN_OUC" />
+                      </Section>
+                      <Section Name="Output">
+                        <Member Name="DONE" Datatype="Bool" />
+                        <Member Name="BUSY" Datatype="Bool" />
+                        <Member Name="ERROR" Datatype="Bool" />
+                        <Member Name="STATUS" Datatype="Word" />
+                      </Section>
+                      <Section Name="InOut" />
+                      <Section Name="Static" />
+                    </Sections>
+                  </Member>
+                  <Member Name="TSEND" Datatype="TSEND" Version="4.0">
+                    <Sections>
+                      <Section Name="Input">
+                        <Member Name="REQ" Datatype="Bool" />
+                        <Member Name="ID" Datatype="CONN_OUC" />
+                        <Member Name="LEN" Datatype="UDInt" />
+                      </Section>
+                      <Section Name="Output">
+                        <Member Name="DONE" Datatype="Bool" />
+                        <Member Name="BUSY" Datatype="Bool" />
+                        <Member Name="ERROR" Datatype="Bool" />
+                        <Member Name="STATUS" Datatype="Word" />
+                      </Section>
+                      <Section Name="InOut">
+                        <Member Name="DATA" Datatype="Variant" />
+                        <Member Name="ADDR" Datatype="Variant" />
+                      </Section>
+                      <Section Name="Static" />
+                    </Sections>
+                  </Member>
+                  <Member Name="TRECEIVE" Datatype="TRCV" Version="4.0">
+                    <Sections>
+                      <Section Name="Input">
+                        <Member Name="EN_R" Datatype="Bool" />
+                        <Member Name="ID" Datatype="CONN_OUC" />
+                        <Member Name="LEN" Datatype="UDInt" />
+                        <Member Name="ADHOC" Datatype="Bool" />
+                      </Section>
+                      <Section Name="Output">
+                        <Member Name="NDR" Datatype="Bool" />
+                        <Member Name="BUSY" Datatype="Bool" />
+                        <Member Name="ERROR" Datatype="Bool" />
+                        <Member Name="STATUS" Datatype="Word" />
+                        <Member Name="RCVD_LEN" Datatype="UDInt" />
+                      </Section>
+                      <Section Name="InOut">
+                        <Member Name="DATA" Datatype="Variant" />
+                        <Member Name="ADDR" Datatype="Variant" />
+                      </Section>
+                      <Section Name="Static" />
+                    </Sections>
+                  </Member>
+                  <Member Name="TRESET" Datatype="T_RESET" Version="1.2">
+                    <Sections>
+                      <Section Name="Input">
+                        <Member Name="REQ" Datatype="Bool" />
+                        <Member Name="ID" Datatype="CONN_OUC" />
+                      </Section>
+                      <Section Name="Output">
+                        <Member Name="DONE" Datatype="Bool" />
+                        <Member Name="BUSY" Datatype="Bool" />
+                        <Member Name="ERROR" Datatype="Bool" />
+                        <Member Name="STATUS" Datatype="Word" />
+                      </Section>
+                      <Section Name="InOut" />
+                      <Section Name="Static" />
+                    </Sections>
+                  </Member>
+                  <Member Name="TDIAG" Datatype="T_DIAG" Version="1.2">
+                    <Sections>
+                      <Section Name="Input">
+                        <Member Name="REQ" Datatype="Bool" />
+                        <Member Name="ID" Datatype="CONN_OUC" />
+                      </Section>
+                      <Section Name="Output">
+                        <Member Name="DONE" Datatype="Bool" />
+                        <Member Name="BUSY" Datatype="Bool" />
+                        <Member Name="ERROR" Datatype="Bool" />
+                        <Member Name="STATUS" Datatype="Word" />
+                      </Section>
+                      <Section Name="InOut">
+                        <Member Name="RESULT" Datatype="Variant" />
+                      </Section>
+                      <Section Name="Static" />
+                    </Sections>
+                  </Member>
+                  <Member Name="TDIAG_Status" Datatype="TDiag_Status" Version="1.0">
+                    <Sections>
+                      <Section Name="None">
+                        <Member Name="InterfaceId" Datatype="HW_ANY" />
+                        <Member Name="ID" Datatype="CONN_OUC" />
+                        <Member Name="ConnectionType" Datatype="Byte" />
+                        <Member Name="ActiveEstablished" Datatype="Bool" />
+                        <Member Name="State" Datatype="Byte" />
+                        <Member Name="Kind" Datatype="Byte" />
+                        <Member Name="SentBytes" Datatype="UDInt" />
+                        <Member Name="ReceivedBytes" Datatype="UDInt" />
+                      </Section>
+                    </Sections>
+                  </Member>
+                  <Member Name="Blocked_Proc_Timeout" Datatype="Real" />
+                  <Member Name="Rcv_Timeout" Datatype="Real" />
+                  <Member Name="MB_Unit_ID" Datatype="Byte" />
+                  <Member Name="MB_Transaction_ID" Datatype="Word" />
+                  <Member Name="RD_MB_DATA_PTR_Length" Datatype="UDInt" />
+                  <Member Name="WR_MB_DATA_PTR_Length" Datatype="UDInt" />
+                  <Member Name="MB_State" Datatype="Word" />
+                  <Member Name="SAVED_MB_DATA_ADDR" Datatype="UDInt" />
+                  <Member Name="SAVED_DATA_LEN" Datatype="UInt" />
+                  <Member Name="SAVED_MB_MODE" Datatype="USInt" />
+                  <Member Name="Connection_ID" Datatype="Word" />
+                  <Member Name="Retries" Datatype="Word" />
+                  <Member Name="TEMP_DATA" Datatype="Array[1..263] of Byte" />
+                  <Member Name="rcv_timer" Datatype="TON_TIME" Version="1.0">
+                    <Sections>
+                      <Section Name="None">
+                        <Member Name="PT" Datatype="Time" />
+                        <Member Name="ET" Datatype="Time" />
+                        <Member Name="IN" Datatype="Bool" />
+                        <Member Name="Q" Datatype="Bool" />
+                      </Section>
+                    </Sections>
+                  </Member>
+                  <Member Name="wd_timer" Datatype="TON_TIME" Version="1.0">
+                    <Sections>
+                      <Section Name="None">
+                        <Member Name="PT" Datatype="Time" />
+                        <Member Name="ET" Datatype="Time" />
+                        <Member Name="IN" Datatype="Bool" />
+                        <Member Name="Q" Datatype="Bool" />
+                      </Section>
+                    </Sections>
+                  </Member>
+                  <Member Name="Connected" Datatype="Bool" />
+                  <Member Name="Active" Datatype="Bool" />
+                  <Member Name="BytesReceived" Datatype="UDInt" />
+                  <Member Name="Func_Code_23_saved" Datatype="Struct">
+                    <Member Name="mb_data_addr_read" Datatype="Word" />
+                    <Member Name="mb_data_len_read" Datatype="Word" />
+                    <Member Name="mb_data_addr_write" Datatype="Word" />
+                    <Member Name="mb_data_len_write" Datatype="Word" />
+                  </Member>
+                </Section>
+              </Sections>
+            </Member>
+            <Member Name="Conexao" Datatype="TCON_IP_v4" Version="1.0" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">parâmetros da conexão TCP (usado em CONNECT)</MultiLanguageText>
+              </Comment>
+              <Sections>
+                <Section Name="None">
+                  <Member Name="InterfaceId" Datatype="HW_ANY" />
+                  <Member Name="ID" Datatype="CONN_OUC" />
+                  <Member Name="ConnectionType" Datatype="Byte" />
+                  <Member Name="ActiveEstablished" Datatype="Bool" />
+                  <Member Name="RemoteAddress" Datatype="IP_V4" Version="1.0">
+                    <Sections>
+                      <Section Name="None">
+                        <Member Name="ADDR" Datatype="Array[1..4] of Byte" />
+                      </Section>
+                    </Sections>
+                  </Member>
+                  <Member Name="RemotePort" Datatype="UInt" />
+                  <Member Name="LocalPort" Datatype="UInt" />
+                </Section>
+              </Sections>
+            </Member>
+            <Member Name="Buffer" Datatype="Array[0..99] of Word" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">área de recepção (MB_DATA_PTR)</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="TempoCiclo" Datatype="TON_TIME" Version="1.0" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">espera entre ciclos de leitura</MultiLanguageText>
+              </Comment>
+              <Sections>
+                <Section Name="None">
+                  <Member Name="PT" Datatype="Time" />
+                  <Member Name="ET" Datatype="Time" />
+                  <Member Name="IN" Datatype="Bool" />
+                  <Member Name="Q" Datatype="Bool" />
+                </Section>
+              </Sections>
+            </Member>
+            <Member Name="Watchdog" Datatype="TON_TIME" Version="1.0" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">limite de tempo de cada passo</MultiLanguageText>
+              </Comment>
+              <Sections>
+                <Section Name="None">
+                  <Member Name="PT" Datatype="Time" />
+                  <Member Name="ET" Datatype="Time" />
+                  <Member Name="IN" Datatype="Bool" />
+                  <Member Name="Q" Datatype="Bool" />
+                </Section>
+              </Sections>
+            </Member>
+            <Member Name="Passo" Datatype="Int" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">passo atual da máquina de estados</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="PassoAnterior" Datatype="Int" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">para reiniciar o watchdog quando o passo muda</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Req" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">REQ do MB_CLIENT</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Desconectar" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">DISCONNECT do MB_CLIENT</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Endereco" Datatype="UDInt" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">MB_DATA_ADDR do pedido atual</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Quantidade" Datatype="UInt" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">MB_DATA_LEN do pedido atual</MultiLanguageText>
+              </Comment>
+            </Member>
+          </Section>
+          <Section Name="Temp">
+            <Member Name="RegistroFP" Datatype="Real">
+              <Comment>
+                <MultiLanguageText Lang="en-US">FP ainda codificado (4Q FP PF)</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Ok" Datatype="Bool">
+              <Comment>
+                <MultiLanguageText Lang="en-US">retorno "Valido" da conversão (não usado nas saídas) Passos da máquina de estados (nos CASE usam-se os números 0/10/20/30, iguais a estes)</MultiLanguageText>
+              </Comment>
+            </Member>
+          </Section>
+          <Section Name="Constant">
+            <Member Name="PASSO_ESPERA" Datatype="Int" Accessibility="Public">
+              <StartValue>0</StartValue>
+            </Member>
+            <Member Name="PASSO_MEDIDAS" Datatype="Int" Accessibility="Public">
+              <StartValue>10</StartValue>
+            </Member>
+            <Member Name="PASSO_FREQUENCIA" Datatype="Int" Accessibility="Public">
+              <StartValue>20</StartValue>
+            </Member>
+            <Member Name="PASSO_ENERGIA" Datatype="Int" Accessibility="Public">
+              <Comment>
+                <MultiLanguageText Lang="en-US">Endereços (MB_MODE 0: 40000 + registrador Schneider) e quantidades</MultiLanguageText>
+              </Comment>
+              <StartValue>30</StartValue>
+            </Member>
+            <Member Name="ADDR_MEDIDAS" Datatype="UDInt" Accessibility="Public">
+              <Comment>
+                <MultiLanguageText Lang="en-US">reg. 3000</MultiLanguageText>
+              </Comment>
+              <StartValue>43000</StartValue>
+            </Member>
+            <Member Name="LEN_MEDIDAS" Datatype="UInt" Accessibility="Public">
+              <Comment>
+                <MultiLanguageText Lang="en-US">3000..3093</MultiLanguageText>
+              </Comment>
+              <StartValue>94</StartValue>
+            </Member>
+            <Member Name="ADDR_FREQUENCIA" Datatype="UDInt" Accessibility="Public">
+              <Comment>
+                <MultiLanguageText Lang="en-US">reg. 3110</MultiLanguageText>
+              </Comment>
+              <StartValue>43110</StartValue>
+            </Member>
+            <Member Name="LEN_FREQUENCIA" Datatype="UInt" Accessibility="Public">
+              <Comment>
+                <MultiLanguageText Lang="en-US">3110..3111</MultiLanguageText>
+              </Comment>
+              <StartValue>2</StartValue>
+            </Member>
+            <Member Name="ADDR_ENERGIA" Datatype="UDInt" Accessibility="Public">
+              <Comment>
+                <MultiLanguageText Lang="en-US">reg. 2700</MultiLanguageText>
+              </Comment>
+              <StartValue>42700</StartValue>
+            </Member>
+            <Member Name="LEN_ENERGIA" Datatype="UInt" Accessibility="Public">
+              <Comment>
+                <MultiLanguageText Lang="en-US">2700..2701</MultiLanguageText>
+              </Comment>
+              <StartValue>2</StartValue>
+            </Member>
+            <Member Name="TEMPO_LIMITE" Datatype="Time" Accessibility="Public">
+              <Comment>
+                <MultiLanguageText Lang="en-US">se um passo demorar mais que isto, gera erro</MultiLanguageText>
+              </Comment>
+              <StartValue>T#10S</StartValue>
+            </Member>
+            <Member Name="STATUS_TEMPO_ESGOTADO" Datatype="Word" Accessibility="Public">
+              <StartValue>16#FFFF</StartValue>
+            </Member>
+          </Section>
+        </Sections>
+      </Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <IsRetainMemResEnabled>false</IsRetainMemResEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <MemoryReserve>100</MemoryReserve>
+      <Name>FB_PM5340_MODBUS</Name>
+      <Namespace />
+      <Number>2</Number>
+      <ProgrammingLanguage>SCL</ProgrammingLanguage>
+      <SetENOAutomatically>false</SetENOAutomatically>
+      <UDABlockProperties />
+      <UDAEnableTagReadback>false</UDAEnableTagReadback>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment">
+        <ObjectList>
+          <MultilingualTextItem ID="2" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text> Lê o medidor em 3 pedidos Modbus (função 03, holding registers), um de cada vez:
+   Passo 10: registradores 3000..3093 (94 regs) - correntes, tensões, potências, FP
+   Passo 20: registradores 3110..3111 (2 regs)  - frequência
+   Passo 30: registradores 2700..2701 (2 regs)  - energia ativa entregue (kWh, FLOAT32)
+ Entre um ciclo de leitura e o próximo espera Periodo_ms (passo 0).
+
+ Endereçamento (MB_MODE = 0): MB_DATA_ADDR = 40000 + número do registrador Schneider.
+   A lista Schneider numera os registradores a partir de 1; o endereço Modbus que vai no
+   telegrama é N - 1. No MB_CLIENT, 40001 corresponde ao endereço 0, logo
+   40000 + 3000 = 43000 -> endereço 2999 no telegrama -> registrador Schneider 3000.
+   (Equivalente: MB_MODE = 103 com MB_DATA_ADDR = 2999.)</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+      <SW.Blocks.CompileUnit ID="3" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource>
+            <StructuredText xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/StructuredText/v4">
+              <LineComment Inserted="false" NoClosingBracket="false" UId="21">
+                <Text UId="22"> ---------------------------------------------------------------------------------</Text>
+              </LineComment>
+              <NewLine Num="1" UId="23" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="24">
+                <Text UId="25"> 1) Parâmetros fixos da conexão e do MB_CLIENT</Text>
+              </LineComment>
+              <NewLine Num="1" UId="26" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="27">
+                <Text UId="28">    (só são alterados com o bloco parado, para não mexer numa conexão em uso)</Text>
+              </LineComment>
+              <NewLine Num="1" UId="29" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="30">
+                <Text UId="31"> ---------------------------------------------------------------------------------</Text>
+              </LineComment>
+              <NewLine Num="1" UId="32" />
+              <Token Text="IF" UId="33" />
+              <Blank Num="1" UId="34" />
+              <Access Scope="LocalVariable" UId="35">
+                <Symbol UId="36">
+                  <Component Name="Passo" UId="37" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="38" />
+              <Token Text="=" UId="39" />
+              <Blank Num="1" UId="40" />
+              <Access Scope="LocalConstant" UId="41">
+                <Constant Name="PASSO_ESPERA" UId="42" />
+              </Access>
+              <Blank Num="1" UId="45" />
+              <Token Text="AND" UId="46" />
+              <Blank Num="1" UId="47" />
+              <Token Text="NOT" UId="48" />
+              <Blank Num="1" UId="49" />
+              <Access Scope="LocalVariable" UId="50">
+                <Symbol UId="51">
+                  <Component Name="ClienteModbus" UId="52" />
+                  <Token Text="." UId="53" />
+                  <Component Name="BUSY" UId="54" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="55" />
+              <Token Text="THEN" UId="56" />
+              <NewLine Num="1" UId="57" />
+              <Blank Num="4" UId="58" />
+              <Access Scope="LocalVariable" UId="59">
+                <Symbol UId="60">
+                  <Component Name="Conexao" UId="61" />
+                  <Token Text="." UId="62" />
+                  <Component Name="InterfaceId" UId="63" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="64" />
+              <Token Text=":=" UId="65" />
+              <Blank Num="1" UId="66" />
+              <Access Scope="LocalVariable" UId="67">
+                <Symbol UId="68">
+                  <Component Name="Interface_HW" UId="69" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="70" />
+              <NewLine Num="1" UId="71" />
+              <Blank Num="4" UId="72" />
+              <Access Scope="LocalVariable" UId="73">
+                <Symbol UId="74">
+                  <Component Name="Conexao" UId="75" />
+                  <Token Text="." UId="76" />
+                  <Component Name="ID" UId="77" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="78" />
+              <Token Text=":=" UId="79" />
+              <Blank Num="1" UId="80" />
+              <Access Scope="LocalVariable" UId="81">
+                <Symbol UId="82">
+                  <Component Name="ID_Conexao" UId="83" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="84" />
+              <NewLine Num="1" UId="85" />
+              <Blank Num="4" UId="86" />
+              <Access Scope="LocalVariable" UId="87">
+                <Symbol UId="88">
+                  <Component Name="Conexao" UId="89" />
+                  <Token Text="." UId="90" />
+                  <Component Name="ConnectionType" UId="91" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="92" />
+              <Token Text=":=" UId="93" />
+              <Blank Num="1" UId="94" />
+              <Access Scope="LiteralConstant" UId="95">
+                <Constant UId="96">
+                  <ConstantValue UId="98">16#0B</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="99" />
+              <Blank Num="7" UId="100" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="101">
+                <Text UId="102"> 16#0B = TCP</Text>
+              </LineComment>
+              <NewLine Num="1" UId="103" />
+              <Blank Num="4" UId="104" />
+              <Access Scope="LocalVariable" UId="105">
+                <Symbol UId="106">
+                  <Component Name="Conexao" UId="107" />
+                  <Token Text="." UId="108" />
+                  <Component Name="ActiveEstablished" UId="109" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="110" />
+              <Token Text=":=" UId="111" />
+              <Blank Num="1" UId="112" />
+              <Access Scope="LiteralConstant" UId="113">
+                <Constant UId="114">
+                  <ConstantValue UId="116">TRUE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="117" />
+              <Blank Num="5" UId="118" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="119">
+                <Text UId="120"> o CLP é quem abre a conexão (cliente)</Text>
+              </LineComment>
+              <NewLine Num="1" UId="121" />
+              <Blank Num="4" UId="122" />
+              <Access Scope="LocalVariable" UId="123">
+                <Symbol UId="124">
+                  <Component Name="Conexao" UId="125" />
+                  <Token Text="." UId="126" />
+                  <Component Name="RemoteAddress" UId="127" />
+                  <Token Text="." UId="128" />
+                  <Component Name="ADDR" UId="129" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="130" />
+              <Token Text=":=" UId="131" />
+              <Blank Num="1" UId="132" />
+              <Access Scope="LocalVariable" UId="133">
+                <Symbol UId="134">
+                  <Component Name="IP_Medidor" UId="135" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="136" />
+              <NewLine Num="1" UId="137" />
+              <Blank Num="4" UId="138" />
+              <Access Scope="LocalVariable" UId="139">
+                <Symbol UId="140">
+                  <Component Name="Conexao" UId="141" />
+                  <Token Text="." UId="142" />
+                  <Component Name="RemotePort" UId="143" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="144" />
+              <Token Text=":=" UId="145" />
+              <Blank Num="1" UId="146" />
+              <Access Scope="LocalVariable" UId="147">
+                <Symbol UId="148">
+                  <Component Name="Porta" UId="149" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="150" />
+              <NewLine Num="1" UId="151" />
+              <Blank Num="4" UId="152" />
+              <Access Scope="LocalVariable" UId="153">
+                <Symbol UId="154">
+                  <Component Name="Conexao" UId="155" />
+                  <Token Text="." UId="156" />
+                  <Component Name="LocalPort" UId="157" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="158" />
+              <Token Text=":=" UId="159" />
+              <Blank Num="1" UId="160" />
+              <Access Scope="LiteralConstant" UId="161">
+                <Constant UId="162">
+                  <ConstantValue UId="164">0</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="165" />
+              <Blank Num="16" UId="166" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="167">
+                <Text UId="168"> porta local livre, escolhida pela CPU</Text>
+              </LineComment>
+              <NewLine Num="2" UId="169" />
+              <Blank Num="4" UId="170" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="171">
+                <Text UId="172"> Unit ID 255: endereço fixo do PM5340 ligado direto na Ethernet (não muda)</Text>
+              </LineComment>
+              <NewLine Num="1" UId="173" />
+              <Blank Num="4" UId="174" />
+              <Access Scope="LocalVariable" UId="175">
+                <Symbol UId="176">
+                  <Component Name="ClienteModbus" UId="177" />
+                  <Token Text="." UId="178" />
+                  <Component Name="MB_Unit_ID" UId="179" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="180" />
+              <Token Text=":=" UId="181" />
+              <Blank Num="1" UId="182" />
+              <Access Scope="LiteralConstant" UId="183">
+                <Constant UId="184">
+                  <ConstantValue UId="186">16#FF</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="187" />
+              <NewLine Num="1" UId="188" />
+              <Blank Num="4" UId="189" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="190">
+                <Text UId="191"> Tempo de espera da resposta, em segundos (padrão do MB_CLIENT = 2.0)</Text>
+              </LineComment>
+              <NewLine Num="1" UId="192" />
+              <Blank Num="4" UId="193" />
+              <Access Scope="LocalVariable" UId="194">
+                <Symbol UId="195">
+                  <Component Name="ClienteModbus" UId="196" />
+                  <Token Text="." UId="197" />
+                  <Component Name="Rcv_Timeout" UId="198" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="199" />
+              <Token Text=":=" UId="200" />
+              <Blank Num="1" UId="201" />
+              <Access Scope="LiteralConstant" UId="202">
+                <Constant UId="203">
+                  <ConstantValue UId="205">2.0</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="206" />
+              <NewLine Num="1" UId="207" />
+              <Token Text="END_IF" UId="208" />
+              <Token Text=";" UId="209" />
+              <NewLine Num="2" UId="210" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="211">
+                <Text UId="212"> ---------------------------------------------------------------------------------</Text>
+              </LineComment>
+              <NewLine Num="1" UId="213" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="214">
+                <Text UId="215"> 2) Habilitação e temporizadores</Text>
+              </LineComment>
+              <NewLine Num="1" UId="216" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="217">
+                <Text UId="218"> ---------------------------------------------------------------------------------</Text>
+              </LineComment>
+              <NewLine Num="1" UId="219" />
+              <Token Text="IF" UId="220" />
+              <Blank Num="1" UId="221" />
+              <Token Text="NOT" UId="222" />
+              <Blank Num="1" UId="223" />
+              <Access Scope="LocalVariable" UId="224">
+                <Symbol UId="225">
+                  <Component Name="Habilita" UId="226" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="227" />
+              <Token Text="THEN" UId="228" />
+              <NewLine Num="1" UId="229" />
+              <Blank Num="4" UId="230" />
+              <Access Scope="LocalVariable" UId="231">
+                <Symbol UId="232">
+                  <Component Name="Passo" UId="233" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="234" />
+              <Token Text=":=" UId="235" />
+              <Blank Num="1" UId="236" />
+              <Access Scope="LocalConstant" UId="237">
+                <Constant Name="PASSO_ESPERA" UId="238" />
+              </Access>
+              <Token Text=";" UId="241" />
+              <NewLine Num="1" UId="242" />
+              <Blank Num="4" UId="243" />
+              <Access Scope="LocalVariable" UId="244">
+                <Symbol UId="245">
+                  <Component Name="Comunicacao_OK" UId="246" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="247" />
+              <Token Text=":=" UId="248" />
+              <Blank Num="1" UId="249" />
+              <Access Scope="LiteralConstant" UId="250">
+                <Constant UId="251">
+                  <ConstantValue UId="253">FALSE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="254" />
+              <NewLine Num="1" UId="255" />
+              <Token Text="END_IF" UId="256" />
+              <Token Text=";" UId="257" />
+              <NewLine Num="1" UId="258" />
+              <Access Scope="LocalVariable" UId="259">
+                <Symbol UId="260">
+                  <Component Name="Desconectar" UId="261" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="262" />
+              <Token Text=":=" UId="263" />
+              <Blank Num="1" UId="264" />
+              <Token Text="NOT" UId="265" />
+              <Blank Num="1" UId="266" />
+              <Access Scope="LocalVariable" UId="267">
+                <Symbol UId="268">
+                  <Component Name="Habilita" UId="269" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="270" />
+              <NewLine Num="2" UId="271" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="272">
+                <Text UId="273"> Espera entre ciclos: conta só no passo 0</Text>
+              </LineComment>
+              <NewLine Num="1" UId="274" />
+              <Access Scope="LocalVariable" UId="275">
+                <Symbol UId="276">
+                  <Component Name="TempoCiclo" UId="277" />
+                </Symbol>
+              </Access>
+              <Access Scope="Call" UId="278">
+                <Instruction UId="279">
+                  <Token Text="(" UId="280" />
+                  <Parameter Name="IN" UId="281">
+                    <Blank Num="1" UId="282" />
+                    <Token Text=":=" UId="283" />
+                    <Blank Num="1" UId="284" />
+                    <Access Scope="LocalVariable" UId="285">
+                      <Symbol UId="286">
+                        <Component Name="Habilita" UId="287" />
+                      </Symbol>
+                    </Access>
+                    <Blank Num="1" UId="288" />
+                    <Token Text="AND" UId="289" />
+                    <Blank Num="1" UId="290" />
+                    <Token Text="(" UId="291" />
+                    <Access Scope="LocalVariable" UId="292">
+                      <Symbol UId="293">
+                        <Component Name="Passo" UId="294" />
+                      </Symbol>
+                    </Access>
+                    <Blank Num="1" UId="295" />
+                    <Token Text="=" UId="296" />
+                    <Blank Num="1" UId="297" />
+                    <Access Scope="LocalConstant" UId="298">
+                      <Constant Name="PASSO_ESPERA" UId="299" />
+                    </Access>
+                    <Token Text=")" UId="302" />
+                  </Parameter>
+                  <Token Text="," UId="303" />
+                  <NewLine Num="1" UId="304" />
+                  <Blank Num="12" UId="305" />
+                  <Parameter Name="PT" UId="306">
+                    <Blank Num="1" UId="307" />
+                    <Token Text=":=" UId="308" />
+                    <Blank Num="1" UId="309" />
+                    <Access Scope="Call" UId="310">
+                      <Instruction Name="DINT_TO_TIME" UId="311">
+                        <Token Text="(" UId="312" />
+                        <NamelessParameter UId="313">
+                          <Access Scope="LocalVariable" UId="314">
+                            <Symbol UId="315">
+                              <Component Name="Periodo_ms" UId="316" />
+                            </Symbol>
+                          </Access>
+                        </NamelessParameter>
+                        <Token Text=")" UId="318" />
+                      </Instruction>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="319" />
+                </Instruction>
+              </Access>
+              <Token Text=";" UId="320" />
+              <NewLine Num="2" UId="321" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="322">
+                <Text UId="323"> Watchdog: reinicia sempre que o passo muda (IN fica FALSE por um ciclo)</Text>
+              </LineComment>
+              <NewLine Num="1" UId="324" />
+              <Access Scope="LocalVariable" UId="325">
+                <Symbol UId="326">
+                  <Component Name="Watchdog" UId="327" />
+                </Symbol>
+              </Access>
+              <Access Scope="Call" UId="328">
+                <Instruction UId="329">
+                  <Token Text="(" UId="330" />
+                  <Parameter Name="IN" UId="331">
+                    <Blank Num="1" UId="332" />
+                    <Token Text=":=" UId="333" />
+                    <Blank Num="1" UId="334" />
+                    <Token Text="(" UId="335" />
+                    <Access Scope="LocalVariable" UId="336">
+                      <Symbol UId="337">
+                        <Component Name="Passo" UId="338" />
+                      </Symbol>
+                    </Access>
+                    <Blank Num="1" UId="339" />
+                    <Token Text="&lt;&gt;" UId="340" />
+                    <Blank Num="1" UId="341" />
+                    <Access Scope="LocalConstant" UId="342">
+                      <Constant Name="PASSO_ESPERA" UId="343" />
+                    </Access>
+                    <Token Text=")" UId="346" />
+                    <Blank Num="1" UId="347" />
+                    <Token Text="AND" UId="348" />
+                    <Blank Num="1" UId="349" />
+                    <Token Text="(" UId="350" />
+                    <Access Scope="LocalVariable" UId="351">
+                      <Symbol UId="352">
+                        <Component Name="Passo" UId="353" />
+                      </Symbol>
+                    </Access>
+                    <Blank Num="1" UId="354" />
+                    <Token Text="=" UId="355" />
+                    <Blank Num="1" UId="356" />
+                    <Access Scope="LocalVariable" UId="357">
+                      <Symbol UId="358">
+                        <Component Name="PassoAnterior" UId="359" />
+                      </Symbol>
+                    </Access>
+                    <Token Text=")" UId="360" />
+                  </Parameter>
+                  <Token Text="," UId="361" />
+                  <NewLine Num="1" UId="362" />
+                  <Blank Num="10" UId="363" />
+                  <Parameter Name="PT" UId="364">
+                    <Blank Num="1" UId="365" />
+                    <Token Text=":=" UId="366" />
+                    <Blank Num="1" UId="367" />
+                    <Access Scope="LocalConstant" UId="368">
+                      <Constant Name="TEMPO_LIMITE" UId="369" />
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="372" />
+                </Instruction>
+              </Access>
+              <Token Text=";" UId="373" />
+              <NewLine Num="1" UId="374" />
+              <Access Scope="LocalVariable" UId="375">
+                <Symbol UId="376">
+                  <Component Name="PassoAnterior" UId="377" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="378" />
+              <Token Text=":=" UId="379" />
+              <Blank Num="1" UId="380" />
+              <Access Scope="LocalVariable" UId="381">
+                <Symbol UId="382">
+                  <Component Name="Passo" UId="383" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="384" />
+              <NewLine Num="2" UId="385" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="386">
+                <Text UId="387"> ---------------------------------------------------------------------------------</Text>
+              </LineComment>
+              <NewLine Num="1" UId="388" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="389">
+                <Text UId="390"> 3) Monta o pedido do passo atual</Text>
+              </LineComment>
+              <NewLine Num="1" UId="391" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="392">
+                <Text UId="393"> ---------------------------------------------------------------------------------</Text>
+              </LineComment>
+              <NewLine Num="1" UId="394" />
+              <Token Text="CASE" UId="395" />
+              <Blank Num="1" UId="396" />
+              <Access Scope="LocalVariable" UId="397">
+                <Symbol UId="398">
+                  <Component Name="Passo" UId="399" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="400" />
+              <Token Text="OF" UId="401" />
+              <NewLine Num="1" UId="402" />
+              <Blank Num="4" UId="403" />
+              <Access Scope="LiteralConstant" UId="404">
+                <Constant UId="405">
+                  <ConstantValue UId="407">10</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=":" UId="408" />
+              <Blank Num="1" UId="409" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="410">
+                <Text UId="411"> PASSO_MEDIDAS</Text>
+              </LineComment>
+              <NewLine Num="1" UId="412" />
+              <Blank Num="8" UId="413" />
+              <Access Scope="LocalVariable" UId="414">
+                <Symbol UId="415">
+                  <Component Name="Endereco" UId="416" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="417" />
+              <Token Text=":=" UId="418" />
+              <Blank Num="1" UId="419" />
+              <Access Scope="LocalConstant" UId="420">
+                <Constant Name="ADDR_MEDIDAS" UId="421" />
+              </Access>
+              <Token Text=";" UId="424" />
+              <NewLine Num="1" UId="425" />
+              <Blank Num="8" UId="426" />
+              <Access Scope="LocalVariable" UId="427">
+                <Symbol UId="428">
+                  <Component Name="Quantidade" UId="429" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="430" />
+              <Token Text=":=" UId="431" />
+              <Blank Num="1" UId="432" />
+              <Access Scope="LocalConstant" UId="433">
+                <Constant Name="LEN_MEDIDAS" UId="434" />
+              </Access>
+              <Token Text=";" UId="437" />
+              <NewLine Num="1" UId="438" />
+              <Blank Num="8" UId="439" />
+              <Access Scope="LocalVariable" UId="440">
+                <Symbol UId="441">
+                  <Component Name="Req" UId="442" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="443" />
+              <Token Text=":=" UId="444" />
+              <Blank Num="1" UId="445" />
+              <Access Scope="LiteralConstant" UId="446">
+                <Constant UId="447">
+                  <ConstantValue UId="449">TRUE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="450" />
+              <NewLine Num="1" UId="451" />
+              <Blank Num="4" UId="452" />
+              <Access Scope="LiteralConstant" UId="453">
+                <Constant UId="454">
+                  <ConstantValue UId="456">20</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=":" UId="457" />
+              <Blank Num="1" UId="458" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="459">
+                <Text UId="460"> PASSO_FREQUENCIA</Text>
+              </LineComment>
+              <NewLine Num="1" UId="461" />
+              <Blank Num="8" UId="462" />
+              <Access Scope="LocalVariable" UId="463">
+                <Symbol UId="464">
+                  <Component Name="Endereco" UId="465" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="466" />
+              <Token Text=":=" UId="467" />
+              <Blank Num="1" UId="468" />
+              <Access Scope="LocalConstant" UId="469">
+                <Constant Name="ADDR_FREQUENCIA" UId="470" />
+              </Access>
+              <Token Text=";" UId="473" />
+              <NewLine Num="1" UId="474" />
+              <Blank Num="8" UId="475" />
+              <Access Scope="LocalVariable" UId="476">
+                <Symbol UId="477">
+                  <Component Name="Quantidade" UId="478" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="479" />
+              <Token Text=":=" UId="480" />
+              <Blank Num="1" UId="481" />
+              <Access Scope="LocalConstant" UId="482">
+                <Constant Name="LEN_FREQUENCIA" UId="483" />
+              </Access>
+              <Token Text=";" UId="486" />
+              <NewLine Num="1" UId="487" />
+              <Blank Num="8" UId="488" />
+              <Access Scope="LocalVariable" UId="489">
+                <Symbol UId="490">
+                  <Component Name="Req" UId="491" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="492" />
+              <Token Text=":=" UId="493" />
+              <Blank Num="1" UId="494" />
+              <Access Scope="LiteralConstant" UId="495">
+                <Constant UId="496">
+                  <ConstantValue UId="498">TRUE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="499" />
+              <NewLine Num="1" UId="500" />
+              <Blank Num="4" UId="501" />
+              <Access Scope="LiteralConstant" UId="502">
+                <Constant UId="503">
+                  <ConstantValue UId="505">30</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=":" UId="506" />
+              <Blank Num="1" UId="507" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="508">
+                <Text UId="509"> PASSO_ENERGIA</Text>
+              </LineComment>
+              <NewLine Num="1" UId="510" />
+              <Blank Num="8" UId="511" />
+              <Access Scope="LocalVariable" UId="512">
+                <Symbol UId="513">
+                  <Component Name="Endereco" UId="514" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="515" />
+              <Token Text=":=" UId="516" />
+              <Blank Num="1" UId="517" />
+              <Access Scope="LocalConstant" UId="518">
+                <Constant Name="ADDR_ENERGIA" UId="519" />
+              </Access>
+              <Token Text=";" UId="522" />
+              <NewLine Num="1" UId="523" />
+              <Blank Num="8" UId="524" />
+              <Access Scope="LocalVariable" UId="525">
+                <Symbol UId="526">
+                  <Component Name="Quantidade" UId="527" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="528" />
+              <Token Text=":=" UId="529" />
+              <Blank Num="1" UId="530" />
+              <Access Scope="LocalConstant" UId="531">
+                <Constant Name="LEN_ENERGIA" UId="532" />
+              </Access>
+              <Token Text=";" UId="535" />
+              <NewLine Num="1" UId="536" />
+              <Blank Num="8" UId="537" />
+              <Access Scope="LocalVariable" UId="538">
+                <Symbol UId="539">
+                  <Component Name="Req" UId="540" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="541" />
+              <Token Text=":=" UId="542" />
+              <Blank Num="1" UId="543" />
+              <Access Scope="LiteralConstant" UId="544">
+                <Constant UId="545">
+                  <ConstantValue UId="547">TRUE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="548" />
+              <NewLine Num="1" UId="549" />
+              <Blank Num="4" UId="550" />
+              <Token Text="ELSE" UId="551" />
+              <NewLine Num="1" UId="552" />
+              <Blank Num="8" UId="553" />
+              <Access Scope="LocalVariable" UId="554">
+                <Symbol UId="555">
+                  <Component Name="Req" UId="556" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="557" />
+              <Token Text=":=" UId="558" />
+              <Blank Num="1" UId="559" />
+              <Access Scope="LiteralConstant" UId="560">
+                <Constant UId="561">
+                  <ConstantValue UId="563">FALSE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="564" />
+              <NewLine Num="1" UId="565" />
+              <Token Text="END_CASE" UId="566" />
+              <Token Text=";" UId="567" />
+              <NewLine Num="2" UId="568" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="569">
+                <Text UId="570"> ---------------------------------------------------------------------------------</Text>
+              </LineComment>
+              <NewLine Num="1" UId="571" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="572">
+                <Text UId="573"> 4) Chamada do MB_CLIENT - deve ser chamado em TODO ciclo, sem condição</Text>
+              </LineComment>
+              <NewLine Num="1" UId="574" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="575">
+                <Text UId="576"> ---------------------------------------------------------------------------------</Text>
+              </LineComment>
+              <NewLine Num="1" UId="577" />
+              <Access Scope="LocalVariable" UId="578">
+                <Symbol UId="579">
+                  <Component Name="ClienteModbus" UId="580" />
+                </Symbol>
+              </Access>
+              <Access Scope="Call" UId="581">
+                <Instruction UId="582">
+                  <Token Text="(" UId="583" />
+                  <Parameter Name="REQ" UId="584">
+                    <Blank Num="1" UId="585" />
+                    <Token Text=":=" UId="586" />
+                    <Blank Num="1" UId="587" />
+                    <Access Scope="LocalVariable" UId="588">
+                      <Symbol UId="589">
+                        <Component Name="Req" UId="590" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="591" />
+                  <NewLine Num="1" UId="592" />
+                  <Blank Num="15" UId="593" />
+                  <Parameter Name="DISCONNECT" UId="594">
+                    <Blank Num="1" UId="595" />
+                    <Token Text=":=" UId="596" />
+                    <Blank Num="1" UId="597" />
+                    <Access Scope="LocalVariable" UId="598">
+                      <Symbol UId="599">
+                        <Component Name="Desconectar" UId="600" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="601" />
+                  <NewLine Num="1" UId="602" />
+                  <Blank Num="15" UId="603" />
+                  <Parameter Name="MB_MODE" UId="604">
+                    <Blank Num="1" UId="605" />
+                    <Token Text=":=" UId="606" />
+                    <Blank Num="1" UId="607" />
+                    <Access Scope="LiteralConstant" UId="608">
+                      <Constant UId="609">
+                        <ConstantValue UId="611">0</ConstantValue>
+                      </Constant>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="612" />
+                  <Blank Num="18" UId="613" />
+                  <LineComment Inserted="false" NoClosingBracket="false" UId="614">
+                    <Text UId="615"> 0 = leitura (função 03 para endereços 4xxxx)</Text>
+                  </LineComment>
+                  <NewLine Num="1" UId="616" />
+                  <Blank Num="15" UId="617" />
+                  <Parameter Name="MB_DATA_ADDR" UId="618">
+                    <Blank Num="1" UId="619" />
+                    <Token Text=":=" UId="620" />
+                    <Blank Num="1" UId="621" />
+                    <Access Scope="LocalVariable" UId="622">
+                      <Symbol UId="623">
+                        <Component Name="Endereco" UId="624" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="625" />
+                  <NewLine Num="1" UId="626" />
+                  <Blank Num="15" UId="627" />
+                  <Parameter Name="MB_DATA_LEN" UId="628">
+                    <Blank Num="1" UId="629" />
+                    <Token Text=":=" UId="630" />
+                    <Blank Num="1" UId="631" />
+                    <Access Scope="LocalVariable" UId="632">
+                      <Symbol UId="633">
+                        <Component Name="Quantidade" UId="634" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="635" />
+                  <NewLine Num="1" UId="636" />
+                  <Blank Num="15" UId="637" />
+                  <Parameter Name="MB_DATA_PTR" UId="638">
+                    <Blank Num="1" UId="639" />
+                    <Token Text=":=" UId="640" />
+                    <Blank Num="1" UId="641" />
+                    <Access Scope="LocalVariable" UId="642">
+                      <Symbol UId="643">
+                        <Component Name="Buffer" UId="644" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="645" />
+                  <NewLine Num="1" UId="646" />
+                  <Blank Num="15" UId="647" />
+                  <Parameter Name="CONNECT" UId="648">
+                    <Blank Num="1" UId="649" />
+                    <Token Text=":=" UId="650" />
+                    <Blank Num="1" UId="651" />
+                    <Access Scope="LocalVariable" UId="652">
+                      <Symbol UId="653">
+                        <Component Name="Conexao" UId="654" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="655" />
+                </Instruction>
+              </Access>
+              <Token Text=";" UId="656" />
+              <NewLine Num="2" UId="657" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="658">
+                <Text UId="659"> ---------------------------------------------------------------------------------</Text>
+              </LineComment>
+              <NewLine Num="1" UId="660" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="661">
+                <Text UId="662"> 5) Trata a resposta e avança a máquina de estados</Text>
+              </LineComment>
+              <NewLine Num="1" UId="663" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="664">
+                <Text UId="665"> ---------------------------------------------------------------------------------</Text>
+              </LineComment>
+              <NewLine Num="1" UId="666" />
+              <Token Text="IF" UId="667" />
+              <Blank Num="1" UId="668" />
+              <Access Scope="LocalVariable" UId="669">
+                <Symbol UId="670">
+                  <Component Name="Passo" UId="671" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="672" />
+              <Token Text="&lt;&gt;" UId="673" />
+              <Blank Num="1" UId="674" />
+              <Access Scope="LocalConstant" UId="675">
+                <Constant Name="PASSO_ESPERA" UId="676" />
+              </Access>
+              <Blank Num="1" UId="679" />
+              <Token Text="AND" UId="680" />
+              <Blank Num="1" UId="681" />
+              <Access Scope="LocalVariable" UId="682">
+                <Symbol UId="683">
+                  <Component Name="ClienteModbus" UId="684" />
+                  <Token Text="." UId="685" />
+                  <Component Name="ERROR" UId="686" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="687" />
+              <Token Text="THEN" UId="688" />
+              <NewLine Num="1" UId="689" />
+              <Blank Num="4" UId="690" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="691">
+                <Text UId="692"> Erro do MB_CLIENT (conexão, tempo de resposta, exceção Modbus...)</Text>
+              </LineComment>
+              <NewLine Num="1" UId="693" />
+              <Blank Num="4" UId="694" />
+              <Access Scope="LocalVariable" UId="695">
+                <Symbol UId="696">
+                  <Component Name="Status" UId="697" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="698" />
+              <Token Text=":=" UId="699" />
+              <Blank Num="1" UId="700" />
+              <Access Scope="LocalVariable" UId="701">
+                <Symbol UId="702">
+                  <Component Name="ClienteModbus" UId="703" />
+                  <Token Text="." UId="704" />
+                  <Component Name="STATUS" UId="705" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="706" />
+              <NewLine Num="1" UId="707" />
+              <Blank Num="4" UId="708" />
+              <Access Scope="LocalVariable" UId="709">
+                <Symbol UId="710">
+                  <Component Name="Erro" UId="711" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="712" />
+              <Token Text=":=" UId="713" />
+              <Blank Num="1" UId="714" />
+              <Access Scope="LiteralConstant" UId="715">
+                <Constant UId="716">
+                  <ConstantValue UId="718">TRUE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="719" />
+              <NewLine Num="1" UId="720" />
+              <Blank Num="4" UId="721" />
+              <Access Scope="LocalVariable" UId="722">
+                <Symbol UId="723">
+                  <Component Name="Comunicacao_OK" UId="724" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="725" />
+              <Token Text=":=" UId="726" />
+              <Blank Num="1" UId="727" />
+              <Access Scope="LiteralConstant" UId="728">
+                <Constant UId="729">
+                  <ConstantValue UId="731">FALSE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="732" />
+              <NewLine Num="1" UId="733" />
+              <Blank Num="4" UId="734" />
+              <Access Scope="LocalVariable" UId="735">
+                <Symbol UId="736">
+                  <Component Name="Passo" UId="737" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="738" />
+              <Token Text=":=" UId="739" />
+              <Blank Num="1" UId="740" />
+              <Access Scope="LocalConstant" UId="741">
+                <Constant Name="PASSO_ESPERA" UId="742" />
+              </Access>
+              <Token Text=";" UId="745" />
+              <Blank Num="18" UId="746" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="747">
+                <Text UId="748"> tenta de novo no próximo período</Text>
+              </LineComment>
+              <NewLine Num="2" UId="749" />
+              <Token Text="ELSIF" UId="750" />
+              <Blank Num="1" UId="751" />
+              <Access Scope="LocalVariable" UId="752">
+                <Symbol UId="753">
+                  <Component Name="Passo" UId="754" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="755" />
+              <Token Text="&lt;&gt;" UId="756" />
+              <Blank Num="1" UId="757" />
+              <Access Scope="LocalConstant" UId="758">
+                <Constant Name="PASSO_ESPERA" UId="759" />
+              </Access>
+              <Blank Num="1" UId="762" />
+              <Token Text="AND" UId="763" />
+              <Blank Num="1" UId="764" />
+              <Access Scope="LocalVariable" UId="765">
+                <Symbol UId="766">
+                  <Component Name="Watchdog" UId="767" />
+                  <Token Text="." UId="768" />
+                  <Component Name="Q" UId="769" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="770" />
+              <Token Text="THEN" UId="771" />
+              <NewLine Num="1" UId="772" />
+              <Blank Num="4" UId="773" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="774">
+                <Text UId="775"> Passo travado (por exemplo, sem resposta e sem erro)</Text>
+              </LineComment>
+              <NewLine Num="1" UId="776" />
+              <Blank Num="4" UId="777" />
+              <Access Scope="LocalVariable" UId="778">
+                <Symbol UId="779">
+                  <Component Name="Status" UId="780" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="781" />
+              <Token Text=":=" UId="782" />
+              <Blank Num="1" UId="783" />
+              <Access Scope="LocalConstant" UId="784">
+                <Constant Name="STATUS_TEMPO_ESGOTADO" UId="785" />
+              </Access>
+              <Token Text=";" UId="788" />
+              <NewLine Num="1" UId="789" />
+              <Blank Num="4" UId="790" />
+              <Access Scope="LocalVariable" UId="791">
+                <Symbol UId="792">
+                  <Component Name="Erro" UId="793" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="794" />
+              <Token Text=":=" UId="795" />
+              <Blank Num="1" UId="796" />
+              <Access Scope="LiteralConstant" UId="797">
+                <Constant UId="798">
+                  <ConstantValue UId="800">TRUE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="801" />
+              <NewLine Num="1" UId="802" />
+              <Blank Num="4" UId="803" />
+              <Access Scope="LocalVariable" UId="804">
+                <Symbol UId="805">
+                  <Component Name="Comunicacao_OK" UId="806" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="807" />
+              <Token Text=":=" UId="808" />
+              <Blank Num="1" UId="809" />
+              <Access Scope="LiteralConstant" UId="810">
+                <Constant UId="811">
+                  <ConstantValue UId="813">FALSE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="814" />
+              <NewLine Num="1" UId="815" />
+              <Blank Num="4" UId="816" />
+              <Access Scope="LocalVariable" UId="817">
+                <Symbol UId="818">
+                  <Component Name="Passo" UId="819" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="820" />
+              <Token Text=":=" UId="821" />
+              <Blank Num="1" UId="822" />
+              <Access Scope="LocalConstant" UId="823">
+                <Constant Name="PASSO_ESPERA" UId="824" />
+              </Access>
+              <Token Text=";" UId="827" />
+              <NewLine Num="2" UId="828" />
+              <Token Text="ELSE" UId="829" />
+              <NewLine Num="1" UId="830" />
+              <Blank Num="4" UId="831" />
+              <Token Text="CASE" UId="832" />
+              <Blank Num="1" UId="833" />
+              <Access Scope="LocalVariable" UId="834">
+                <Symbol UId="835">
+                  <Component Name="Passo" UId="836" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="837" />
+              <Token Text="OF" UId="838" />
+              <NewLine Num="1" UId="839" />
+              <Blank Num="8" UId="840" />
+              <Access Scope="LiteralConstant" UId="841">
+                <Constant UId="842">
+                  <ConstantValue UId="844">0</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=":" UId="845" />
+              <Blank Num="2" UId="846" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="847">
+                <Text UId="848"> PASSO_ESPERA</Text>
+              </LineComment>
+              <NewLine Num="1" UId="849" />
+              <Blank Num="12" UId="850" />
+              <Token Text="IF" UId="851" />
+              <Blank Num="1" UId="852" />
+              <Access Scope="LocalVariable" UId="853">
+                <Symbol UId="854">
+                  <Component Name="TempoCiclo" UId="855" />
+                  <Token Text="." UId="856" />
+                  <Component Name="Q" UId="857" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="858" />
+              <Token Text="THEN" UId="859" />
+              <NewLine Num="1" UId="860" />
+              <Blank Num="16" UId="861" />
+              <Access Scope="LocalVariable" UId="862">
+                <Symbol UId="863">
+                  <Component Name="Passo" UId="864" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="865" />
+              <Token Text=":=" UId="866" />
+              <Blank Num="1" UId="867" />
+              <Access Scope="LocalConstant" UId="868">
+                <Constant Name="PASSO_MEDIDAS" UId="869" />
+              </Access>
+              <Token Text=";" UId="872" />
+              <NewLine Num="1" UId="873" />
+              <Blank Num="12" UId="874" />
+              <Token Text="END_IF" UId="875" />
+              <Token Text=";" UId="876" />
+              <NewLine Num="2" UId="877" />
+              <Blank Num="8" UId="878" />
+              <Access Scope="LiteralConstant" UId="879">
+                <Constant UId="880">
+                  <ConstantValue UId="882">10</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=":" UId="883" />
+              <Blank Num="1" UId="884" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="885">
+                <Text UId="886"> PASSO_MEDIDAS</Text>
+              </LineComment>
+              <NewLine Num="1" UId="887" />
+              <Blank Num="12" UId="888" />
+              <Token Text="IF" UId="889" />
+              <Blank Num="1" UId="890" />
+              <Access Scope="LocalVariable" UId="891">
+                <Symbol UId="892">
+                  <Component Name="ClienteModbus" UId="893" />
+                  <Token Text="." UId="894" />
+                  <Component Name="DONE" UId="895" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="896" />
+              <Token Text="THEN" UId="897" />
+              <NewLine Num="1" UId="898" />
+              <Blank Num="16" UId="899" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="900">
+                <Text UId="901"> Índice no Buffer = registrador Schneider - 3000</Text>
+              </LineComment>
+              <NewLine Num="1" UId="902" />
+              <Blank Num="16" UId="903" />
+              <Access Scope="Call" UId="904">
+                <CallInfo UId="905" BlockType="FC">
+                  <Instance Scope="GlobalVariable" UId="907">
+                    <Component Name="FC_PM5340_Palavras_Real" UId="906" />
+                  </Instance>
+                  <Token Text="(" UId="908" />
+                  <Parameter Name="Alta" UId="909">
+                    <Blank Num="1" UId="910" />
+                    <Token Text=":=" UId="911" />
+                    <Blank Num="1" UId="912" />
+                    <Access Scope="LocalVariable" UId="913">
+                      <Symbol UId="914">
+                        <Component Name="Buffer" UId="915">
+                          <Token Text="[" UId="916" />
+                          <Access Scope="LiteralConstant" UId="917">
+                            <Constant UId="918">
+                              <ConstantValue UId="920">0</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="921" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="922" />
+                  <Blank Num="1" UId="923" />
+                  <Parameter Name="Baixa" UId="924">
+                    <Blank Num="1" UId="925" />
+                    <Token Text=":=" UId="926" />
+                    <Blank Num="1" UId="927" />
+                    <Access Scope="LocalVariable" UId="928">
+                      <Symbol UId="929">
+                        <Component Name="Buffer" UId="930">
+                          <Token Text="[" UId="931" />
+                          <Access Scope="LiteralConstant" UId="932">
+                            <Constant UId="933">
+                              <ConstantValue UId="935">1</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="936" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="937" />
+                  <Blank Num="1" UId="938" />
+                  <Parameter Name="Valor" UId="939">
+                    <Blank Num="1" UId="940" />
+                    <Token Text="=&gt;" UId="941" />
+                    <Blank Num="1" UId="942" />
+                    <Access Scope="LocalVariable" UId="943">
+                      <Symbol UId="944">
+                        <Component Name="I1_A" UId="945" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="946" />
+                  <Blank Num="1" UId="947" />
+                  <Parameter Name="Valido" UId="948">
+                    <Blank Num="1" UId="949" />
+                    <Token Text="=&gt;" UId="950" />
+                    <Blank Num="1" UId="951" />
+                    <Access Scope="LocalVariable" UId="952">
+                      <Symbol UId="953">
+                        <Component Name="Ok" UId="954" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="955" />
+                </CallInfo>
+              </Access>
+              <Token Text=";" UId="956" />
+              <Blank Num="9" UId="957" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="958">
+                <Text UId="959"> 3000 Current A</Text>
+              </LineComment>
+              <NewLine Num="1" UId="960" />
+              <Blank Num="16" UId="961" />
+              <Access Scope="Call" UId="962">
+                <CallInfo UId="963" BlockType="FC">
+                  <Instance Scope="GlobalVariable" UId="965">
+                    <Component Name="FC_PM5340_Palavras_Real" UId="964" />
+                  </Instance>
+                  <Token Text="(" UId="966" />
+                  <Parameter Name="Alta" UId="967">
+                    <Blank Num="1" UId="968" />
+                    <Token Text=":=" UId="969" />
+                    <Blank Num="1" UId="970" />
+                    <Access Scope="LocalVariable" UId="971">
+                      <Symbol UId="972">
+                        <Component Name="Buffer" UId="973">
+                          <Token Text="[" UId="974" />
+                          <Access Scope="LiteralConstant" UId="975">
+                            <Constant UId="976">
+                              <ConstantValue UId="978">10</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="979" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="980" />
+                  <Blank Num="1" UId="981" />
+                  <Parameter Name="Baixa" UId="982">
+                    <Blank Num="1" UId="983" />
+                    <Token Text=":=" UId="984" />
+                    <Blank Num="1" UId="985" />
+                    <Access Scope="LocalVariable" UId="986">
+                      <Symbol UId="987">
+                        <Component Name="Buffer" UId="988">
+                          <Token Text="[" UId="989" />
+                          <Access Scope="LiteralConstant" UId="990">
+                            <Constant UId="991">
+                              <ConstantValue UId="993">11</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="994" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="995" />
+                  <Blank Num="1" UId="996" />
+                  <Parameter Name="Valor" UId="997">
+                    <Blank Num="1" UId="998" />
+                    <Token Text="=&gt;" UId="999" />
+                    <Blank Num="1" UId="1000" />
+                    <Access Scope="LocalVariable" UId="1001">
+                      <Symbol UId="1002">
+                        <Component Name="I_Med_A" UId="1003" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1004" />
+                  <Blank Num="1" UId="1005" />
+                  <Parameter Name="Valido" UId="1006">
+                    <Blank Num="1" UId="1007" />
+                    <Token Text="=&gt;" UId="1008" />
+                    <Blank Num="1" UId="1009" />
+                    <Access Scope="LocalVariable" UId="1010">
+                      <Symbol UId="1011">
+                        <Component Name="Ok" UId="1012" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="1013" />
+                </CallInfo>
+              </Access>
+              <Token Text=";" UId="1014" />
+              <Blank Num="5" UId="1015" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="1016">
+                <Text UId="1017"> 3010 Current Avg</Text>
+              </LineComment>
+              <NewLine Num="1" UId="1018" />
+              <Blank Num="16" UId="1019" />
+              <Access Scope="Call" UId="1020">
+                <CallInfo UId="1021" BlockType="FC">
+                  <Instance Scope="GlobalVariable" UId="1023">
+                    <Component Name="FC_PM5340_Palavras_Real" UId="1022" />
+                  </Instance>
+                  <Token Text="(" UId="1024" />
+                  <Parameter Name="Alta" UId="1025">
+                    <Blank Num="1" UId="1026" />
+                    <Token Text=":=" UId="1027" />
+                    <Blank Num="1" UId="1028" />
+                    <Access Scope="LocalVariable" UId="1029">
+                      <Symbol UId="1030">
+                        <Component Name="Buffer" UId="1031">
+                          <Token Text="[" UId="1032" />
+                          <Access Scope="LiteralConstant" UId="1033">
+                            <Constant UId="1034">
+                              <ConstantValue UId="1036">26</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1037" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1038" />
+                  <Blank Num="1" UId="1039" />
+                  <Parameter Name="Baixa" UId="1040">
+                    <Blank Num="1" UId="1041" />
+                    <Token Text=":=" UId="1042" />
+                    <Blank Num="1" UId="1043" />
+                    <Access Scope="LocalVariable" UId="1044">
+                      <Symbol UId="1045">
+                        <Component Name="Buffer" UId="1046">
+                          <Token Text="[" UId="1047" />
+                          <Access Scope="LiteralConstant" UId="1048">
+                            <Constant UId="1049">
+                              <ConstantValue UId="1051">27</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1052" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1053" />
+                  <Blank Num="1" UId="1054" />
+                  <Parameter Name="Valor" UId="1055">
+                    <Blank Num="1" UId="1056" />
+                    <Token Text="=&gt;" UId="1057" />
+                    <Blank Num="1" UId="1058" />
+                    <Access Scope="LocalVariable" UId="1059">
+                      <Symbol UId="1060">
+                        <Component Name="V_LL_Med_V" UId="1061" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1062" />
+                  <Blank Num="1" UId="1063" />
+                  <Parameter Name="Valido" UId="1064">
+                    <Blank Num="1" UId="1065" />
+                    <Token Text="=&gt;" UId="1066" />
+                    <Blank Num="1" UId="1067" />
+                    <Access Scope="LocalVariable" UId="1068">
+                      <Symbol UId="1069">
+                        <Component Name="Ok" UId="1070" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="1071" />
+                </CallInfo>
+              </Access>
+              <Token Text=";" UId="1072" />
+              <Blank Num="2" UId="1073" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="1074">
+                <Text UId="1075"> 3026 Voltage L-L Avg</Text>
+              </LineComment>
+              <NewLine Num="1" UId="1076" />
+              <Blank Num="16" UId="1077" />
+              <Access Scope="Call" UId="1078">
+                <CallInfo UId="1079" BlockType="FC">
+                  <Instance Scope="GlobalVariable" UId="1081">
+                    <Component Name="FC_PM5340_Palavras_Real" UId="1080" />
+                  </Instance>
+                  <Token Text="(" UId="1082" />
+                  <Parameter Name="Alta" UId="1083">
+                    <Blank Num="1" UId="1084" />
+                    <Token Text=":=" UId="1085" />
+                    <Blank Num="1" UId="1086" />
+                    <Access Scope="LocalVariable" UId="1087">
+                      <Symbol UId="1088">
+                        <Component Name="Buffer" UId="1089">
+                          <Token Text="[" UId="1090" />
+                          <Access Scope="LiteralConstant" UId="1091">
+                            <Constant UId="1092">
+                              <ConstantValue UId="1094">28</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1095" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1096" />
+                  <Blank Num="1" UId="1097" />
+                  <Parameter Name="Baixa" UId="1098">
+                    <Blank Num="1" UId="1099" />
+                    <Token Text=":=" UId="1100" />
+                    <Blank Num="1" UId="1101" />
+                    <Access Scope="LocalVariable" UId="1102">
+                      <Symbol UId="1103">
+                        <Component Name="Buffer" UId="1104">
+                          <Token Text="[" UId="1105" />
+                          <Access Scope="LiteralConstant" UId="1106">
+                            <Constant UId="1107">
+                              <ConstantValue UId="1109">29</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1110" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1111" />
+                  <Blank Num="1" UId="1112" />
+                  <Parameter Name="Valor" UId="1113">
+                    <Blank Num="1" UId="1114" />
+                    <Token Text="=&gt;" UId="1115" />
+                    <Blank Num="1" UId="1116" />
+                    <Access Scope="LocalVariable" UId="1117">
+                      <Symbol UId="1118">
+                        <Component Name="V_AN_V" UId="1119" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1120" />
+                  <Blank Num="1" UId="1121" />
+                  <Parameter Name="Valido" UId="1122">
+                    <Blank Num="1" UId="1123" />
+                    <Token Text="=&gt;" UId="1124" />
+                    <Blank Num="1" UId="1125" />
+                    <Access Scope="LocalVariable" UId="1126">
+                      <Symbol UId="1127">
+                        <Component Name="Ok" UId="1128" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="1129" />
+                </CallInfo>
+              </Access>
+              <Token Text=";" UId="1130" />
+              <Blank Num="6" UId="1131" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="1132">
+                <Text UId="1133"> 3028 Voltage A-N</Text>
+              </LineComment>
+              <NewLine Num="1" UId="1134" />
+              <Blank Num="16" UId="1135" />
+              <Access Scope="Call" UId="1136">
+                <CallInfo UId="1137" BlockType="FC">
+                  <Instance Scope="GlobalVariable" UId="1139">
+                    <Component Name="FC_PM5340_Palavras_Real" UId="1138" />
+                  </Instance>
+                  <Token Text="(" UId="1140" />
+                  <Parameter Name="Alta" UId="1141">
+                    <Blank Num="1" UId="1142" />
+                    <Token Text=":=" UId="1143" />
+                    <Blank Num="1" UId="1144" />
+                    <Access Scope="LocalVariable" UId="1145">
+                      <Symbol UId="1146">
+                        <Component Name="Buffer" UId="1147">
+                          <Token Text="[" UId="1148" />
+                          <Access Scope="LiteralConstant" UId="1149">
+                            <Constant UId="1150">
+                              <ConstantValue UId="1152">36</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1153" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1154" />
+                  <Blank Num="1" UId="1155" />
+                  <Parameter Name="Baixa" UId="1156">
+                    <Blank Num="1" UId="1157" />
+                    <Token Text=":=" UId="1158" />
+                    <Blank Num="1" UId="1159" />
+                    <Access Scope="LocalVariable" UId="1160">
+                      <Symbol UId="1161">
+                        <Component Name="Buffer" UId="1162">
+                          <Token Text="[" UId="1163" />
+                          <Access Scope="LiteralConstant" UId="1164">
+                            <Constant UId="1165">
+                              <ConstantValue UId="1167">37</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1168" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1169" />
+                  <Blank Num="1" UId="1170" />
+                  <Parameter Name="Valor" UId="1171">
+                    <Blank Num="1" UId="1172" />
+                    <Token Text="=&gt;" UId="1173" />
+                    <Blank Num="1" UId="1174" />
+                    <Access Scope="LocalVariable" UId="1175">
+                      <Symbol UId="1176">
+                        <Component Name="V_LN_Med_V" UId="1177" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1178" />
+                  <Blank Num="1" UId="1179" />
+                  <Parameter Name="Valido" UId="1180">
+                    <Blank Num="1" UId="1181" />
+                    <Token Text="=&gt;" UId="1182" />
+                    <Blank Num="1" UId="1183" />
+                    <Access Scope="LocalVariable" UId="1184">
+                      <Symbol UId="1185">
+                        <Component Name="Ok" UId="1186" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="1187" />
+                </CallInfo>
+              </Access>
+              <Token Text=";" UId="1188" />
+              <Blank Num="2" UId="1189" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="1190">
+                <Text UId="1191"> 3036 Voltage L-N Avg</Text>
+              </LineComment>
+              <NewLine Num="1" UId="1192" />
+              <Blank Num="16" UId="1193" />
+              <Access Scope="Call" UId="1194">
+                <CallInfo UId="1195" BlockType="FC">
+                  <Instance Scope="GlobalVariable" UId="1197">
+                    <Component Name="FC_PM5340_Palavras_Real" UId="1196" />
+                  </Instance>
+                  <Token Text="(" UId="1198" />
+                  <Parameter Name="Alta" UId="1199">
+                    <Blank Num="1" UId="1200" />
+                    <Token Text=":=" UId="1201" />
+                    <Blank Num="1" UId="1202" />
+                    <Access Scope="LocalVariable" UId="1203">
+                      <Symbol UId="1204">
+                        <Component Name="Buffer" UId="1205">
+                          <Token Text="[" UId="1206" />
+                          <Access Scope="LiteralConstant" UId="1207">
+                            <Constant UId="1208">
+                              <ConstantValue UId="1210">60</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1211" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1212" />
+                  <Blank Num="1" UId="1213" />
+                  <Parameter Name="Baixa" UId="1214">
+                    <Blank Num="1" UId="1215" />
+                    <Token Text=":=" UId="1216" />
+                    <Blank Num="1" UId="1217" />
+                    <Access Scope="LocalVariable" UId="1218">
+                      <Symbol UId="1219">
+                        <Component Name="Buffer" UId="1220">
+                          <Token Text="[" UId="1221" />
+                          <Access Scope="LiteralConstant" UId="1222">
+                            <Constant UId="1223">
+                              <ConstantValue UId="1225">61</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1226" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1227" />
+                  <Blank Num="1" UId="1228" />
+                  <Parameter Name="Valor" UId="1229">
+                    <Blank Num="1" UId="1230" />
+                    <Token Text="=&gt;" UId="1231" />
+                    <Blank Num="1" UId="1232" />
+                    <Access Scope="LocalVariable" UId="1233">
+                      <Symbol UId="1234">
+                        <Component Name="P_kW" UId="1235" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1236" />
+                  <Blank Num="1" UId="1237" />
+                  <Parameter Name="Valido" UId="1238">
+                    <Blank Num="1" UId="1239" />
+                    <Token Text="=&gt;" UId="1240" />
+                    <Blank Num="1" UId="1241" />
+                    <Access Scope="LocalVariable" UId="1242">
+                      <Symbol UId="1243">
+                        <Component Name="Ok" UId="1244" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="1245" />
+                </CallInfo>
+              </Access>
+              <Token Text=";" UId="1246" />
+              <Blank Num="8" UId="1247" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="1248">
+                <Text UId="1249"> 3060 Active Power Total</Text>
+              </LineComment>
+              <NewLine Num="1" UId="1250" />
+              <Blank Num="16" UId="1251" />
+              <Access Scope="Call" UId="1252">
+                <CallInfo UId="1253" BlockType="FC">
+                  <Instance Scope="GlobalVariable" UId="1255">
+                    <Component Name="FC_PM5340_Palavras_Real" UId="1254" />
+                  </Instance>
+                  <Token Text="(" UId="1256" />
+                  <Parameter Name="Alta" UId="1257">
+                    <Blank Num="1" UId="1258" />
+                    <Token Text=":=" UId="1259" />
+                    <Blank Num="1" UId="1260" />
+                    <Access Scope="LocalVariable" UId="1261">
+                      <Symbol UId="1262">
+                        <Component Name="Buffer" UId="1263">
+                          <Token Text="[" UId="1264" />
+                          <Access Scope="LiteralConstant" UId="1265">
+                            <Constant UId="1266">
+                              <ConstantValue UId="1268">68</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1269" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1270" />
+                  <Blank Num="1" UId="1271" />
+                  <Parameter Name="Baixa" UId="1272">
+                    <Blank Num="1" UId="1273" />
+                    <Token Text=":=" UId="1274" />
+                    <Blank Num="1" UId="1275" />
+                    <Access Scope="LocalVariable" UId="1276">
+                      <Symbol UId="1277">
+                        <Component Name="Buffer" UId="1278">
+                          <Token Text="[" UId="1279" />
+                          <Access Scope="LiteralConstant" UId="1280">
+                            <Constant UId="1281">
+                              <ConstantValue UId="1283">69</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1284" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1285" />
+                  <Blank Num="1" UId="1286" />
+                  <Parameter Name="Valor" UId="1287">
+                    <Blank Num="1" UId="1288" />
+                    <Token Text="=&gt;" UId="1289" />
+                    <Blank Num="1" UId="1290" />
+                    <Access Scope="LocalVariable" UId="1291">
+                      <Symbol UId="1292">
+                        <Component Name="Q_kVAR" UId="1293" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1294" />
+                  <Blank Num="1" UId="1295" />
+                  <Parameter Name="Valido" UId="1296">
+                    <Blank Num="1" UId="1297" />
+                    <Token Text="=&gt;" UId="1298" />
+                    <Blank Num="1" UId="1299" />
+                    <Access Scope="LocalVariable" UId="1300">
+                      <Symbol UId="1301">
+                        <Component Name="Ok" UId="1302" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="1303" />
+                </CallInfo>
+              </Access>
+              <Token Text=";" UId="1304" />
+              <Blank Num="6" UId="1305" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="1306">
+                <Text UId="1307"> 3068 Reactive Power Total</Text>
+              </LineComment>
+              <NewLine Num="1" UId="1308" />
+              <Blank Num="16" UId="1309" />
+              <Access Scope="Call" UId="1310">
+                <CallInfo UId="1311" BlockType="FC">
+                  <Instance Scope="GlobalVariable" UId="1313">
+                    <Component Name="FC_PM5340_Palavras_Real" UId="1312" />
+                  </Instance>
+                  <Token Text="(" UId="1314" />
+                  <Parameter Name="Alta" UId="1315">
+                    <Blank Num="1" UId="1316" />
+                    <Token Text=":=" UId="1317" />
+                    <Blank Num="1" UId="1318" />
+                    <Access Scope="LocalVariable" UId="1319">
+                      <Symbol UId="1320">
+                        <Component Name="Buffer" UId="1321">
+                          <Token Text="[" UId="1322" />
+                          <Access Scope="LiteralConstant" UId="1323">
+                            <Constant UId="1324">
+                              <ConstantValue UId="1326">76</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1327" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1328" />
+                  <Blank Num="1" UId="1329" />
+                  <Parameter Name="Baixa" UId="1330">
+                    <Blank Num="1" UId="1331" />
+                    <Token Text=":=" UId="1332" />
+                    <Blank Num="1" UId="1333" />
+                    <Access Scope="LocalVariable" UId="1334">
+                      <Symbol UId="1335">
+                        <Component Name="Buffer" UId="1336">
+                          <Token Text="[" UId="1337" />
+                          <Access Scope="LiteralConstant" UId="1338">
+                            <Constant UId="1339">
+                              <ConstantValue UId="1341">77</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1342" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1343" />
+                  <Blank Num="1" UId="1344" />
+                  <Parameter Name="Valor" UId="1345">
+                    <Blank Num="1" UId="1346" />
+                    <Token Text="=&gt;" UId="1347" />
+                    <Blank Num="1" UId="1348" />
+                    <Access Scope="LocalVariable" UId="1349">
+                      <Symbol UId="1350">
+                        <Component Name="S_kVA" UId="1351" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1352" />
+                  <Blank Num="1" UId="1353" />
+                  <Parameter Name="Valido" UId="1354">
+                    <Blank Num="1" UId="1355" />
+                    <Token Text="=&gt;" UId="1356" />
+                    <Blank Num="1" UId="1357" />
+                    <Access Scope="LocalVariable" UId="1358">
+                      <Symbol UId="1359">
+                        <Component Name="Ok" UId="1360" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="1361" />
+                </CallInfo>
+              </Access>
+              <Token Text=";" UId="1362" />
+              <Blank Num="7" UId="1363" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="1364">
+                <Text UId="1365"> 3076 Apparent Power Total</Text>
+              </LineComment>
+              <NewLine Num="1" UId="1366" />
+              <Blank Num="16" UId="1367" />
+              <Access Scope="Call" UId="1368">
+                <CallInfo UId="1369" BlockType="FC">
+                  <Instance Scope="GlobalVariable" UId="1371">
+                    <Component Name="FC_PM5340_Palavras_Real" UId="1370" />
+                  </Instance>
+                  <Token Text="(" UId="1372" />
+                  <Parameter Name="Alta" UId="1373">
+                    <Blank Num="1" UId="1374" />
+                    <Token Text=":=" UId="1375" />
+                    <Blank Num="1" UId="1376" />
+                    <Access Scope="LocalVariable" UId="1377">
+                      <Symbol UId="1378">
+                        <Component Name="Buffer" UId="1379">
+                          <Token Text="[" UId="1380" />
+                          <Access Scope="LiteralConstant" UId="1381">
+                            <Constant UId="1382">
+                              <ConstantValue UId="1384">84</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1385" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1386" />
+                  <Blank Num="1" UId="1387" />
+                  <Parameter Name="Baixa" UId="1388">
+                    <Blank Num="1" UId="1389" />
+                    <Token Text=":=" UId="1390" />
+                    <Blank Num="1" UId="1391" />
+                    <Access Scope="LocalVariable" UId="1392">
+                      <Symbol UId="1393">
+                        <Component Name="Buffer" UId="1394">
+                          <Token Text="[" UId="1395" />
+                          <Access Scope="LiteralConstant" UId="1396">
+                            <Constant UId="1397">
+                              <ConstantValue UId="1399">85</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1400" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1401" />
+                  <Blank Num="1" UId="1402" />
+                  <Parameter Name="Valor" UId="1403">
+                    <Blank Num="1" UId="1404" />
+                    <Token Text="=&gt;" UId="1405" />
+                    <Blank Num="1" UId="1406" />
+                    <Access Scope="LocalVariable" UId="1407">
+                      <Symbol UId="1408">
+                        <Component Name="RegistroFP" UId="1409" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1410" />
+                  <Blank Num="1" UId="1411" />
+                  <Parameter Name="Valido" UId="1412">
+                    <Blank Num="1" UId="1413" />
+                    <Token Text="=&gt;" UId="1414" />
+                    <Blank Num="1" UId="1415" />
+                    <Access Scope="LocalVariable" UId="1416">
+                      <Symbol UId="1417">
+                        <Component Name="Ok" UId="1418" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="1419" />
+                </CallInfo>
+              </Access>
+              <Token Text=";" UId="1420" />
+              <Blank Num="2" UId="1421" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="1422">
+                <Text UId="1423"> 3084 Power Factor Total (codificado)</Text>
+              </LineComment>
+              <NewLine Num="1" UId="1424" />
+              <Blank Num="16" UId="1425" />
+              <Access Scope="Call" UId="1426">
+                <CallInfo UId="1427" BlockType="FC">
+                  <Instance Scope="GlobalVariable" UId="1429">
+                    <Component Name="FC_PM5340_Decodifica_FP" UId="1428" />
+                  </Instance>
+                  <Token Text="(" UId="1430" />
+                  <Parameter Name="Registro" UId="1431">
+                    <Blank Num="1" UId="1432" />
+                    <Token Text=":=" UId="1433" />
+                    <Blank Num="1" UId="1434" />
+                    <Access Scope="LocalVariable" UId="1435">
+                      <Symbol UId="1436">
+                        <Component Name="RegistroFP" UId="1437" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1438" />
+                  <Blank Num="1" UId="1439" />
+                  <Parameter Name="FP" UId="1440">
+                    <Blank Num="1" UId="1441" />
+                    <Token Text="=&gt;" UId="1442" />
+                    <Blank Num="1" UId="1443" />
+                    <Access Scope="LocalVariable" UId="1444">
+                      <Symbol UId="1445">
+                        <Component Name="FP" UId="1446" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1447" />
+                  <Blank Num="1" UId="1448" />
+                  <Parameter Name="Capacitivo" UId="1449">
+                    <Blank Num="1" UId="1450" />
+                    <Token Text="=&gt;" UId="1451" />
+                    <Blank Num="1" UId="1452" />
+                    <Access Scope="LocalVariable" UId="1453">
+                      <Symbol UId="1454">
+                        <Component Name="FP_Capacitivo" UId="1455" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="1456" />
+                </CallInfo>
+              </Access>
+              <Token Text=";" UId="1457" />
+              <NewLine Num="1" UId="1458" />
+              <Blank Num="16" UId="1459" />
+              <Access Scope="LocalVariable" UId="1460">
+                <Symbol UId="1461">
+                  <Component Name="Passo" UId="1462" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="1463" />
+              <Token Text=":=" UId="1464" />
+              <Blank Num="1" UId="1465" />
+              <Access Scope="LocalConstant" UId="1466">
+                <Constant Name="PASSO_FREQUENCIA" UId="1467" />
+              </Access>
+              <Token Text=";" UId="1470" />
+              <NewLine Num="1" UId="1471" />
+              <Blank Num="12" UId="1472" />
+              <Token Text="END_IF" UId="1473" />
+              <Token Text=";" UId="1474" />
+              <NewLine Num="2" UId="1475" />
+              <Blank Num="8" UId="1476" />
+              <Access Scope="LiteralConstant" UId="1477">
+                <Constant UId="1478">
+                  <ConstantValue UId="1480">20</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=":" UId="1481" />
+              <Blank Num="1" UId="1482" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="1483">
+                <Text UId="1484"> PASSO_FREQUENCIA</Text>
+              </LineComment>
+              <NewLine Num="1" UId="1485" />
+              <Blank Num="12" UId="1486" />
+              <Token Text="IF" UId="1487" />
+              <Blank Num="1" UId="1488" />
+              <Access Scope="LocalVariable" UId="1489">
+                <Symbol UId="1490">
+                  <Component Name="ClienteModbus" UId="1491" />
+                  <Token Text="." UId="1492" />
+                  <Component Name="DONE" UId="1493" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="1494" />
+              <Token Text="THEN" UId="1495" />
+              <NewLine Num="1" UId="1496" />
+              <Blank Num="16" UId="1497" />
+              <Access Scope="Call" UId="1498">
+                <CallInfo UId="1499" BlockType="FC">
+                  <Instance Scope="GlobalVariable" UId="1501">
+                    <Component Name="FC_PM5340_Palavras_Real" UId="1500" />
+                  </Instance>
+                  <Token Text="(" UId="1502" />
+                  <Parameter Name="Alta" UId="1503">
+                    <Blank Num="1" UId="1504" />
+                    <Token Text=":=" UId="1505" />
+                    <Blank Num="1" UId="1506" />
+                    <Access Scope="LocalVariable" UId="1507">
+                      <Symbol UId="1508">
+                        <Component Name="Buffer" UId="1509">
+                          <Token Text="[" UId="1510" />
+                          <Access Scope="LiteralConstant" UId="1511">
+                            <Constant UId="1512">
+                              <ConstantValue UId="1514">0</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1515" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1516" />
+                  <Blank Num="1" UId="1517" />
+                  <Parameter Name="Baixa" UId="1518">
+                    <Blank Num="1" UId="1519" />
+                    <Token Text=":=" UId="1520" />
+                    <Blank Num="1" UId="1521" />
+                    <Access Scope="LocalVariable" UId="1522">
+                      <Symbol UId="1523">
+                        <Component Name="Buffer" UId="1524">
+                          <Token Text="[" UId="1525" />
+                          <Access Scope="LiteralConstant" UId="1526">
+                            <Constant UId="1527">
+                              <ConstantValue UId="1529">1</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1530" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1531" />
+                  <Blank Num="1" UId="1532" />
+                  <Parameter Name="Valor" UId="1533">
+                    <Blank Num="1" UId="1534" />
+                    <Token Text="=&gt;" UId="1535" />
+                    <Blank Num="1" UId="1536" />
+                    <Access Scope="LocalVariable" UId="1537">
+                      <Symbol UId="1538">
+                        <Component Name="Freq_Hz" UId="1539" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1540" />
+                  <Blank Num="1" UId="1541" />
+                  <Parameter Name="Valido" UId="1542">
+                    <Blank Num="1" UId="1543" />
+                    <Token Text="=&gt;" UId="1544" />
+                    <Blank Num="1" UId="1545" />
+                    <Access Scope="LocalVariable" UId="1546">
+                      <Symbol UId="1547">
+                        <Component Name="Ok" UId="1548" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="1549" />
+                </CallInfo>
+              </Access>
+              <Token Text=";" UId="1550" />
+              <Blank Num="7" UId="1551" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="1552">
+                <Text UId="1553"> 3110 Frequency</Text>
+              </LineComment>
+              <NewLine Num="1" UId="1554" />
+              <Blank Num="16" UId="1555" />
+              <Access Scope="LocalVariable" UId="1556">
+                <Symbol UId="1557">
+                  <Component Name="Passo" UId="1558" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="1559" />
+              <Token Text=":=" UId="1560" />
+              <Blank Num="1" UId="1561" />
+              <Access Scope="LocalConstant" UId="1562">
+                <Constant Name="PASSO_ENERGIA" UId="1563" />
+              </Access>
+              <Token Text=";" UId="1566" />
+              <NewLine Num="1" UId="1567" />
+              <Blank Num="12" UId="1568" />
+              <Token Text="END_IF" UId="1569" />
+              <Token Text=";" UId="1570" />
+              <NewLine Num="2" UId="1571" />
+              <Blank Num="8" UId="1572" />
+              <Access Scope="LiteralConstant" UId="1573">
+                <Constant UId="1574">
+                  <ConstantValue UId="1576">30</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=":" UId="1577" />
+              <Blank Num="1" UId="1578" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="1579">
+                <Text UId="1580"> PASSO_ENERGIA</Text>
+              </LineComment>
+              <NewLine Num="1" UId="1581" />
+              <Blank Num="12" UId="1582" />
+              <Token Text="IF" UId="1583" />
+              <Blank Num="1" UId="1584" />
+              <Access Scope="LocalVariable" UId="1585">
+                <Symbol UId="1586">
+                  <Component Name="ClienteModbus" UId="1587" />
+                  <Token Text="." UId="1588" />
+                  <Component Name="DONE" UId="1589" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="1590" />
+              <Token Text="THEN" UId="1591" />
+              <NewLine Num="1" UId="1592" />
+              <Blank Num="16" UId="1593" />
+              <Access Scope="Call" UId="1594">
+                <CallInfo UId="1595" BlockType="FC">
+                  <Instance Scope="GlobalVariable" UId="1597">
+                    <Component Name="FC_PM5340_Palavras_Real" UId="1596" />
+                  </Instance>
+                  <Token Text="(" UId="1598" />
+                  <Parameter Name="Alta" UId="1599">
+                    <Blank Num="1" UId="1600" />
+                    <Token Text=":=" UId="1601" />
+                    <Blank Num="1" UId="1602" />
+                    <Access Scope="LocalVariable" UId="1603">
+                      <Symbol UId="1604">
+                        <Component Name="Buffer" UId="1605">
+                          <Token Text="[" UId="1606" />
+                          <Access Scope="LiteralConstant" UId="1607">
+                            <Constant UId="1608">
+                              <ConstantValue UId="1610">0</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1611" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1612" />
+                  <Blank Num="1" UId="1613" />
+                  <Parameter Name="Baixa" UId="1614">
+                    <Blank Num="1" UId="1615" />
+                    <Token Text=":=" UId="1616" />
+                    <Blank Num="1" UId="1617" />
+                    <Access Scope="LocalVariable" UId="1618">
+                      <Symbol UId="1619">
+                        <Component Name="Buffer" UId="1620">
+                          <Token Text="[" UId="1621" />
+                          <Access Scope="LiteralConstant" UId="1622">
+                            <Constant UId="1623">
+                              <ConstantValue UId="1625">1</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="1626" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1627" />
+                  <Blank Num="1" UId="1628" />
+                  <Parameter Name="Valor" UId="1629">
+                    <Blank Num="1" UId="1630" />
+                    <Token Text="=&gt;" UId="1631" />
+                    <Blank Num="1" UId="1632" />
+                    <Access Scope="LocalVariable" UId="1633">
+                      <Symbol UId="1634">
+                        <Component Name="Energia_kWh" UId="1635" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="1636" />
+                  <Blank Num="1" UId="1637" />
+                  <Parameter Name="Valido" UId="1638">
+                    <Blank Num="1" UId="1639" />
+                    <Token Text="=&gt;" UId="1640" />
+                    <Blank Num="1" UId="1641" />
+                    <Access Scope="LocalVariable" UId="1642">
+                      <Symbol UId="1643">
+                        <Component Name="Ok" UId="1644" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="1645" />
+                </CallInfo>
+              </Access>
+              <Token Text=";" UId="1646" />
+              <Blank Num="3" UId="1647" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="1648">
+                <Text UId="1649"> 2700 Active Energy Delivered</Text>
+              </LineComment>
+              <NewLine Num="1" UId="1650" />
+              <Blank Num="16" UId="1651" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="1652">
+                <Text UId="1653"> Ciclo completo sem erro</Text>
+              </LineComment>
+              <NewLine Num="1" UId="1654" />
+              <Blank Num="16" UId="1655" />
+              <Access Scope="LocalVariable" UId="1656">
+                <Symbol UId="1657">
+                  <Component Name="Status" UId="1658" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="1659" />
+              <Token Text=":=" UId="1660" />
+              <Blank Num="1" UId="1661" />
+              <Access Scope="LiteralConstant" UId="1662">
+                <Constant UId="1663">
+                  <ConstantValue UId="1665">16#0000</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="1666" />
+              <NewLine Num="1" UId="1667" />
+              <Blank Num="16" UId="1668" />
+              <Access Scope="LocalVariable" UId="1669">
+                <Symbol UId="1670">
+                  <Component Name="Erro" UId="1671" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="1672" />
+              <Token Text=":=" UId="1673" />
+              <Blank Num="1" UId="1674" />
+              <Access Scope="LiteralConstant" UId="1675">
+                <Constant UId="1676">
+                  <ConstantValue UId="1678">FALSE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="1679" />
+              <NewLine Num="1" UId="1680" />
+              <Blank Num="16" UId="1681" />
+              <Access Scope="LocalVariable" UId="1682">
+                <Symbol UId="1683">
+                  <Component Name="Comunicacao_OK" UId="1684" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="1685" />
+              <Token Text=":=" UId="1686" />
+              <Blank Num="1" UId="1687" />
+              <Access Scope="LiteralConstant" UId="1688">
+                <Constant UId="1689">
+                  <ConstantValue UId="1691">TRUE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="1692" />
+              <NewLine Num="1" UId="1693" />
+              <Blank Num="16" UId="1694" />
+              <Access Scope="LocalVariable" UId="1695">
+                <Symbol UId="1696">
+                  <Component Name="Passo" UId="1697" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="1698" />
+              <Token Text=":=" UId="1699" />
+              <Blank Num="1" UId="1700" />
+              <Access Scope="LocalConstant" UId="1701">
+                <Constant Name="PASSO_ESPERA" UId="1702" />
+              </Access>
+              <Token Text=";" UId="1705" />
+              <NewLine Num="1" UId="1706" />
+              <Blank Num="12" UId="1707" />
+              <Token Text="END_IF" UId="1708" />
+              <Token Text=";" UId="1709" />
+              <NewLine Num="2" UId="1710" />
+              <Blank Num="8" UId="1711" />
+              <Token Text="ELSE" UId="1712" />
+              <NewLine Num="1" UId="1713" />
+              <Blank Num="12" UId="1714" />
+              <Access Scope="LocalVariable" UId="1715">
+                <Symbol UId="1716">
+                  <Component Name="Passo" UId="1717" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="1718" />
+              <Token Text=":=" UId="1719" />
+              <Blank Num="1" UId="1720" />
+              <Access Scope="LocalConstant" UId="1721">
+                <Constant Name="PASSO_ESPERA" UId="1722" />
+              </Access>
+              <Token Text=";" UId="1725" />
+              <Blank Num="10" UId="1726" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="1727">
+                <Text UId="1728"> passo desconhecido: volta ao início</Text>
+              </LineComment>
+              <NewLine Num="1" UId="1729" />
+              <Blank Num="4" UId="1730" />
+              <Token Text="END_CASE" UId="1731" />
+              <Token Text=";" UId="1732" />
+              <NewLine Num="1" UId="1733" />
+              <Token Text="END_IF" UId="1734" />
+              <Token Text=";" UId="1735" />
+            </StructuredText>
+          </NetworkSource>
+          <ProgrammingLanguage>SCL</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="4" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="5" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text />
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+          <MultilingualText ID="6" CompositionName="Title">
+            <ObjectList>
+              <MultilingualTextItem ID="7" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text />
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <MultilingualText ID="8" CompositionName="Title">
+        <ObjectList>
+          <MultilingualTextItem ID="9" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text>'Leitura do PM5340 via Modbus TCP (MB_CLIENT)'</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+    </ObjectList>
+  </SW.Blocks.FB>
+</Document>

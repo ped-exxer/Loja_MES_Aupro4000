@@ -1,0 +1,66 @@
+FUNCTION "FC_Inversores" : Void
+TITLE = Inversores G120 pelo PROFIBUS DP (telegrama 1)
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.0
+//Comanda os dois inversores G120 (FY102 bomba B1 e FY105 ventilador M1) pelo FB_Inversor_G120 e mostra o estado na IHM.
+//Marcha = comando do FC5 ("SD FY102" / "SD FY105") E segurança OK (%I1.4). Velocidade em % calculada no FC1.
+//Na emergência os inversores param por STO (fiação). O CLP tira a marcha (STW1 = 16#047E) e os comandos da IHM são
+//zerados (FC6): para voltar a girar é preciso um novo comando, que dá a borda OFF1 -> ON que o inversor exige.
+//Reset_Falhas (IHM) reconhece as falhas dos dois inversores (pulso de 500 ms no bit 7 do STW1).
+   VAR_TEMP
+      marchaFY102 : Bool;   // 1 = bomba B1 (FY102) deve girar
+      marchaFY105 : Bool;   // 1 = ventilador M1 (FY105) deve girar
+   END_VAR
+
+
+BEGIN
+	// ===== 1. FY102 - bomba B1 =====
+	// Marcha só com o comando do FC5 e com a segurança OK
+	#marchaFY102 := "SD FY102" AND "ED EMERGENCIA";
+
+	// Chama o bloco do inversor (instância DB_FY102)
+	"DB_FY102"(Habilita := #marchaFY102,
+	           Reset := "DB_IHM".Cmd.Reset_Falhas,
+	           SP_Pct := "SP_FY102_PCT",
+	           ZSW1 := "FY102_ZSW1",
+	           NIST := "FY102_NIST",
+	           STW1 => "FY102_STW1",
+	           NSOLL => "FY102_NSOLL");
+
+	// ===== 2. FY105 - ventilador M1 (arrefecimento) =====
+	// Marcha só com o comando do FC5 e com a segurança OK
+	#marchaFY105 := "SD FY105" AND "ED EMERGENCIA";
+
+	// Chama o bloco do inversor (instância DB_FY105)
+	"DB_FY105"(Habilita := #marchaFY105,
+	           Reset := "DB_IHM".Cmd.Reset_Falhas,
+	           SP_Pct := "SP_FY105_PCT",
+	           ZSW1 := "FY105_ZSW1",
+	           NIST := "FY105_NIST",
+	           STW1 => "FY105_STW1",
+	           NSOLL => "FY105_NSOLL");
+
+	// ===== 3. Reset de falha é um pulso =====
+	// O CLP zera o comando da IHM depois de usar (os dois FBs já viram a borda)
+	"DB_IHM".Cmd.Reset_Falhas := FALSE;
+
+	// ===== 4. Estado dos inversores para a IHM =====
+	// FY102 - bomba B1
+	"DB_IHM".Status.FY102.Pronto := "DB_FY102".Pronto;
+	"DB_IHM".Status.FY102.Operando := "DB_FY102".Operando;
+	"DB_IHM".Status.FY102.Falha := "DB_FY102".Falha;
+	"DB_IHM".Status.FY102.Alarme := "DB_FY102".Alarme;
+	"DB_IHM".Status.FY102.Comunicacao_OK := "DB_FY102".Comunicacao_OK;
+	"DB_IHM".Status.FY102.Vel_Pct := "DB_FY102".Vel_Pct;
+
+	// FY105 - ventilador M1
+	"DB_IHM".Status.FY105.Pronto := "DB_FY105".Pronto;
+	"DB_IHM".Status.FY105.Operando := "DB_FY105".Operando;
+	"DB_IHM".Status.FY105.Falha := "DB_FY105".Falha;
+	"DB_IHM".Status.FY105.Alarme := "DB_FY105".Alarme;
+	"DB_IHM".Status.FY105.Comunicacao_OK := "DB_FY105".Comunicacao_OK;
+	"DB_IHM".Status.FY105.Vel_Pct := "DB_FY105".Vel_Pct;
+END_FUNCTION
+

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <Hmi.Screen.Screen ID="0">
+    <AttributeList><Name>S_Ref_SingleBit</Name><Number>92</Number></AttributeList>
+    <ObjectList>
+      <Hmi.Screen.ScreenLayer ID="1" CompositionName="Layers">
+        <AttributeList><Index>0</Index></AttributeList>
+        <ObjectList>
+          <Hmi.Screen.Circle ID="2" CompositionName="ScreenItems">
+            <AttributeList><ObjectName>Lamp_SB</ObjectName><Left>10</Left><Top>10</Top><Width>30</Width><Height>30</Height><Radius>15</Radius></AttributeList>
+            <ObjectList>
+              <Hmi.Dynamic.SingleBitAppearanceAnimation ID="3" CompositionName="Animations">
+                <AttributeList><BitPosition>0</BitPosition><Name>SingleBitAppearanceAnimation</Name></AttributeList>
+                <ObjectList>
+                  <Hmi.Dynamic.TagElementTrigger ID="4" CompositionName="SingleBitTag">
+                    <LinkList><Tag TargetID="@OpenLink"><Name>R_Int</Name></Tag></LinkList>
+                  </Hmi.Dynamic.TagElementTrigger>
+                </ObjectList>
+              </Hmi.Dynamic.SingleBitAppearanceAnimation>
+            </ObjectList>
+          </Hmi.Screen.Circle>
+        </ObjectList>
+      </Hmi.Screen.ScreenLayer>
+    </ObjectList>
+  </Hmi.Screen.Screen>
+</Document>

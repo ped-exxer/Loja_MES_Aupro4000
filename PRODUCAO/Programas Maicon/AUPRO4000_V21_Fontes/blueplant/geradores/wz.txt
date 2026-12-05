@@ -1,0 +1,116 @@
+{
+  "success": true,
+  "elementType": "WizardSymbol",
+  "description": "Pre-built industrial symbols with configurable appearance",
+  "wizardTypes": [
+    {
+      "symbolName": "Wizard/BLOWER",
+      "description": "Industrial blower/fan symbol"
+    },
+    {
+      "symbolName": "Wizard/MOTOR",
+      "description": "Electric motor symbol"
+    },
+    {
+      "symbolName": "Wizard/PUMP",
+      "description": "Pump symbol (various styles)"
+    },
+    {
+      "symbolName": "Wizard/TANK",
+      "description": "Storage tank symbol"
+    },
+    {
+      "symbolName": "Wizard/VALVE",
+      "description": "Valve symbol (various styles)"
+    }
+  ],
+  "requiredProperties": {
+    "Type": {
+      "value": "Symbol",
+      "description": "Element type (always 'Symbol')"
+    },
+    "SymbolName": {
+      "type": "string",
+      "required": true,
+      "format": "Wizard/{TYPE}",
+      "options": [
+        "Wizard/BLOWER",
+        "Wizard/MOTOR",
+        "Wizard/PUMP",
+        "Wizard/TANK",
+        "Wizard/VALVE"
+      ]
+    },
+    "Left": {
+      "type": "number",
+      "description": "X position (Canvas only)"
+    },
+    "Top": {
+      "type": "number",
+      "description": "Y position (Canvas only)"
+    },
+    "Width": {
+      "type": "number",
+      "default": 65,
+      "description": "Symbol width — does NOT need to be 65. Symbols scale to any proportional size (e.g., 40, 80, 120)."
+    },
+    "Height": {
+      "type": "number",
+      "default": 65,
+      "description": "Symbol height — keep same as Width for square symbols. Any size works."
+    }
+  },
+  "optionalProperties": {
+    "SymbolLabels": {
+      "type": "array",
+      "description": "Parameter bindings for the symbol",
+      "itemStructure": {
+        "Type": "SymbolLabel",
+        "Key": "Label key name (e.g., 'State')",
+        "LabelName": "Display name for the label",
+        "LabelValue": "Binding: @Tag.Name.Value",
+        "FieldType": "Expression"
+      }
+    },
+    "AllowConnections": {
+      "type": "boolean",
+      "default": false,
+      "description": "Allow this symbol to be a connection target for Connectors (default false)."
+    },
+    "HasLegend": {
+      "type": "boolean",
+      "default": false,
+      "description": "Create a legend label linked to this symbol (default false). The legend is a sibling label on the display Canvas, auto-positioned near the symbol. Only created when the display root is a Canvas and the symbol is not nested in a group."
+    },
+    "Legend": {
+      "type": "object",
+      "description": "Optional overrides for the legend created by HasLegend=true. Ignored unless HasLegend=true.",
+      "itemStructure": {
+        "LinkedValue": "Legend text — a static string or a tag/expression (@Tag.X). Defaults to an auto-generated name.",
+        "TextWrap": "true/false — wrap the legend text (default false).",
+        "Offset": "{ x, y } pixel offset applied to the auto-computed legend position."
+      }
+    }
+  },
+  "example": {
+    "Type": "Symbol",
+    "SymbolName": "Wizard/VALVE",
+    "Left": 100,
+    "Top": 200,
+    "Width": 65,
+    "Height": 65,
+    "SymbolLabels": [
+      {
+        "Type": "SymbolLabel",
+        "Key": "State",
+        "LabelName": "State",
+        "LabelValue": "@Tag.ValveState.Value",
+        "FieldType": "Expression"
+      }
+    ]
+  },
+  "note": "Wizard symbols are created with default appearance. The AI creates them with data bindings (State, RPM, Rotate labels). Visual customization (orientation, style, pipes) is done by the user in Designer after creation.",
+  "customization": "To customize appearance: double-click the symbol in Designer → click the 'Wizard' button → choose Appearance (Inst+Pipe/Simple/Detailed), Orientation (Left/Right/Top/Bottom), Feet, and Output direction. The variant code (e.g., DET_RIG_BTF_TOP) updates automatically.",
+  "sizingNote": "Symbols scale to ANY size — pick a Width/Height that fits your display layout. The default 65x65 is just a starting point. Use 40x40 for compact, 80x80 for medium, 120x120 for large.",
+  "callNumber": 46
+}

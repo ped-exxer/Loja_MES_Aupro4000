@@ -1,0 +1,81 @@
+FUNCTION "FC_Comunicacao_MES" : Void
+TITLE = Comunicação com o MES (DB MES)
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.0
+//Publica no DB "MES" (layout do contrato packages\contrato-clp, importado sem editar) a parte que não depende da
+//sequência da OP: vida do CLP, estado (ocioso / em falha), código de alarme e as temperaturas ao vivo.
+//Chamado por ÚLTIMO no OB1 (depois do FC6, FC2 e FC8: valores do ciclo atual).
+//Ainda NÃO pega pedidos: EcoSeq, Resultado, OpExecucao, Etapa, OpConcluida e os campos de fim de OP ficam como estão
+//(preenchido pela sequência da OP, a implementar). O MES vê o pedido disponível sem ser recebido, que é o certo
+//enquanto não houver sequência. A área de escrita do MES (VidaMes, SeqPedido, NumeroOp, Sp*) só é lida.
+//A assinatura (Assinatura, AssinaturaValor) nunca é escrita.
+   VAR_TEMP
+      alarme : Int;   // Código de alarme a publicar (o de menor código ativo)
+   END_VAR
+
+   VAR CONSTANT
+      ESTADO_OCIOSO : Int := 0;   // Códigos de Estado do contrato
+      ESTADO_EM_FALHA : Int := 3;
+   END_VAR
+
+
+BEGIN
+
+	 // ===== 1. Vida do CLP =====
+	 // +1 a cada 100 ms (borda de subida do Clock_10Hz). O MES considera o CLP parado se VidaClp não mudar por 5 s.
+	 IF "Clock_10Hz" AND NOT "MES_Clock_10Hz_Anterior" THEN
+	     "MES".VidaClp := UINT_TO_WORD(WORD_TO_UINT("MES".VidaClp) + 1);
+	 END_IF;
+	 "MES_Clock_10Hz_Anterior" := "Clock_10Hz";
+
+	 // ===== 2. Alarme: o intertravamento ativo de menor código (codigos.ts, ALARME) =====
+	 IF "DB_IHM".Alarme.Emergencia THEN
+	     #alarme := 1;    // emergência (%I1.4)
+	 ELSIF "DB_IHM".Alarme.PSH103_Pressao_Alta_TQ01 THEN
+	     #alarme := 2;    // PSH-103 pressão alta no TQ-01
+	 ELSIF "DB_IHM".Alarme.TSH104_Temp_Alta_TQ01 THEN
+	     #alarme := 3;    // TSH-104 temperatura alta no TQ-01
+	 // 4 LSL-104 (TQ-01 sem nível): só será publicado com OP em pressurizar, aquecer, resfriar ou transferir
+	 //   (TQ-01 vazio com a bancada parada é normal). Depende da sequência da OP, a implementar.
+	 ELSIF "DB_IHM".Alarme.FSL102_Contraseco THEN
+	     #alarme := 5;    // FSL-102 bomba B1 sem vazão (contraseco)
+	 ELSIF "DB_IHM".Alarme.LSL105_Nivel_Baixo_TQ00 THEN
+	     #alarme := 6;    // LSL do reservatório (no programa: LSL105 / TQ-00)
+	 ELSIF "DB_IHM".Alarme.LSH101_Nivel_Alto_TQ02 THEN
+	     #alarme := 7;    // LSH-101 TQ-02 cheio
+	 // 8 LSL-101 (TQ-02 sem nível): sem alarme por enquanto. Só faz sentido na etapa aguardar (sequência da OP),
+	 //   e o sentido do contato %I0.4 ainda vai ser conferido.
+	 // 9 PTT-106 (falta de ar de instrumento): sem alarme. Não há sinal do PTT-106 na bancada.
+	 ELSIF "DB_IHM".Alarme.FY102_Falha OR "DB_IHM".Alarme.FY102_Sem_Comunicacao THEN
+	     #alarme := 10;   // FY-102 falha do inversor da bomba B1
+	 ELSIF "DB_IHM".Alarme.FY105_Falha OR "DB_IHM".Alarme.FY105_Sem_Comunicacao THEN
+	     #alarme := 11;   // FY-105 falha do inversor do ventilador M1
+	 ELSE
+	     #alarme := 0;    // nenhum
+	 END_IF;
+	 "MES".Alarme := INT_TO_WORD(#alarme);   // Alarme é Word no contrato
+
+	 // ===== 3. Estado da bancada =====
+	 // 3 em falha com algum alarme ativo; senão 0 ocioso.
+	 // 1 em produção e 2 parada: preenchido pela sequência da OP, a implementar.
+	 IF #alarme <> 0 THEN
+	     "MES".Estado := #ESTADO_EM_FALHA;
+	 ELSE
+	     "MES".Estado := #ESTADO_OCIOSO;
+	 END_IF;
+
+	 // ===== 4. Temperaturas ao vivo =====
+	 // Pelo sinal físico: canal 2 do conversor IO-Link X0.4 (TT105b no programa) = água do TQ-02;
+	 // canal 1 (TT105a) = reservatório. No P&ID e no contrato os nomes estão trocados (TE-105a = TQ-02,
+	 // TE-105b = reservatório): dúvida D3. Confirmar no campo qual PT100 está em cada canal.
+	 "MES".TemperaturaTq02 := "DB_IHM".IOLink.TT105b_Temp_C;
+	 "MES".TemperaturaReservatorio := "DB_IHM".IOLink.TT105a_Temp_C;
+
+	 // ===== 5. Pedido e fim de OP =====
+	 // EcoSeq, Resultado, Etapa, OpExecucao, OpConcluida, ResultadoOp, VolumeProduzido, TemperaturaProduto e Tempo*:
+	 // preenchido pela sequência da OP, a implementar. Nada é escrito aqui por enquanto.
+
+END_FUNCTION
+

@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document><Engineering version="V21" />
+<Hmi.Screen.ScreenTemplate ID="0"><AttributeList><BackColor>182, 182, 182</BackColor><Name>T_Modelo</Name></AttributeList><ObjectList><Hmi.Screen.ScreenLayer ID="33" CompositionName="Layers"><AttributeList><Index>0</Index></AttributeList><ObjectList><Hmi.Screen.Rectangle ID="34" CompositionName="ScreenItems"><AttributeList><ObjectName>Hdr</ObjectName><Left>0</Left><Top>0</Top><Width>800</Width><Height>40</Height><BackColor>0, 51, 102</BackColor></AttributeList></Hmi.Screen.Rectangle></ObjectList></Hmi.Screen.ScreenLayer></ObjectList></Hmi.Screen.ScreenTemplate></Document>

@@ -1,0 +1,145 @@
+{
+  "success": true,
+  "query": "Siemens S7 connector",
+  "searchSource": "local",
+  "totalResults": 6,
+  "results": [
+    {
+      "title": "Siemens S7 Devices Connector (Legacy)",
+      "section": "Connectors Library",
+      "url": "https://docs.tatsoft.com/pages/viewpage.action?pageId=176030980",
+      "labels": [
+        "connector",
+        "recently-updated"
+      ],
+      "tags": [
+        "tag",
+        "symbol",
+        "script",
+        "plc",
+        "database",
+        "report",
+        "channel",
+        "node",
+        "point",
+        "connectors"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "# Siemens S7 Devices Connector (Legacy) S7 300/400/1200/1500 - Name: **Siemens** - Version: 2.2.2.1 - Protocol: Proprietary - Interface: TCP/IP - Runtime: .NET 4.8 (Windows) - Configuration: Devices / Protocols ## Overview | Communication Driver Information | |---| | Driver name | Siemens | |...",
+      "source": "local"
+    },
+    {
+      "title": "Siemens S7 Plus Devices Connector",
+      "section": "Connectors Library",
+      "url": "https://docs.tatsoft.com/display/FX/Siemens+S7+Plus+Devices+Connector",
+      "labels": [
+        "connector",
+        "recently-updated"
+      ],
+      "tags": [
+        "tag",
+        "symbol",
+        "script",
+        "plc",
+        "database",
+        "report",
+        "channel",
+        "node",
+        "point",
+        "connectors"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "# Siemens S7 Plus Devices Connector S7 300/400/1200/1500 - Name: **SiemensPlus** - Version: 2.2.2.3 - Protocol: Proprietary - Interface: TCP/IP - Runtime: .NET 2.0 (Multiplatform) - Configuration: Devices / Protocols ## Overview | Communication Driver Information | |---| | Driver name | SiemensPlus...",
+      "source": "local"
+    },
+    {
+      "title": "Siemens TI505 Connector",
+      "section": "Connectors Library",
+      "url": "https://docs.tatsoft.com/display/FX/Siemens+TI505+Connector",
+      "labels": [
+        "connector"
+      ],
+      "tags": [
+        "channel",
+        "node",
+        "point",
+        "connectors"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "# Siemens TI505 Connector Simatic/TI 505 and compatibles devices - Name: **SimaticTI505** - Version: 1.0.1.0 - Protocol: CAMP and CAMP+Packed Task Code - Interface: TCP/IP - Runtime: .NET 4.8 (Windows) - Configuration: Devices / Protocols ## Overview SiemensTI505 driver implements communication with...",
+      "source": "local"
+    },
+    {
+      "title": "Siemens S7 Devices Tag Importer",
+      "section": "Technical Reference",
+      "url": "https://docs.tatsoft.com/display/FX/Siemens+S7+Devices+Tag+Importer",
+      "labels": [
+        "importer",
+        "reference"
+      ],
+      "tags": [
+        "tag",
+        "display",
+        "plc",
+        "security",
+        "node",
+        "reference"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "# Siemens S7 Devices Tag Importer Explanation on to import tags from Siemens S7 Devices. **Reference**→**Solution → Designer**→**Settings and Tools**→**Import Tags** → Siemens S7 You'll use the Import Siemens Address Configuration wizard to import tags from a Siemens PLC into the software platform....",
+      "source": "local"
+    },
+    {
+      "title": "Browse By Connector Group",
+      "section": "Connectors Library",
+      "url": "https://docs.tatsoft.com/display/FX/Browse+By+Connector+Group",
+      "labels": [
+        "reference"
+      ],
+      "tags": [
+        "tag",
+        "historian",
+        "modbus",
+        "opc",
+        "mqtt",
+        "plc",
+        "database",
+        "sql",
+        "security",
+        "uns",
+        "connectors"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "...AB/Rockwell, Beckhoff, Bosh, Codesys, Mitsubishi, National Instruments, Omron, Schneider Electric, Siemens | 27 | | Factory-Floor Interfaces | Field devices and specialized equipment | 26 | | Historian & Databases | SQL Databases, Database Providers, Time-series Databases, Process Historians | 13 |...",
+      "source": "local"
+    },
+    {
+      "title": "Display Connectors",
+      "section": "Connectors Library",
+      "url": "https://docs.tatsoft.com/display/FX/Display+Connectors",
+      "labels": [
+        "recently-updated"
+      ],
+      "tags": [
+        "display",
+        "symbol",
+        "node",
+        "point",
+        "connectors"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "# Display Connectors Draw lines linking two elements on a display, with endpoints snapped to connection points on shapes or symbols. **Reference**→**Controls**→ Connectors**Version 10.1.5+** Connectors are polyline elements with both endpoints registered to a host element. When you move a host shape...",
+      "source": "local"
+    }
+  ],
+  "hints": [
+    "Call search_docs again with fetch_url parameter to read the full page content — snippets shown here are abbreviated."
+  ],
+  "callNumber": 8
+}

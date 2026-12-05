@@ -1,0 +1,2 @@
+﻿EXPORT p1_antes
+HMIEXPORT p1_antes_hmi

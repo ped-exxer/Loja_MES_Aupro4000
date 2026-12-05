@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "tableType": "UnsTags",
+  "mode": "upsert",
+  "result": {
+    "success": true,
+    "tableType": "UnsTags",
+    "created": 0,
+    "modified": 1,
+    "unchanged": 0,
+    "skipped": 0,
+    "objects": [
+      "Bancada/Com/ComunicacaoOK"
+    ],
+    "navigatedTo": "Tags",
+    "compile": null,
+    "warnings": null,
+    "skippedDetails": null,
+    "messages": [
+      "Import UnsTags: Created=0, Modified=1, Unchanged=0, Skipped=0, Deleted=0, BlockedDeletes=0, Errors=0"
+    ],
+    "currentTab": "Tags",
+    "pageDescription": "write_objects result for UnsTags",
+    "tabActions": [
+      "export_graph(format:rj|jsonld|ttl|nt)"
+    ]
+  },
+  "callNumber": 162
+}

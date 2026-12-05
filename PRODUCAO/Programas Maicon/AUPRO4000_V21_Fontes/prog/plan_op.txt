@@ -1,0 +1,47 @@
+# 2026-12-05 sequência da OP: FB3/DB31/DB32, aperto de mão (FC11), FC6/FC12/FC13, D3 (TE-105a/b, IHM), D4 (L/min), D7 (chaves NA)
+SAVE
+BACKUP antes-sequencia-op
+BEGIN
+TAGREN IOL_TT105A_CH1|IOL_TE105B_CH1
+TAGREN IOL_TT105B_CH2|IOL_TE105A_CH2
+TAGSET IO_LINK|IOL_TE105B_CH1|Word|%IW260|Conversor IO-Link 2x0..10 V (X0.4) canal 1: TE-105b temperatura do reservatório (U1, R3; projeto elétrico folha 9). Conferir IODD e escala do conversor PT100
+TAGSET IO_LINK|IOL_TE105A_CH2|Word|%IW262|Conversor IO-Link 2x0..10 V (X0.4) canal 2: TE-105a temperatura da água do TQ-02 (U2, R4; projeto elétrico folha 9). Conferir IODD e escala do conversor PT100
+TAGSET Default tag table|ED LSL101|Bool|%I0.4|LSL101 TQ-02 (chave NA, direta): 1 = há água, 0 = sem água. Sequência da OP: fim da devolução e alarme 8 na etapa aguardar
+TAGSET Default tag table|ED LSH101|Bool|%I0.5|LSH101 nível alto TQ-02 (chave NA via RA7, também abre a marcha do FY102 por fio). 1 = água no nível alto
+TAGSET Default tag table|ED LSL104|Bool|%I1.0|LSL104 TQ-01 (chave NA, direta): 1 = há água, 0 = sem nível (corta o aquecedor)
+TAGSET Default tag table|ED LSL105|Bool|%I1.1|LSL105 reservatório TQ-00 (chave NA via RA8): 1 = há água, 0 = sem água (DB_IHM.Param.LSL105_ATIVO_EM_1 = FALSE). Painel: RA8 21-22 corta a B1 com água, trocar para 21-24
+TAGSET Default tag table|ED FSL102|Bool|%I1.5|FSL102 contraseco da B1 (boia NA via RA9): 1 = há água na sucção, 0 = sem água (DB_IHM.Param.FSL102_ATIVO_EM_1 = FALSE). Painel: RA9 21-22 corta a B1 com água, trocar para 21-24
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\op_fontes\DB_IHM.db
+BLOCKNUM DB_IHM|20
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\op_fontes\DB32_OP.db
+BLOCKNUM DB_OP|32
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\op_fontes\FB3_Sequencia_OP.scl
+BLOCKNUM FB_Sequencia_OP|3
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\op_fontes\DB31_Sequencia_OP.db
+BLOCKNUM DB_Sequencia_OP|31
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\op_fontes\FC8_Escalas_IOLink.scl
+BLOCKNUM FC_Escalas_IOLink|8
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\op_fontes\FC6_Comandos_Intertravamentos.scl
+BLOCKNUM FC_Comandos_Intertravamentos|6
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\op_fontes\FC11_Comunicacao_MES.scl
+BLOCKNUM FC_Comunicacao_MES|11
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\op_fontes\FC12_Comunicacao_BluePlant.scl
+BLOCKNUM FC_Comunicacao_BluePlant|12
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\op_fontes\FC13_Mapa_Simulador.scl
+BLOCKNUM FC_Mapa_Simulador|13
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\op_fontes\DB30_BluePlant.db
+BLOCKNUM DB_BluePlant|30
+XML D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\op_fontes\OB1_Main.xml
+HMIIMPORT tagtable|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\op_fontes\hmi\Tags_DB_IHM.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\op_fontes\hmi\01_Visao_Geral.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\op_fontes\hmi\04_Instrumentos.xml
+BLOCKATTR Main|ProgrammingLanguage
+BLOCKATTR DB_IHM|MemoryLayout
+BLOCKATTR DB_BluePlant|MemoryLayout
+BLOCKATTR DB_OP|MemoryLayout
+BLOCKATTR DB_Sequencia_OP|MemoryLayout
+BLOCKATTR Cyclic interrupt|CyclicTime
+END
+COMPILE
+EXPORT op_depois
+HMIEXPORT op_depois_hmi

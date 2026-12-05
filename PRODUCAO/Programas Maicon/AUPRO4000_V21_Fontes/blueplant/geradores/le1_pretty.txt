@@ -1,0 +1,821 @@
+{
+"success": true,
+"multiQuery": true,
+"count": 5,
+"results": {
+"Button": {
+"success": true,
+"schema": {
+"source": "reflection",
+"category": "Interaction",
+"platform": "Portable",
+"propertySchema": {
+"elementType": "Button",
+"description": "",
+"properties": [
+{
+"name": "Left",
+"type": "Double",
+"default": 0,
+"description": "X position from left edge",
+"unit": "pixels"
+},
+{
+"name": "Top",
+"type": "Double",
+"default": 0,
+"description": "Y position from top edge",
+"unit": "pixels"
+},
+{
+"name": "Width",
+"type": "Double",
+"default": 100,
+"description": "Element width",
+"unit": "pixels"
+},
+{
+"name": "Height",
+"type": "Double",
+"default": 100,
+"description": "Element height",
+"unit": "pixels"
+},
+{
+"name": "LabelLink",
+"type": "String",
+"default": "",
+"description": "Label/caption text — static string, tag expression, or composite template. Static: 'Temperature'. Bare reference: '@Tag.Description'. Composite template: 'Value: {@Tag.X}' (curly-brace tag refs MUST start with '@')."
+},
+{
+"name": "LabelMethodList",
+"type": "String",
+"default": ""
+},
+{
+"name": "LabelPreviewMode",
+"type": "Enum",
+"default": 0,
+"description": "Design-time label preview (LinkedTags, Placeholder, Whitespace)",
+"validValues": [
+"LinkedTags",
+"Placeholder",
+"Whitespace"
+]
+},
+{
+"name": "LabelWidthAuto",
+"type": "Boolean",
+"default": true,
+"description": "Auto-calculate label width (true) or use manual LabelWidth (false)"
+},
+{
+"name": "LabelWidth",
+"type": "Double",
+"default": 80.0,
+"description": "Manual label column width in pixels. Only applies when LabelWidthAuto=false and LabelPosition is Left/FarLeft."
+},
+{
+"name": "LabelPosition",
+"type": "Enum",
+"default": 3,
+"description": "Position of label relative to control (Auto, Top, Left, CenterLeft, FarLeft, Inside, None)",
+"validValues": [
+"Auto",
+"Top",
+"left",
+"Left",
+"Inside",
+"None",
+"FarLeft",
+"CenterLeft"
+]
+},
+{
+"name": "Localize",
+"type": "Boolean",
+"default": false,
+"description": "Enable runtime text localization (true/false)"
+},
+{
+"name": "LabelFormatLink",
+"type": "String",
+"default": "",
+"description": "Tag reference or format expression for label output"
+},
+{
+"name": "LabelFormatMethodList",
+"type": "String",
+"default": ""
+},
+{
+"name": "HorizontalContentAlignment",
+"type": "Enum",
+"default": 0,
+"validValues": [
+"Left",
+"Center",
+"Right",
+"Stretch"
+]
+},
+{
+"name": "VerticalContentAlignment",
+"type": "Enum",
+"default": 0,
+"validValues": [
+"Top",
+"Center",
+"Bottom",
+"Stretch"
+]
+},
+{
+"name": "Background",
+"type": "Color",
+"description": "Background color (#AARRGGBB). Themed by default — OMIT to use theme."
+},
+{
+"name": "Foreground",
+"type": "Color",
+"description": "Text/foreground color (#AARRGGBB). Themed by default — OMIT to use theme."
+},
+{
+"name": "BorderBrush",
+"type": "Color",
+"description": "Border color (#AARRGGBB)."
+},
+{
+"name": "BorderThickness",
+"type": "String",
+"description": "Border thickness (single value or 'left,top,right,bottom')."
+}
+]
+}
+},
+"callNumber": 44
+},
+"NumericTextBox": {
+"success": true,
+"schema": {
+"source": "reflection",
+"category": "Interaction",
+"platform": "Portable",
+"propertySchema": {
+"elementType": "NumericTextBox",
+"description": "",
+"properties": [
+{
+"name": "Left",
+"type": "Double",
+"default": 0,
+"description": "X position from left edge",
+"unit": "pixels"
+},
+{
+"name": "Top",
+"type": "Double",
+"default": 0,
+"description": "Y position from top edge",
+"unit": "pixels"
+},
+{
+"name": "Width",
+"type": "Double",
+"default": 100,
+"description": "Element width",
+"unit": "pixels"
+},
+{
+"name": "Height",
+"type": "Double",
+"default": 100,
+"description": "Element height",
+"unit": "pixels"
+},
+{
+"name": "LinkedValue",
+"type": "String",
+"default": "",
+"description": "Tag binding OR composite template. BARE REFERENCE: '@Tag.Temperature' renders just the value. COMPOSITE TEMPLATE (for text-display elements like TextBlock / Label / Button — for labeled values): 'Temperature: {@Tag.Reactor/Temperature_C} °C' — curly-brace tag refs MUST start with '@' ('{@Tag.X}', NOT '{Tag.X}'). On ComboBox in DataTable/FK mode, receives the SelectedValuePath column value from the selected row."
+},
+{
+"name": "MinValueLink",
+"type": "String",
+"default": "",
+"description": "Minimum allowed value or tag binding (gauge scale min, input clamping range, slider min)"
+},
+{
+"name": "MaxValueLink",
+"type": "String",
+"default": "",
+"description": "Maximum allowed value or tag binding (gauge scale max, input clamping range, slider max)"
+},
+{
+"name": "AddTagUnits",
+"type": "Boolean",
+"default": false,
+"description": "Append tag's unit suffix to displayed value (true/false)"
+},
+{
+"name": "CustomUnits",
+"type": "String",
+"default": "",
+"description": "Custom unit text to append to value display (e.g., '°C', 'PSI')"
+},
+{
+"name": "FormatLink",
+"type": "String",
+"default": "",
+"description": "Display format string or tag expression (e.g., 'N2' for 2 decimal places, 'P0' for percent)"
+},
+{
+"name": "FormatMethodList",
+"type": "String",
+"default": ""
+},
+{
+"name": "TextPreviewMode",
+"type": "Enum",
+"default": 1,
+"description": "Design-time text preview mode (LinkedTags, Placeholder, Whitespace)",
+"validValues": [
+"LinkedTags",
+"Placeholder",
+"Whitespace"
+]
+},
+{
+"name": "StepLink",
+"type": "String",
+"default": "1",
+"description": "Increment/decrement step value or tag binding (NumericTextBox up/down buttons)"
+},
+{
+"name": "LabelLink",
+"type": "String",
+"default": "",
+"description": "Label/caption text — static string, tag expression, or composite template. Static: 'Temperature'. Bare reference: '@Tag.Description'. Composite template: 'Value: {@Tag.X}' (curly-brace tag refs MUST start with '@')."
+},
+{
+"name": "LabelMethodList",
+"type": "String",
+"default": ""
+},
+{
+"name": "LabelPreviewMode",
+"type": "Enum",
+"default": 0,
+"description": "Design-time label preview (LinkedTags, Placeholder, Whitespace)",
+"validValues": [
+"LinkedTags",
+"Placeholder",
+"Whitespace"
+]
+},
+{
+"name": "LabelWidthAuto",
+"type": "Boolean",
+"default": true,
+"description": "Auto-calculate label width (true) or use manual LabelWidth (false)"
+},
+{
+"name": "LabelWidth",
+"type": "Double",
+"default": 80.0,
+"description": "Manual label column width in pixels. Only applies when LabelWidthAuto=false and LabelPosition is Left/FarLeft."
+},
+{
+"name": "LabelPosition",
+"type": "Enum",
+"default": 2,
+"description": "Position of label relative to control (Auto, Top, Left, CenterLeft, FarLeft, Inside, None)",
+"validValues": [
+"Auto",
+"Top",
+"left",
+"Left",
+"Inside",
+"None",
+"FarLeft",
+"CenterLeft"
+]
+},
+{
+"name": "LabelFormatLink",
+"type": "String",
+"default": "",
+"description": "Tag reference or format expression for label output"
+},
+{
+"name": "LabelFormatMethodList",
+"type": "String",
+"default": ""
+},
+{
+"name": "LabelBrush",
+"type": "Color",
+"description": "Custom color for label text (#AARRGGBB). Omit to use theme."
+},
+{
+"name": "LabelBrushColorId",
+"type": "Integer",
+"description": "Theme color ID for label text color"
+},
+{
+"name": "Localize",
+"type": "Boolean",
+"default": false,
+"description": "Enable runtime text localization (true/false)"
+},
+{
+"name": "FieldBorder",
+"type": "Enum",
+"default": 0,
+"description": "Control border style (OutlineOnly, OutlineAndFill, None)",
+"validValues": [
+"OutlineAndFill",
+"OutlineOnly",
+"HorizontalLine"
+]
+},
+{
+"name": "ShowClearButton",
+"type": "Boolean",
+"default": false,
+"description": "Show clear/reset button inside the control (true/false)"
+},
+{
+"name": "SelectedText",
+"type": "String"
+},
+{
+"name": "SelectionLength",
+"type": "Integer",
+"default": 0
+},
+{
+"name": "SelectionStart",
+"type": "Integer",
+"default": 0
+},
+{
+"name": "CaretIndex",
+"type": "Integer"
+},
+{
+"name": "HorizontalContentAlignment",
+"type": "Enum",
+"default": 0,
+"validValues": [
+"Left",
+"Center",
+"Right",
+"Stretch"
+]
+},
+{
+"name": "VerticalContentAlignment",
+"type": "Enum",
+"default": 0,
+"validValues": [
+"Top",
+"Center",
+"Bottom",
+"Stretch"
+]
+},
+{
+"name": "Background",
+"type": "Color",
+"description": "Background color (#AARRGGBB). Themed by default — OMIT to use theme."
+},
+{
+"name": "Foreground",
+"type": "Color",
+"description": "Text/foreground color (#AARRGGBB). Themed by default — OMIT to use theme."
+},
+{
+"name": "BorderBrush",
+"type": "Color",
+"description": "Border color (#AARRGGBB)."
+},
+{
+"name": "BorderThickness",
+"type": "String",
+"description": "Border thickness (single value or 'left,top,right,bottom')."
+},
+{
+"name": "Text",
+"type": "String",
+"description": "Static text or expression. For data display, use LinkedValue."
+}
+]
+}
+},
+"callNumber": 45
+},
+"TextBlock": {
+"success": true,
+"schema": {
+"source": "reflection",
+"category": "Interaction",
+"platform": "Portable",
+"propertySchema": {
+"elementType": "TextBlock",
+"description": "",
+"properties": [
+{
+"name": "Left",
+"type": "Double",
+"default": 0,
+"description": "X position from left edge",
+"unit": "pixels"
+},
+{
+"name": "Top",
+"type": "Double",
+"default": 0,
+"description": "Y position from top edge",
+"unit": "pixels"
+},
+{
+"name": "Width",
+"type": "Double",
+"default": 100,
+"description": "Element width",
+"unit": "pixels"
+},
+{
+"name": "Height",
+"type": "Double",
+"default": 100,
+"description": "Element height",
+"unit": "pixels"
+},
+{
+"name": "LinkedValue",
+"type": "String",
+"default": "",
+"description": "Tag binding OR composite template. BARE REFERENCE: '@Tag.Temperature' renders just the value. COMPOSITE TEMPLATE (for text-display elements like TextBlock / Label / Button — for labeled values): 'Temperature: {@Tag.Reactor/Temperature_C} °C' — curly-brace tag refs MUST start with '@' ('{@Tag.X}', NOT '{Tag.X}'). On ComboBox in DataTable/FK mode, receives the SelectedValuePath column value from the selected row."
+},
+{
+"name": "FormatLink",
+"type": "String",
+"default": "",
+"description": "Display format string or tag expression (e.g., 'N2' for 2 decimal places, 'P0' for percent)"
+},
+{
+"name": "FormatMethodList",
+"type": "String",
+"default": ""
+},
+{
+"name": "MaxLength",
+"type": "Integer",
+"default": 0,
+"description": "Maximum number of characters allowed (0 = unlimited)"
+},
+{
+"name": "UseStringEditor",
+"type": "Boolean"
+},
+{
+"name": "NotUseStringEditor",
+"type": "Boolean"
+},
+{
+"name": "Localize",
+"type": "Boolean",
+"default": false,
+"description": "Enable runtime text localization (true/false)"
+},
+{
+"name": "TextPreviewMode",
+"type": "Enum",
+"default": 1,
+"description": "Design-time text preview mode (LinkedTags, Placeholder, Whitespace)",
+"validValues": [
+"LinkedTags",
+"Placeholder",
+"Whitespace"
+]
+},
+{
+"name": "TextWrapping",
+"type": "Enum",
+"default": 1,
+"validValues": [
+"WrapWithOverflow",
+"NoWrap",
+"Wrap"
+]
+},
+{
+"name": "Background",
+"type": "Color",
+"description": "Background color (#AARRGGBB). Themed by default — OMIT to use theme."
+},
+{
+"name": "Foreground",
+"type": "Color",
+"description": "Text/foreground color (#AARRGGBB). Themed by default — OMIT to use theme."
+},
+{
+"name": "Text",
+"type": "String",
+"description": "Static text or expression. For data display, use LinkedValue."
+}
+]
+}
+},
+"callNumber": 46
+},
+"TrendChart": {
+"success": true,
+"schema": {
+"source": "GetMCPDefaultTemplate",
+"category": "Charts",
+"platform": "Portable",
+"complexSchema": {
+"elementType": "TrendChart",
+"canvasOnly": false,
+"description": "Real-time and historical trend chart for displaying tag values over time. Supports multiple pens, cursors, and configurable time ranges.",
+"defaultTemplate": {
+"Type": "TrendChart",
+"Left": 0,
+"Top": 0,
+"Width": 400,
+"Height": 200,
+"Version": 1,
+"Duration": "1m",
+"XMinValue": 0,
+"XMaxValue": 100,
+"XLabels": 2,
+"XLabelDegrees": 0,
+"YMinValue": 0,
+"YMaxValue": 100,
+"YLabels": 3,
+"XGridLines": 4,
+"YGridLines": 5,
+"LegendPlacement": "BottomPanel",
+"VerticalCursor": true,
+"CursorBrush": "#FF2F4F4F",
+"SecondaryCursorBrush": "#FF006400",
+"ShowPrimaryCursorCloseButton": true,
+"ShowSecondaryCursorCloseButton": true,
+"ForegroundEdit": "#FF000000",
+"ForegroundEditThemeId": 16,
+"BackgroundEdit": "#FFFFFFFF",
+"BackgroundEditThemeId": 9,
+"BorderBrushEdit": "#FF909090",
+"BorderBrushEditThemeId": 1,
+"BorderBrush": "#FF909090",
+"Background": "#FFFFFFFF",
+"BackgroundTheme": "ControlBackground",
+"ForegroundTheme": "TextForeground",
+"BorderBrushTheme": "DefaultBorder",
+"Pens": {
+"Type": "TrendPenList",
+"Children": [],
+"Capacity": 0
+}
+},
+"keyProperties": [
+{
+"name": "Left",
+"description": "X position from left edge (pixels)",
+"examples": [
+"0",
+"100",
+"300"
+]
+},
+{
+"name": "Top",
+"description": "Y position from top edge (pixels)",
+"examples": [
+"0",
+"50",
+"200"
+]
+},
+{
+"name": "Width",
+"description": "Control width in pixels",
+"examples": [
+"300",
+"400",
+"600"
+]
+},
+{
+"name": "Height",
+"description": "Control height in pixels",
+"examples": [
+"200",
+"300",
+"400"
+]
+},
+{
+"name": "Duration",
+"description": "Time window (Nm=minutes, Nh=hours, Nd=days)",
+"examples": [
+"1m",
+"5m",
+"15m",
+"1h",
+"4h",
+"24h",
+"7d"
+]
+},
+{
+"name": "YMinValue",
+"description": "Y-axis minimum value",
+"examples": [
+"0",
+"-100"
+]
+},
+{
+"name": "YMaxValue",
+"description": "Y-axis maximum value",
+"examples": [
+"100",
+"500",
+"1000"
+]
+},
+{
+"name": "LegendPlacement",
+"description": "Where to show the legend",
+"examples": [
+"BottomPanel",
+"RightPanel",
+"TopPanel",
+"None"
+]
+},
+{
+"name": "XGridLines",
+"description": "Number of vertical grid lines",
+"examples": [
+"4",
+"6",
+"10"
+]
+},
+{
+"name": "YGridLines",
+"description": "Number of horizontal grid lines",
+"examples": [
+"5",
+"10"
+]
+},
+{
+"name": "VerticalCursor",
+"description": "Enable vertical cursor for value inspection",
+"examples": [
+"true",
+"false"
+]
+},
+{
+"name": "Orientation",
+"description": "Chart plotting direction: 0 = Horizontal (time on the X axis, the default), 1 = Vertical top-to-bottom (time on the Y axis), 2 = Vertical bottom-to-top (time on the Y axis, mirrored).",
+"examples": [
+"0",
+"1",
+"2"
+]
+},
+{
+"name": "NavigationControls",
+"description": "Show the runtime navigation toolbar (pan/zoom/scroll) on the chart. Default false.",
+"examples": [
+"true",
+"false"
+]
+},
+{
+"name": "Pens.Children",
+"description": "Array of TrendPen objects - see UsageNotes for structure",
+"examples": [
+"[]"
+]
+}
+],
+"docLink": "https://docs.tatsoft.com/display/FX/TrendChart+Control+Reference",
+"usageNotes": "Use this template as a base. Common modifications:\r\n- Change Left, Top, Width, Height for positioning/sizing\r\n- Set Duration for time window (e.g., '1m', '5m', '1h', '24h')\r\n- Add pens to Pens.Children array with tag bindings\r\n- Adjust chart-level YMinValue / YMaxValue for the chart Y-axis scale\r\n- Set LegendPlacement to control legend position\r\n\r\nTO ADD A PEN, add to Pens.Children array:\r\n{\r\n  \"Type\": \"TrendPen\",\r\n  \"LinkedValue\": \"@Tag.Temperature\",\r\n  \"PenLabel\": \"Temperature\",\r\n  \"Stroke\": \"#FFFF0000\",\r\n  \"Auto\": true\r\n}\r\n\r\nFULL PEN PROPERTIES (TrendPen):\r\n- LinkedValue: Tag binding (required)\r\n- PenLabel: Legend label\r\n- Stroke: Line color (#AARRGGBB)\r\n- StrokeThickness: Line width (default 1)\r\n- MinValue / MaxValue: Pen Y scale (defaults 0 / 100). Used as the pen's range when LimitMinMaxValue=true.\r\n- Auto: bool. true = auto-scale the pen to its observed data (most common for multi-pen mixed-range charts). IMPORTER FOOTGUN: when the writer OMITS this field, the importer defaults Auto=true (overriding the field's declared default of false) — so to use chart-level YMinValue/YMaxValue for this pen, send \"Auto\": false explicitly.\r\n- LimitMinMaxValue: bool (default false). true = clamp the pen render to MinValue / MaxValue (forces explicit pen scale). false = chart-level YMinValue / YMaxValue or Auto applies.\r\n- FilterLevel: int (default 1). Smoothing level for pen rendering — higher values reduce visual noise on high-frequency data.\r\n- Square: bool (default false). true = step-line (square corners between samples); false = interpolated line.\r\n- ShowValueArea: bool (default false). true = show the pen's current value as a callout area on the chart; false = legend-only display.\r\n\r\nSCALING DECISION MATRIX (per pen):\r\n- All pens share the chart Y-axis? Send \"Auto\": false on every pen (the importer would otherwise default Auto=true). Set chart-level YMinValue / YMaxValue.\r\n- Mixed-range pens on one chart? Leave Auto unspecified or send \"Auto\": true per pen — each pen auto-scales to its own data.\r\n- Need to lock a specific pen to a fixed range? Set LimitMinMaxValue=true plus MinValue / MaxValue on that pen.\r\n\r\nNOT SUPPORTED — do not use these on TrendPen (they will be silently dropped on write):\r\n- YMin / YMax (use MinValue / MaxValue)\r\n- YAxisPosition (TTrendChart has a single Y axis; no Left/Right pen placement)\r\n- Visible — RUNTIME-ONLY state by design. TrendPen.Visible is [XmlIgnore] + [DesignerSerializationVisibility(Hidden)]: the in-memory pen flag is set by the importer but never persists to disk (XAML serializer skips XmlIgnore, JSON exporter filters it). It carries legend-interaction / CodeBehind-script visibility at runtime, NOT design-time hide/show. To omit a pen at design time, leave it out of Pens.Children. To hide at runtime, write a CodeBehind script that flips the pen's Visible flag on a GetControl reference.\r\n\r\nCOMMON COLORS: Red=#FFFF0000, Blue=#FF0000FF, Green=#FF00FF00, Yellow=#FFFFFF00, Orange=#FFFF8000"
+}
+},
+"callNumber": 47
+},
+"AlarmViewer": {
+"success": true,
+"schema": {
+"source": "GetMCPDefaultTemplate",
+"category": "Viewer",
+"platform": "Portable",
+"complexSchema": {
+"elementType": "AlarmViewer",
+"canvasOnly": false,
+"description": "Alarm viewer grid with filtering, sorting, column customization, and acknowledgment support",
+"defaultTemplate": {
+"Type": "AlarmViewer",
+"Left": 0,
+"Top": 0,
+"Width": 400,
+"Height": 220,
+"StartDateTime": "{}{@Client.AlarmPage.StartDateTime}",
+"EndDateTime": "{}{@Client.AlarmPage.EndDateTime}",
+"Filter": "{}{@Client.AlarmPage.Filter}",
+"AckByPage": "@Client.AlarmPage.AckPage",
+"ShowRowSelectorPane": false,
+"GridBorderThickness": "1,1,1,1",
+"BorderBrush": "#FF909090",
+"Background": "#FFFFFFFF",
+"BackgroundTheme": "ControlBackground",
+"ForegroundTheme": "TextForeground",
+"BorderBrushTheme": "DefaultBorder",
+"Hotkey": {
+"Type": "HotkeyInfo",
+"Key": "F9"
+}
+},
+"keyProperties": [
+{
+"name": "Left",
+"description": "X position from left edge (pixels)",
+"examples": [
+"0",
+"100",
+"200"
+]
+},
+{
+"name": "Top",
+"description": "Y position from top edge (pixels)",
+"examples": [
+"0",
+"50",
+"100"
+]
+},
+{
+"name": "Width",
+"description": "Control width in pixels",
+"examples": [
+"400",
+"600",
+"800"
+]
+},
+{
+"name": "Height",
+"description": "Control height in pixels",
+"examples": [
+"200",
+"300",
+"400"
+]
+},
+{
+"name": "Filter",
+"description": "Alarm filter expression or tag binding",
+"examples": [
+"",
+"Priority >= 2",
+"@Tag.AlarmFilter",
+"Area = 'Tank1'"
+]
+},
+{
+"name": "StartDateTime",
+"description": "Start time for historical alarm query",
+"examples": [
+"{}{@Client.AlarmPage.StartDateTime}",
+"{}{@Now - 01:00:00}"
+]
+},
+{
+"name": "EndDateTime",
+"description": "End time for historical alarm query",
+"examples": [
+"{}{@Client.AlarmPage.EndDateTime}",
+"{}{@Now}"
+]
+}
+],
+"docLink": "https://docs.tatsoft.com/display/FX/AlarmViewer+Control+Reference",
+"usageNotes": "Use this template as a base. Common modifications:\r\n- Change Left, Top, Width, Height for positioning/sizing\r\n- Set Filter to filter alarms (e.g., 'Priority >= 2', '@Tag.AlarmFilter')\r\n- Set StartDateTime/EndDateTime for historical queries\r\n- Columns are pre-configured with 30 standard alarm fields (Ack, ActiveTime, TagName, Message visible by default). OMIT Columns to use defaults. Only include Columns when you need to change visibility, width, or order.\r\n- To customize columns, add a Columns block with Children array of GridColumn objects: { Type: 'GridColumn', Title: 'FieldTitle', FieldName: 'FieldName', Width: 64, Visible: true/false }\r\n- Available FieldNames: AckStatus, ActiveTime_Ticks, TagName, Group, Value, ID, ItemName, State, AckRequired, Condition, SolutionName, Area, Priority, NormTime_Ticks, AckTime_Ticks, UserName, Message, Duration, Category, DateCreated_Ticks, AuxValue, AlarmLimit, PreviousValue, AuxValue2, AuxValue3"
+}
+},
+"callNumber": 48
+}
+},
+"callNumber": 44
+}

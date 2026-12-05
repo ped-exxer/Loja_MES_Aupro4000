@@ -1,0 +1,59 @@
+DATA_BLOCK "MB_Simulador"
+TITLE = Mapa Modbus do Simmaq 3DX (40001..40066) para o MES
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.0
+NON_RETAIN
+//Mesmo layout do mapa Modbus do Simmaq 3DX (simmaq3dx\docs\05-comunicacao-modbus.md): 40001 = DBW0, 40002 = DBW2 ...
+//(registrador 4000n = byte 2*(n-1)). Big-endian, Float32 na ordem ABCD (a ordem natural do S7).
+//O gateway do MES lê os bytes 0..15 (nível, vazão, pressão, temperatura) e acha o DB pela assinatura no byte 126.
+//Só o CLP escreve aqui (FC13 FC_Mapa_Simulador, a cada ciclo). Não há MB_SERVER: a área de escrita da planta virtual
+//(40041..40062) não é usada e fica em 0. DB sem acesso otimizado e não retentivo. NÃO mudar endereços.
+   STRUCT
+      Nivel_TQ02_Pct : Real;   // 40001 byte 0: nível do TQ-02 (LIT-101), % de 25 L
+      Vazao_FIT102_m3h : Real;   // 40003 byte 4: vazão (FIT-102), m³/h
+      Pressao_TQ01_bar : Real;   // 40005 byte 8: pressão do TQ-01 (PIT-103), bar
+      Temp_TQ01_C : Real;   // 40007 byte 12: temperatura do TQ-01 (TIT-104), °C
+      Pos_FV102_Pct : Real;   // 40009 byte 16: posição lida da válvula FV-102 (readback), %
+      Cmd_FV102_Pct : Real;   // 40011 byte 20: comando da válvula FV-102, %
+      Freq_FY102_Hz : Real;   // 40013 byte 24: frequência do inversor da bomba B1, Hz
+      Freq_FY105_Hz : Real;   // 40015 byte 28: frequência do inversor do ventilador M1, Hz
+      Potencia_P1_kW : Real;   // 40017 byte 32: potência ativa do medidor PM5340, kW
+      Estado : Word;   // 40019 byte 36: palavra de estado (bit 0 = menos significativo do registrador)
+      Vida : Word;   // 40020 byte 38: contador de vida, +1 por segundo
+      Saidas : Word;   // 40021 byte 40: cópia das saídas %Q0.0..%Q1.1 (bit n = saída n da folha 4)
+      Extras : Word;   // 40022 byte 42: acionamentos extras (M1, malhas, coluna luminosa)
+      Cmd_Resistor_Pct : Real;   // 40023 byte 44: potência do resistor TZ-104, %
+      Cmd_Bomba_Pct : Real;   // 40025 byte 48: velocidade da bomba B1, %
+      Cmd_FV105_Pct : Real;   // 40027 byte 52: comando da válvula FV-105, %
+      Pos_FV105_Pct : Real;   // 40029 byte 56: posição da FV-105 (sem retorno: o próprio comando), %
+      Cmd_M1_Pct : Real;   // 40031 byte 60: velocidade do ventilador M1, %
+      Nivel_Reservatorio_Pct : Real;   // 40033 byte 64: nível do reservatório (LT-105), %
+      Vazao_Retorno_m3h : Real;   // 40035 byte 68: vazão de retorno (FTIT-105), m³/h
+      Temp_Retorno_C : Real;   // 40037 byte 72: temperatura de retorno (FTIT-105), °C. Sem sinal no programa: 0
+      Pressao_PTT105_bar : Real;   // 40039 byte 76: pressão do TQ-01 pelo IO-Link (PTT-105), bar
+      PV_Nivel_TQ02 : Real;   // 40041 byte 80: planta virtual (simulador escreve). Não usado: 0
+      PV_Vazao : Real;   // 40043 byte 84: planta virtual. Não usado: 0
+      PV_Pressao_TQ01 : Real;   // 40045 byte 88: planta virtual. Não usado: 0
+      PV_Temp_TQ01 : Real;   // 40047 byte 92: planta virtual. Não usado: 0
+      PV_Pos_FV102 : Real;   // 40049 byte 96: planta virtual. Não usado: 0
+      PV_Entradas : Word;   // 40051 byte 100: planta virtual, chaves de processo. Não usado: 0
+      PV_Vida_Simulador : Word;   // 40052 byte 102: planta virtual, vida do simulador. Não usado: 0
+      PV_Nivel_Reservatorio : Real;   // 40053 byte 104: planta virtual. Não usado: 0
+      PV_Vazao_Retorno : Real;   // 40055 byte 108: planta virtual. Não usado: 0
+      PV_Temp_Retorno : Real;   // 40057 byte 112: planta virtual. Não usado: 0
+      PV_Pressao_PTT105 : Real;   // 40059 byte 116: planta virtual. Não usado: 0
+      PV_Pos_FV105 : Real;   // 40061 byte 120: planta virtual. Não usado: 0
+      Entradas : Word;   // 40063 byte 124: entradas digitais de processo (1 = condição ativa), bits da 40051 + bit 13
+      Assinatura : Word;   // 40064 byte 126: 16#5358 ("SX"). Não mudar: o MES e o Simmaq acham o DB por ela
+      AssinaturaValor : Real;   // 40065 byte 128: 4000.25. Não mudar
+   END_STRUCT;
+
+
+BEGIN
+   Assinatura := 16#5358;
+   AssinaturaValor := 4000.25;
+
+END_DATA_BLOCK
+

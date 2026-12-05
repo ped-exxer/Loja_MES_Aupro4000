@@ -1,0 +1,644 @@
+{
+  "success": true,
+  "batch": true,
+  "count": 4,
+  "schemas": {
+    "HistorianHistorianTags": {
+      "schema": {
+        "TableType": "HistorianHistorianTags",
+        "Category": "industrial",
+        "CanCreate": true,
+        "Description": "Tags configured for historical data logging with deadband and deviation settings",
+        "Properties": [
+          {
+            "Name": "TagName",
+            "Type": "Reference",
+            "Required": true,
+            "Default": null,
+            "Description": "Tag to archive. Full path, no Tag. prefix. Column is 'TagName' (not 'Name') because this is a reference table — the row references a tag, not defines one.",
+            "ValidValues": null,
+            "ReferenceType": "UnsTags",
+            "Unit": null
+          },
+          {
+            "Name": "HistorianTable",
+            "Type": "Reference",
+            "Required": true,
+            "Default": "Table1",
+            "Description": "Target historian table for data storage",
+            "ValidValues": null,
+            "ReferenceType": "HistorianHistorianTables",
+            "Unit": null
+          },
+          {
+            "Name": "DeviationDeadBandType",
+            "Type": "Enum",
+            "Required": false,
+            "Default": "Percentage",
+            "Description": "How DeadBand and DeviationDeadBandLimit values are interpreted: Absolute = engineering units, Percentage = percentage of tag range (0–100)",
+            "ValidValues": [
+              "Absolute",
+              "Percentage"
+            ],
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "DeadBand",
+            "Type": "Double",
+            "Required": false,
+            "Default": 0,
+            "Description": "Minimum change to trigger logging. Interpretation depends on DeviationDeadBandType: Absolute = change in engineering units, Percentage = change as percentage of tag range (0–100)",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Deviation",
+            "Type": "Double",
+            "Required": false,
+            "Default": 0,
+            "Description": "Override for TimeDeadBand interval",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "RateOfChange",
+            "Type": "Double",
+            "Required": false,
+            "Default": 0,
+            "Description": "Units/second threshold for storage",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "DeviationDeadBandLimit",
+            "Type": "Double",
+            "Required": false,
+            "Default": 0,
+            "Description": "The threshold value for the deviation deadband. When the deviation surpasses this limit, it triggers the storage of the new data point in the Historian.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          }
+        ],
+        "Predefined": [],
+        "Dependencies": [
+          "UnsTags",
+          "HistorianHistorianTables"
+        ],
+        "DocLink": "https://docs.tatsoft.com/display/FX/Historian+Tags+Reference",
+        "ExtendedInfo": null,
+        "CommonMistakes": {
+          "Tag.Prefix": "TagName takes the path only WITHOUT 'Tag.' prefix (e.g., 'Area1/Tank1/Temperature')",
+          "Name": "HistorianHistorianTags has no Name field. Rows are identified by TagName.",
+          "Table": "Use 'HistorianTable' instead (reference to HistorianHistorianTables name, e.g., 'Table1')",
+          "Deadband": "Use 'DeadBand' (capital B) instead",
+          "SampleRate": "Not a field — logging rate is controlled by HistorianHistorianTables (SaveOnChange, SaveOnEvent, or SavePeriod)",
+          "Interval": "Not a field on HistorianHistorianTags. Logging rate is configured on HistorianHistorianTables (SavePeriod, SaveOnChange, SaveOnEvent) — not per tag.",
+          "HistorianTags": "The table_type is 'HistorianHistorianTags' (Section=Historian + Tab=HistorianTags). Using bare 'HistorianTags' as table_type will fail."
+        },
+        "MCPWriteGate": null,
+        "KeyColumns": [
+          "TagName",
+          "HistorianTable"
+        ]
+      },
+      "guidance": "Third table in historian pipeline. References both the tag name and the target HistorianTable. Default Table1 usually exists — check first. TagName must use FULL tag path: 'Area1/Line1/Motor1.Speed'. For UserType tags: log the top-level tag to store all members in one entry, or log individual members for independent deadband/interval control. Key tuning: DeadBand (min value change to log), Deviation (overrides time interval), RateOfChange (units/sec threshold). DeadBand=0 logs every change."
+    },
+    "HistorianHistorianTables": {
+      "schema": {
+        "TableType": "HistorianHistorianTables",
+        "Category": "industrial",
+        "CanCreate": true,
+        "Description": "Historian storage configurations defining how and when tag data is archived",
+        "Properties": [
+          {
+            "Name": "Name",
+            "Type": "String",
+            "Required": true,
+            "Default": null,
+            "Description": "Name of the HistorianTable object. For SQL databases, used as logical grouping name.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "StorageLocation",
+            "Type": "Reference",
+            "Required": true,
+            "Default": "TagHistorian",
+            "Description": "Storage location to use. Default is TagHistorian (SQLite).",
+            "ValidValues": null,
+            "ReferenceType": "HistorianStorageLocations",
+            "Unit": null,
+            "MaxLength": 32
+          },
+          {
+            "Name": "Description",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "Description for this HistorianTable object",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "AutoCreate",
+            "Type": "Boolean",
+            "Required": false,
+            "Default": "false",
+            "Description": "If enabled, Historian module verifies if this table exists in your SQL database and creates it if not.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "LifeTime",
+            "Type": "Integer",
+            "Required": false,
+            "Default": "0",
+            "Description": "Duration in days for retaining records. System auto-deletes older data. 0 = no auto-deletion.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": "days"
+          },
+          {
+            "Name": "Normalized",
+            "Type": "Boolean",
+            "Required": false,
+            "Default": "false",
+            "Description": "When checked, uses Normalized table schema for SQL databases or Standard schema otherwise.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "SaveOnChange",
+            "Type": "Boolean",
+            "Required": false,
+            "Default": "false",
+            "Description": "Archive tag data whenever the tag value changes.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "SaveQuality",
+            "Type": "Boolean",
+            "Required": false,
+            "Default": "false",
+            "Description": "Store tag Quality property column in SQL DB. Only points with real data shown in graphs.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "TimeDeadband",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "Minimum logging interval in milliseconds (e.g., '1000' for 1 second). Prevents excessive records with SaveOnChange. 0 = inactive.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Trigger",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "Optional runtime object reference that triggers archiving (e.g., 'Tag.Tank1/Level', 'Server.ComputerName'). When this object's value changes, all associated tags are archived.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "ValueType",
+            "Type": "Enum",
+            "Required": false,
+            "Default": "",
+            "Description": "Type of value stored in value columns, defines tag value type in SQL database. Can only be changed at creation time.",
+            "ValidValues": [
+              "Double",
+              "Single"
+            ],
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Category",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Classification group for organizing historian tables.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          }
+        ],
+        "Predefined": [
+          "Table1"
+        ],
+        "Dependencies": [
+          "HistorianStorageLocations"
+        ],
+        "DocLink": "https://docs.tatsoft.com/display/FX/Historian+Tables+Reference",
+        "ExtendedInfo": null,
+        "CommonMistakes": {
+          "TableName": "Use 'Name' instead (standard name column)",
+          "ArchiveLocation": "Use 'StorageLocation' instead (reference to HistorianStorageLocations)",
+          "ValueColumnsType": "Use 'ValueType' instead"
+        },
+        "MCPWriteGate": null
+      },
+      "guidance": "Second table in historian pipeline. Default 'Table1' usually exists — check with get_objects('HistorianHistorianTables') before creating new tables. Dependencies: HistorianStorageLocations → HistorianHistorianTables → HistorianHistorianTags."
+    },
+    "AlarmsItems": {
+      "schema": {
+        "TableType": "AlarmsItems",
+        "Category": "industrial",
+        "CanCreate": true,
+        "Description": "Alarm definitions — monitor tag values against conditions and trigger alarm events",
+        "Properties": [
+          {
+            "Name": "TagName",
+            "Type": "Reference",
+            "Required": true,
+            "Default": null,
+            "Description": "Tag to monitor. Full path without Tag. prefix (e.g., Area1/Tank1/Temperature). Column is 'TagName' (not 'Name') because this is a reference table — the row references a tag, not defines one.",
+            "ValidValues": null,
+            "ReferenceType": "UnsTags",
+            "Unit": null
+          },
+          {
+            "Name": "Condition",
+            "Type": "Enum",
+            "Required": true,
+            "Default": null,
+            "Description": "Alarm trigger condition",
+            "ValidValues": [
+              "HiHi",
+              "Hi",
+              "Lo",
+              "LoLo",
+              "RateOfChange",
+              "DeviationMinor",
+              "DeviationMajor",
+              "Equal",
+              "NotEqual",
+              "GreaterThan",
+              "GreaterEqual",
+              "LessThan",
+              "LessEqual",
+              "Changed",
+              "ChangedUp",
+              "ChangedDown"
+            ],
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Limit",
+            "Type": "String",
+            "Required": true,
+            "Default": null,
+            "Description": "Threshold value. Hi/Lo=trigger level, RateOfChange=max rate/sec, Deviation=max deviation from Setpoint",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Group",
+            "Type": "Reference",
+            "Required": true,
+            "Default": "Critical",
+            "Description": "AlarmGroup for shared behavior (acknowledgment, notification, deadband)",
+            "ValidValues": null,
+            "ReferenceType": "AlarmsGroups",
+            "Unit": null
+          },
+          {
+            "Name": "Area",
+            "Type": "Reference",
+            "Required": false,
+            "Default": null,
+            "Description": "AlarmArea for hierarchical organization and filtering",
+            "ValidValues": null,
+            "ReferenceType": "AlarmsAreas",
+            "Unit": null
+          },
+          {
+            "Name": "Priority",
+            "Type": "Integer",
+            "Required": false,
+            "Default": "0",
+            "Description": "Priority level (typically 1-10). Higher=more important. Used for sorting/filtering in AlarmViewer.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Message",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Alarm message text. Supports tag expressions: Tank1 temp {Tag.Area1/Tank1/Temperature} exceeded",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Disable",
+            "Type": "Boolean",
+            "Required": false,
+            "Default": "false",
+            "Description": "Set true to disable this alarm item",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Deadband",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Prevents chattering. Alarm clears only when value returns past (Limit - Deadband).",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Setpoint",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Enter a number or an object property. Target for DeviationMinor/DeviationMajor conditions. Triggers when |Tag-Setpoint|>Limit. Examples: '50' (fixed numeric), 'Tag.Tank1/Level' (dynamic object property).",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "SetpointDeadband",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Deadband around Setpoint for deviation alarms",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Limit1",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Secondary threshold for shift-based limits. Enable via AlarmsGlobalSettings.EnableLimitsByShift",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Limit2",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Tertiary threshold for shift-based limits",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "AuxValue",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Custom auxiliary field — available in alarm events and AlarmViewer",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "AuxValue2",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Second custom auxiliary field",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "AuxValue3",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Third custom auxiliary field",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Comment",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Notes about this alarm item. Not shown at runtime.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          }
+        ],
+        "Predefined": [],
+        "Dependencies": [
+          "UnsTags",
+          "AlarmsGroups",
+          "AlarmsAreas"
+        ],
+        "DocLink": "https://docs.tatsoft.com/display/FX/Alarms+Items+Reference",
+        "ExtendedInfo": null,
+        "CommonMistakes": {
+          "Tag.Prefix": "TagName takes the path only WITHOUT 'Tag.' prefix (e.g., 'Area1/Tank1/Temperature')",
+          "Name": "AlarmsItems has no Name field. Rows are identified by TagName + Condition combination.",
+          "Severity": "Use 'Priority' instead (integer, typically 1-10)",
+          "Type": "Use 'Condition' instead (Hi, Lo, HiHi, LoLo, etc.)",
+          "Threshold": "Use 'Limit' instead",
+          "GroupPriority": "Priority is set here on AlarmsItems (integer), not on AlarmsGroups. A common mistake is writing Priority to the group — it belongs here."
+        },
+        "MCPWriteGate": null,
+        "KeyColumns": [
+          "TagName",
+          "Condition"
+        ]
+      },
+      "guidance": "Each item requires a Group and a TagName. TagName must use FULL tag path: 'Area1/Line1/Temperature' (not bare 'Temperature'). Dependencies: AlarmsGroups → AlarmsItems (requires UnsTags)."
+    },
+    "AlarmsGroups": {
+      "schema": {
+        "TableType": "AlarmsGroups",
+        "Category": "industrial",
+        "CanCreate": true,
+        "Description": "Alarm behavior and notification settings applied to alarm items",
+        "Properties": [
+          {
+            "Name": "Name",
+            "Type": "String",
+            "Required": true,
+            "Default": null,
+            "Description": "Group name (unique identifier)",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Description",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "Group description",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "AckRequired",
+            "Type": "Enum",
+            "Required": false,
+            "Default": "No",
+            "Description": "Acknowledgment requirement. 'Comment' requires operator to add a comment when acknowledging. Also accepts true (=Yes) and false (=No) for convenience.",
+            "ValidValues": [
+              "No",
+              "Yes",
+              "Comment"
+            ],
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "AckTimeout",
+            "Type": "Integer",
+            "Required": false,
+            "Default": 0,
+            "Description": "Timeout period for acknowledgment (0 = no timeout)",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": "seconds"
+          },
+          {
+            "Name": "AutoAckTime",
+            "Type": "Integer",
+            "Required": false,
+            "Default": 0,
+            "Description": "Auto-acknowledge after this time (0 = disabled)",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": "seconds"
+          },
+          {
+            "Name": "ActiveTimeDeadband",
+            "Type": "Integer",
+            "Required": false,
+            "Default": 0,
+            "Description": "Time period to ignore active alarms",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": "seconds"
+          },
+          {
+            "Name": "Show",
+            "Type": "Enum",
+            "Required": false,
+            "Default": "List",
+            "Description": "Alarm visibility in AlarmViewer. Also accepts true (=List) and false (=None) for convenience.",
+            "ValidValues": [
+              "None",
+              "List"
+            ],
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "LogEvents",
+            "Type": "Enum",
+            "Required": false,
+            "Default": "Active",
+            "Description": "Which alarm events to log to historian. Also accepts true (=All) and false (=None) for convenience.",
+            "ValidValues": [
+              "None",
+              "Active",
+              "ActiveAck",
+              "ActiveNorm",
+              "All"
+            ],
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Sound",
+            "Type": "Enum",
+            "Required": false,
+            "Default": "None",
+            "Description": "Audio notification type",
+            "ValidValues": [
+              "None",
+              "Beep",
+              "Asterisk",
+              "Exclamation",
+              "Hand"
+            ],
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Colors",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "Visual identification colors in ARGB format (e.g., 'ActiveFg=#FFFF0000;ActiveBg=#FFFFFFFF;NormFg=#FF008000;NormBg=#FFFFFFFF;AckFg=#FF0000FF;AckBg=#FFFFFFFF;'). When omitted, a default color palette is auto-generated.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "NotificationMethod",
+            "Type": "Reference",
+            "Required": false,
+            "Default": null,
+            "Description": "Notification target for alarm events: either a script method (Class.Method) or a webhook/MQTT URI (http://, https://, mqtt://, mqtts://). Empty disables notifications.",
+            "ValidValues": null,
+            "ReferenceType": "ScriptsTasks",
+            "Unit": null
+          },
+          {
+            "Name": "Category",
+            "Type": "String",
+            "Required": false,
+            "Default": "",
+            "Description": "Category designation",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          }
+        ],
+        "Predefined": [
+          "Critical",
+          "Warning",
+          "AuditTrail"
+        ],
+        "Dependencies": [],
+        "DocLink": "https://docs.tatsoft.com/display/FX/Alarms+Groups+Reference",
+        "ExtendedInfo": null,
+        "CommonMistakes": {
+          "Priority": "Not a Group property. Priority is an integer set per alarm item in AlarmsItems (1–10, higher = more important). Do not set Priority on the group.",
+          "Color": "The field is 'Colors' (string), not 'Color'. Priority-based color coding is an AlarmViewer UI convention — it is not a config field on the group."
+        },
+        "MCPWriteGate": null
+      },
+      "guidance": "Predefined groups: Critical, Warning, AuditTrail. Dependencies: AlarmsGroups → AlarmsAreas → AlarmsItems."
+    }
+  },
+  "callNumber": 31
+}

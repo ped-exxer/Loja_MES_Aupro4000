@@ -1,0 +1,3 @@
+T_Tags :: T_PV_Nivel :: Name=T_PV_Nivel; 
+T_Tags :: T_Cmd_Bomba :: Name=T_Cmd_Bomba; 
+T_Tags :: T_Abs_W1 :: Name=T_Abs_W1; 

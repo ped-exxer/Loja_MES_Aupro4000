@@ -1,0 +1,14 @@
+# Exporta o estado antes do passo 2 e testa (com rollback) a geracao das fontes didaticas
+NOHMICOMPILE
+EXPORT didatico_antes
+BEGIN
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FB_G120_TLG1.scl
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FB_PM5340_MODBUS.scl
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FC10_INVERSORES.scl
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FC1_CONV_SAI_ANALOG.scl
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FC2_CONV_ENT.scl
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FC5_ACIONAMENTOS.scl
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FC6_CMD_PROC.scl
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FC_ENERGIA_PM5340.scl
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FC_IOLINK_ESCALA.scl
+ENDTEST

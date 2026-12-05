@@ -1,0 +1,1089 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <DocumentInfo>
+    <Created>2026-12-05T12:25:54.4031589Z</Created>
+    <ExportSetting>WithDefaults</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>STEP 7 Professional</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>STEP 7 Safety</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <OptionPackage>
+        <DisplayName>Tech WebApplication</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>WinCC Basic/Comfort/Advanced</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>WinCC Unified</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+  <SW.Blocks.FC ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor>Exxer</HeaderAuthor>
+      <HeaderFamily>AUPRO</HeaderFamily>
+      <HeaderName />
+      <HeaderVersion>1.0</HeaderVersion>
+      <Interface>
+        <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+          <Section Name="Input" />
+          <Section Name="Output" />
+          <Section Name="InOut" />
+          <Section Name="Temp">
+            <Member Name="torre" Datatype="DWord">
+              <Comment>
+                <MultiLanguageText Lang="en-US">Montagem da palavra de saída da torre de sinalização</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="alarmeProcesso" Datatype="Bool">
+              <Comment>
+                <MultiLanguageText Lang="en-US">Algum intertravamento de processo ou instrumento ruim</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="falhaGrave" Datatype="Bool">
+              <Comment>
+                <MultiLanguageText Lang="en-US">Emergência ou falha de inversor</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="sp" Datatype="Real">
+              <Comment>
+                <MultiLanguageText Lang="en-US">Setpoint da válvula FV102</MultiLanguageText>
+              </Comment>
+            </Member>
+          </Section>
+          <Section Name="Constant" />
+          <Section Name="Return">
+            <Member Name="Ret_Val" Datatype="Void" Accessibility="Public" />
+          </Section>
+        </Sections>
+      </Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>FC ACIONAMENTOS</Name>
+      <Namespace />
+      <Number>5</Number>
+      <ProgrammingLanguage>SCL</ProgrammingLanguage>
+      <SetENOAutomatically>false</SetENOAutomatically>
+      <UDABlockProperties />
+      <UDAEnableTagReadback>false</UDAEnableTagReadback>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment">
+        <ObjectList>
+          <MultilingualTextItem ID="2" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text>Liga as saídas a partir dos comandos efetivos calculados no FC6 (Sup_Hab_* e Hab_PID_*, que já incluem os intertravamentos).
+Inversores: a marcha e a velocidade vão pelo PROFIBUS (FC INVERSORES). As saídas %Q0.0 (FY102) e %Q0.3 (FY105) ligam a
+DI0 de cada inversor, usada como PERMISSÃO de hardware (no inversor: p0844 = r0722.0, OFF2). Por isso o CLP liga a saída
+junto com o comando de marcha; sem ela o inversor fica em OFF2 (para por inércia).</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+      <SW.Blocks.CompileUnit ID="3" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource>
+            <StructuredText xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/StructuredText/v4">
+              <NewLine Num="1" UId="21" />
+              <Blank Num="1" UId="22" />
+              <Token Text="REGION" UId="23" />
+              <Blank Num="1" UId="24" />
+              <Text UId="25">1. Bomba B1 - permissão do inversor FY102 (%Q0.0 -&gt; RA0 -&gt; DI0 do FY102)</Text>
+              <NewLine Num="1" UId="26" />
+              <Blank Num="5" UId="27" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="28">
+                <Text UId="29"> Liga em manual (IHM ou seletora S1), por uma malha da bomba (nível, pressão, vazão) ou pela malha da válvula.</Text>
+              </LineComment>
+              <NewLine Num="1" UId="30" />
+              <Blank Num="5" UId="31" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="32">
+                <Text UId="33"> Por fio, LSH101, LSL105 e FSL102 também abrem essa marcha (relés RA7, RA8, RA9).</Text>
+              </LineComment>
+              <NewLine Num="1" UId="34" />
+              <Blank Num="5" UId="35" />
+              <Access Scope="GlobalVariable" UId="36">
+                <Symbol UId="37">
+                  <Component Name="SD FY102" UId="38" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="39" />
+              <Token Text=":=" UId="40" />
+              <Blank Num="1" UId="41" />
+              <Token Text="(" UId="42" />
+              <Access Scope="GlobalVariable" UId="43">
+                <Symbol UId="44">
+                  <Component Name="Sup_Hab_Bomba1" UId="45">
+                    <BooleanAttribute Name="HasQuotes" UId="46">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="47" />
+              <Token Text="OR" UId="48" />
+              <Blank Num="1" UId="49" />
+              <Access Scope="GlobalVariable" UId="50">
+                <Symbol UId="51">
+                  <Component Name="Hab_PID_Nivel" UId="52">
+                    <BooleanAttribute Name="HasQuotes" UId="53">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="54" />
+              <Token Text="OR" UId="55" />
+              <Blank Num="1" UId="56" />
+              <Access Scope="GlobalVariable" UId="57">
+                <Symbol UId="58">
+                  <Component Name="Hab_PID_Pressao" UId="59">
+                    <BooleanAttribute Name="HasQuotes" UId="60">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="61" />
+              <Token Text="OR" UId="62" />
+              <Blank Num="1" UId="63" />
+              <Access Scope="GlobalVariable" UId="64">
+                <Symbol UId="65">
+                  <Component Name="Hab_PID_Vazao" UId="66">
+                    <BooleanAttribute Name="HasQuotes" UId="67">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="68" />
+              <Token Text="OR" UId="69" />
+              <Blank Num="1" UId="70" />
+              <Access Scope="GlobalVariable" UId="71">
+                <Symbol UId="72">
+                  <Component Name="Hab_PID_Valvula" UId="73">
+                    <BooleanAttribute Name="HasQuotes" UId="74">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=")" UId="75" />
+              <NewLine Num="1" UId="76" />
+              <Blank Num="19" UId="77" />
+              <Token Text="AND" UId="78" />
+              <Blank Num="1" UId="79" />
+              <Access Scope="GlobalVariable" UId="80">
+                <Symbol UId="81">
+                  <Component Name="ED EMERGENCIA" UId="82" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="83" />
+              <NewLine Num="2" UId="84" />
+              <Blank Num="5" UId="85" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="86">
+                <Text UId="87"> %Q0.4 (RA4 -&gt; DI2 do FY102, velocidade fixa 60 Hz) não é mais usada: a velocidade vai pelo telegrama.</Text>
+              </LineComment>
+              <NewLine Num="1" UId="88" />
+              <Blank Num="5" UId="89" />
+              <Access Scope="GlobalVariable" UId="90">
+                <Symbol UId="91">
+                  <Component Name="SD VEL FIX FY102" UId="92" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="93" />
+              <Token Text=":=" UId="94" />
+              <Blank Num="1" UId="95" />
+              <Access Scope="LiteralConstant" UId="96">
+                <Constant UId="97">
+                  <ConstantValue UId="99">FALSE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="100" />
+              <NewLine Num="1" UId="101" />
+              <Blank Num="1" UId="102" />
+              <Token Text="END_REGION" UId="103" />
+              <NewLine Num="2" UId="104" />
+              <Blank Num="1" UId="105" />
+              <Token Text="REGION" UId="106" />
+              <Blank Num="1" UId="107" />
+              <Text UId="108">2. Arrefecimento - permissão do inversor FY105 / ventilador M1 (%Q0.3 -&gt; RA3 -&gt; DI0 do FY105)</Text>
+              <NewLine Num="1" UId="109" />
+              <Blank Num="5" UId="110" />
+              <Access Scope="GlobalVariable" UId="111">
+                <Symbol UId="112">
+                  <Component Name="SD FY105" UId="113" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="114" />
+              <Token Text=":=" UId="115" />
+              <Blank Num="1" UId="116" />
+              <Access Scope="GlobalVariable" UId="117">
+                <Symbol UId="118">
+                  <Component Name="Sup_Hab_Ventilador" UId="119">
+                    <BooleanAttribute Name="HasQuotes" UId="120">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="121" />
+              <Token Text="AND" UId="122" />
+              <Blank Num="1" UId="123" />
+              <Access Scope="GlobalVariable" UId="124">
+                <Symbol UId="125">
+                  <Component Name="ED EMERGENCIA" UId="126" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="127" />
+              <NewLine Num="2" UId="128" />
+              <Blank Num="5" UId="129" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="130">
+                <Text UId="131"> DI2 do FY105 (IO-Link X0.7 -&gt; RA5) não é necessária: o FY105 é comandado pelo telegrama. Fica sempre em 0.</Text>
+              </LineComment>
+              <NewLine Num="1" UId="132" />
+              <Blank Num="5" UId="133" />
+              <Access Scope="GlobalVariable" UId="134">
+                <Symbol UId="135">
+                  <Component Name="IOL_HAB_FY105" UId="136">
+                    <BooleanAttribute Name="HasQuotes" UId="137">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="138" />
+              <Token Text=":=" UId="139" />
+              <Blank Num="1" UId="140" />
+              <Access Scope="LiteralConstant" UId="141">
+                <Constant UId="142">
+                  <ConstantValue UId="144">FALSE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="145" />
+              <NewLine Num="1" UId="146" />
+              <Blank Num="1" UId="147" />
+              <Token Text="END_REGION" UId="148" />
+              <NewLine Num="2" UId="149" />
+              <Blank Num="1" UId="150" />
+              <Token Text="REGION" UId="151" />
+              <Blank Num="1" UId="152" />
+              <Text UId="153">3. Aquecedor TZ104 - contator KM1 (%Q0.1 -&gt; RA1 -&gt; KM1; o TSH104 também abre KM1 por fio)</Text>
+              <NewLine Num="1" UId="154" />
+              <Blank Num="5" UId="155" />
+              <Access Scope="GlobalVariable" UId="156">
+                <Symbol UId="157">
+                  <Component Name="SD TZ104" UId="158" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="159" />
+              <Token Text=":=" UId="160" />
+              <Blank Num="1" UId="161" />
+              <Access Scope="GlobalVariable" UId="162">
+                <Symbol UId="163">
+                  <Component Name="Sup_Hab_Aquecedor" UId="164">
+                    <BooleanAttribute Name="HasQuotes" UId="165">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="166" />
+              <Token Text="OR" UId="167" />
+              <Blank Num="1" UId="168" />
+              <Access Scope="GlobalVariable" UId="169">
+                <Symbol UId="170">
+                  <Component Name="Hab_PID_Temp" UId="171">
+                    <BooleanAttribute Name="HasQuotes" UId="172">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="173" />
+              <NewLine Num="1" UId="174" />
+              <Blank Num="1" UId="175" />
+              <Token Text="END_REGION" UId="176" />
+              <NewLine Num="2" UId="177" />
+              <Blank Num="1" UId="178" />
+              <Token Text="REGION" UId="179" />
+              <Blank Num="1" UId="180" />
+              <Text UId="181">4. Solenoide de dreno VY01 (%Q0.2): fechada enquanto a malha da válvula estiver ativa</Text>
+              <NewLine Num="1" UId="182" />
+              <Blank Num="5" UId="183" />
+              <Access Scope="GlobalVariable" UId="184">
+                <Symbol UId="185">
+                  <Component Name="SD VY01" UId="186" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="187" />
+              <Token Text=":=" UId="188" />
+              <Blank Num="1" UId="189" />
+              <Access Scope="GlobalVariable" UId="190">
+                <Symbol UId="191">
+                  <Component Name="Sup_Hab_Solenoide" UId="192">
+                    <BooleanAttribute Name="HasQuotes" UId="193">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="194" />
+              <Token Text="AND" UId="195" />
+              <Blank Num="1" UId="196" />
+              <Token Text="NOT" UId="197" />
+              <Blank Num="1" UId="198" />
+              <Access Scope="GlobalVariable" UId="199">
+                <Symbol UId="200">
+                  <Component Name="Hab_PID_Valvula" UId="201">
+                    <BooleanAttribute Name="HasQuotes" UId="202">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="203" />
+              <NewLine Num="1" UId="204" />
+              <Blank Num="1" UId="205" />
+              <Token Text="END_REGION" UId="206" />
+              <NewLine Num="2" UId="207" />
+              <Blank Num="1" UId="208" />
+              <Token Text="REGION" UId="209" />
+              <Blank Num="1" UId="210" />
+              <Text UId="211">5. Válvula FV102 (VVP10, PROFIBUS PA): setpoint de posição em %</Text>
+              <NewLine Num="1" UId="212" />
+              <Blank Num="5" UId="213" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="214">
+                <Text UId="215"> Malha da válvula: saída do PID. Manual: valor da IHM. Senão: 0 % (fechada).</Text>
+              </LineComment>
+              <NewLine Num="1" UId="216" />
+              <Blank Num="5" UId="217" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="218">
+                <Text UId="219"> (Corrige o programa antigo: com só Hab_PID_Valvula o setpoint ficava congelado.)</Text>
+              </LineComment>
+              <NewLine Num="1" UId="220" />
+              <Blank Num="5" UId="221" />
+              <Token Text="IF" UId="222" />
+              <Blank Num="1" UId="223" />
+              <Access Scope="GlobalVariable" UId="224">
+                <Symbol UId="225">
+                  <Component Name="Hab_PID_Valvula" UId="226">
+                    <BooleanAttribute Name="HasQuotes" UId="227">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="228" />
+              <Token Text="THEN" UId="229" />
+              <NewLine Num="1" UId="230" />
+              <Blank Num="9" UId="231" />
+              <Access Scope="LocalVariable" UId="232">
+                <Symbol UId="233">
+                  <Component Name="sp" UId="234" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="235" />
+              <Token Text=":=" UId="236" />
+              <Blank Num="1" UId="237" />
+              <Access Scope="GlobalVariable" UId="238">
+                <Symbol UId="239">
+                  <Component Name="MV_Valvula" UId="240">
+                    <BooleanAttribute Name="HasQuotes" UId="241">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="242" />
+              <NewLine Num="1" UId="243" />
+              <Blank Num="5" UId="244" />
+              <Token Text="ELSIF" UId="245" />
+              <Blank Num="1" UId="246" />
+              <Access Scope="GlobalVariable" UId="247">
+                <Symbol UId="248">
+                  <Component Name="Sup_Hab_Valvula" UId="249">
+                    <BooleanAttribute Name="HasQuotes" UId="250">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="251" />
+              <Token Text="THEN" UId="252" />
+              <NewLine Num="1" UId="253" />
+              <Blank Num="9" UId="254" />
+              <Access Scope="LocalVariable" UId="255">
+                <Symbol UId="256">
+                  <Component Name="sp" UId="257" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="258" />
+              <Token Text=":=" UId="259" />
+              <Blank Num="1" UId="260" />
+              <Access Scope="GlobalVariable" UId="261">
+                <Symbol UId="262">
+                  <Component Name="DB_IHM" UId="263">
+                    <BooleanAttribute Name="HasQuotes" UId="264">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="265" />
+                  <Component Name="SP" UId="266" />
+                  <Token Text="." UId="267" />
+                  <Component Name="Valvula_Man_Pct" UId="268" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="269" />
+              <NewLine Num="1" UId="270" />
+              <Blank Num="5" UId="271" />
+              <Token Text="ELSE" UId="272" />
+              <NewLine Num="1" UId="273" />
+              <Blank Num="9" UId="274" />
+              <Access Scope="LocalVariable" UId="275">
+                <Symbol UId="276">
+                  <Component Name="sp" UId="277" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="278" />
+              <Token Text=":=" UId="279" />
+              <Blank Num="1" UId="280" />
+              <Access Scope="LiteralConstant" UId="281">
+                <Constant UId="282">
+                  <ConstantValue UId="284">0.0</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="285" />
+              <NewLine Num="1" UId="286" />
+              <Blank Num="5" UId="287" />
+              <Token Text="END_IF" UId="288" />
+              <Token Text=";" UId="289" />
+              <NewLine Num="1" UId="290" />
+              <Blank Num="5" UId="291" />
+              <Access Scope="GlobalVariable" UId="292">
+                <Symbol UId="293">
+                  <Component Name="SP_POS_VALV" UId="294">
+                    <BooleanAttribute Name="HasQuotes" UId="295">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="296" />
+              <Token Text=":=" UId="297" />
+              <Blank Num="1" UId="298" />
+              <Access Scope="Call" UId="299">
+                <Instruction Name="LIMIT" UId="300">
+                  <Token Text="(" UId="301" />
+                  <Parameter Name="MN" UId="302">
+                    <Blank Num="1" UId="303" />
+                    <Token Text=":=" UId="304" />
+                    <Blank Num="1" UId="305" />
+                    <Access Scope="LiteralConstant" UId="306">
+                      <Constant UId="307">
+                        <ConstantValue UId="309">0.0</ConstantValue>
+                      </Constant>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="310" />
+                  <Blank Num="1" UId="311" />
+                  <Parameter Name="IN" UId="312">
+                    <Blank Num="1" UId="313" />
+                    <Token Text=":=" UId="314" />
+                    <Blank Num="1" UId="315" />
+                    <Access Scope="LocalVariable" UId="316">
+                      <Symbol UId="317">
+                        <Component Name="sp" UId="318" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="319" />
+                  <Blank Num="1" UId="320" />
+                  <Parameter Name="MX" UId="321">
+                    <Blank Num="1" UId="322" />
+                    <Token Text=":=" UId="323" />
+                    <Blank Num="1" UId="324" />
+                    <Access Scope="LiteralConstant" UId="325">
+                      <Constant UId="326">
+                        <ConstantValue UId="328">100.0</ConstantValue>
+                      </Constant>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="330" />
+                </Instruction>
+              </Access>
+              <Token Text=";" UId="331" />
+              <NewLine Num="1" UId="332" />
+              <Blank Num="5" UId="333" />
+              <Access Scope="GlobalVariable" UId="334">
+                <Symbol UId="335">
+                  <Component Name="STATUS_VALV" UId="336">
+                    <BooleanAttribute Name="HasQuotes" UId="337">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="338" />
+              <Token Text=":=" UId="339" />
+              <Blank Num="1" UId="340" />
+              <Access Scope="LiteralConstant" UId="341">
+                <Constant UId="342">
+                  <ConstantValue UId="344">16#80</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="345" />
+              <Blank Num="3" UId="346" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="347">
+                <Text UId="348"> status PA "bom": a VVP10 segue o setpoint</Text>
+              </LineComment>
+              <NewLine Num="1" UId="349" />
+              <Blank Num="1" UId="350" />
+              <Token Text="END_REGION" UId="351" />
+              <NewLine Num="2" UId="352" />
+              <Blank Num="1" UId="353" />
+              <Token Text="REGION" UId="354" />
+              <Blank Num="1" UId="355" />
+              <Text UId="356">6. Estado dos equipamentos para a IHM</Text>
+              <NewLine Num="1" UId="357" />
+              <Blank Num="5" UId="358" />
+              <Access Scope="GlobalVariable" UId="359">
+                <Symbol UId="360">
+                  <Component Name="DB_IHM" UId="361">
+                    <BooleanAttribute Name="HasQuotes" UId="362">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="363" />
+                  <Component Name="Status" UId="364" />
+                  <Token Text="." UId="365" />
+                  <Component Name="Bomba_FY102_Ligada" UId="366" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="367" />
+              <Token Text=":=" UId="368" />
+              <Blank Num="1" UId="369" />
+              <Access Scope="GlobalVariable" UId="370">
+                <Symbol UId="371">
+                  <Component Name="SD FY102" UId="372" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="373" />
+              <NewLine Num="1" UId="374" />
+              <Blank Num="5" UId="375" />
+              <Access Scope="GlobalVariable" UId="376">
+                <Symbol UId="377">
+                  <Component Name="DB_IHM" UId="378">
+                    <BooleanAttribute Name="HasQuotes" UId="379">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="380" />
+                  <Component Name="Status" UId="381" />
+                  <Token Text="." UId="382" />
+                  <Component Name="Arrefecimento_Ligado" UId="383" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="384" />
+              <Token Text=":=" UId="385" />
+              <Blank Num="1" UId="386" />
+              <Access Scope="GlobalVariable" UId="387">
+                <Symbol UId="388">
+                  <Component Name="SD FY105" UId="389" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="390" />
+              <NewLine Num="1" UId="391" />
+              <Blank Num="5" UId="392" />
+              <Access Scope="GlobalVariable" UId="393">
+                <Symbol UId="394">
+                  <Component Name="DB_IHM" UId="395">
+                    <BooleanAttribute Name="HasQuotes" UId="396">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="397" />
+                  <Component Name="Status" UId="398" />
+                  <Token Text="." UId="399" />
+                  <Component Name="Aquecedor_Ligado" UId="400" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="401" />
+              <Token Text=":=" UId="402" />
+              <Blank Num="1" UId="403" />
+              <Access Scope="GlobalVariable" UId="404">
+                <Symbol UId="405">
+                  <Component Name="SD TZ104" UId="406" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="407" />
+              <NewLine Num="1" UId="408" />
+              <Blank Num="5" UId="409" />
+              <Access Scope="GlobalVariable" UId="410">
+                <Symbol UId="411">
+                  <Component Name="DB_IHM" UId="412">
+                    <BooleanAttribute Name="HasQuotes" UId="413">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="414" />
+                  <Component Name="Status" UId="415" />
+                  <Token Text="." UId="416" />
+                  <Component Name="Dreno_VY01_Aberto" UId="417" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="418" />
+              <Token Text=":=" UId="419" />
+              <Blank Num="1" UId="420" />
+              <Access Scope="GlobalVariable" UId="421">
+                <Symbol UId="422">
+                  <Component Name="SD VY01" UId="423" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="424" />
+              <NewLine Num="1" UId="425" />
+              <Blank Num="5" UId="426" />
+              <Access Scope="GlobalVariable" UId="427">
+                <Symbol UId="428">
+                  <Component Name="DB_IHM" UId="429">
+                    <BooleanAttribute Name="HasQuotes" UId="430">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="431" />
+                  <Component Name="Status" UId="432" />
+                  <Token Text="." UId="433" />
+                  <Component Name="Valvula_FV102_Ativa" UId="434" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="435" />
+              <Token Text=":=" UId="436" />
+              <Blank Num="1" UId="437" />
+              <Access Scope="GlobalVariable" UId="438">
+                <Symbol UId="439">
+                  <Component Name="Hab_PID_Valvula" UId="440">
+                    <BooleanAttribute Name="HasQuotes" UId="441">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="442" />
+              <Token Text="OR" UId="443" />
+              <Blank Num="1" UId="444" />
+              <Access Scope="GlobalVariable" UId="445">
+                <Symbol UId="446">
+                  <Component Name="Sup_Hab_Valvula" UId="447">
+                    <BooleanAttribute Name="HasQuotes" UId="448">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="449" />
+              <NewLine Num="1" UId="450" />
+              <Blank Num="5" UId="451" />
+              <Access Scope="GlobalVariable" UId="452">
+                <Symbol UId="453">
+                  <Component Name="DB_IHM" UId="454">
+                    <BooleanAttribute Name="HasQuotes" UId="455">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="456" />
+                  <Component Name="Status" UId="457" />
+                  <Token Text="." UId="458" />
+                  <Component Name="MV_Valvula_Pct" UId="459" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="460" />
+              <Token Text=":=" UId="461" />
+              <Blank Num="1" UId="462" />
+              <Access Scope="GlobalVariable" UId="463">
+                <Symbol UId="464">
+                  <Component Name="SP_POS_VALV" UId="465">
+                    <BooleanAttribute Name="HasQuotes" UId="466">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="467" />
+              <NewLine Num="1" UId="468" />
+              <Blank Num="1" UId="469" />
+              <Token Text="END_REGION" UId="470" />
+              <NewLine Num="2" UId="471" />
+              <Blank Num="1" UId="472" />
+              <Token Text="REGION" UId="473" />
+              <Blank Num="1" UId="474" />
+              <Text UId="475">7. Torre de sinalização IO-Link (-A2 X0.5), no lugar dos sinaleiros H1..H4 (%Q0.5..%Q1.0, agora reserva)</Text>
+              <NewLine Num="1" UId="476" />
+              <Blank Num="5" UId="477" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="478">
+                <Text UId="479"> TODO: conferir na IODD da torre qual bit liga cada segmento e a cor de cada um. Proposta:</Text>
+              </LineComment>
+              <NewLine Num="1" UId="480" />
+              <Blank Num="5" UId="481" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="482">
+                <Text UId="483">   bit 0 = vermelho  : emergência ou falha de inversor</Text>
+              </LineComment>
+              <NewLine Num="1" UId="484" />
+              <Blank Num="5" UId="485" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="486">
+                <Text UId="487">   bit 1 = amarelo   : intertravamento de processo, instrumento ruim ou seletora a rearmar (pisca 1 Hz)</Text>
+              </LineComment>
+              <NewLine Num="1" UId="488" />
+              <Blank Num="5" UId="489" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="490">
+                <Text UId="491">   bit 2 = verde     : bomba, aquecedor ou arrefecimento ligado</Text>
+              </LineComment>
+              <NewLine Num="1" UId="492" />
+              <Blank Num="5" UId="493" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="494">
+                <Text UId="495">   bit 3 = azul      : alguma malha PID ativa</Text>
+              </LineComment>
+              <NewLine Num="1" UId="496" />
+              <Blank Num="5" UId="497" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="498">
+                <Text UId="499">   bit 4 = branco    : bancada pronta (segurança OK e sem alarmes)</Text>
+              </LineComment>
+              <NewLine Num="1" UId="500" />
+              <Blank Num="5" UId="501" />
+              <Access Scope="LocalVariable" UId="502">
+                <Symbol UId="503">
+                  <Component Name="falhaGrave" UId="504" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="505" />
+              <Token Text=":=" UId="506" />
+              <Blank Num="1" UId="507" />
+              <Access Scope="GlobalVariable" UId="508">
+                <Symbol UId="509">
+                  <Component Name="DB_IHM" UId="510">
+                    <BooleanAttribute Name="HasQuotes" UId="511">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="512" />
+                  <Component Name="Alarme" UId="513" />
+                  <Token Text="." UId="514" />
+                  <Component Name="Emergencia" UId="515" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="516" />
+              <Token Text="OR" UId="517" />
+              <Blank Num="1" UId="518" />
+              <Access Scope="GlobalVariable" UId="519">
+                <Symbol UId="520">
+                  <Component Name="DB_IHM" UId="521">
+                    <BooleanAttribute Name="HasQuotes" UId="522">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="523" />
+                  <Component Name="Alarme" UId="524" />
+                  <Token Text="." UId="525" />
+                  <Component Name="FY102_Falha" UId="526" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="527" />
+              <Token Text="OR" UId="528" />
+              <Blank Num="1" UId="529" />
+              <Access Scope="GlobalVariable" UId="530">
+                <Symbol UId="531">
+                  <Component Name="DB_IHM" UId="532">
+                    <BooleanAttribute Name="HasQuotes" UId="533">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="534" />
+                  <Component Name="Alarme" UId="535" />
+                  <Token Text="." UId="536" />
+                  <Component Name="FY105_Falha" UId="537" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="538" />
+              <NewLine Num="1" UId="539" />
+              <Blank Num="5" UId="540" />
+              <Access Scope="LocalVariable" UId="541">
+                <Symbol UId="542">
+                  <Component Name="alarmeProcesso" UId="543" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="544" />
+              <Token Text=":=" UId="545" />
+              <Blank Num="1" UId="546" />
+              <Token Text="(" UId="547" />
+              <Access Scope="GlobalVariable" UId="548">
+                <Symbol UId="549">
+                  <Component Name="DB_IHM" UId="550">
+                    <BooleanAttribute Name="HasQuotes" UId="551">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="552" />
+                  <Component Name="Alarmes_W1" UId="553" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="554" />
+              <Token Text="&lt;&gt;" UId="555" />
+              <Blank Num="1" UId="556" />
+              <Access Scope="LiteralConstant" UId="557">
+                <Constant UId="558">
+                  <ConstantValue UId="560">16#0000</ConstantValue>
+                </Constant>
+              </Access>
+              <Blank Num="1" UId="561" />
+              <Token Text="OR" UId="562" />
+              <Blank Num="1" UId="563" />
+              <Access Scope="GlobalVariable" UId="564">
+                <Symbol UId="565">
+                  <Component Name="DB_IHM" UId="566">
+                    <BooleanAttribute Name="HasQuotes" UId="567">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="568" />
+                  <Component Name="Alarmes_W2" UId="569" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="570" />
+              <Token Text="&lt;&gt;" UId="571" />
+              <Blank Num="1" UId="572" />
+              <Access Scope="LiteralConstant" UId="573">
+                <Constant UId="574">
+                  <ConstantValue UId="576">16#0000</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=")" UId="577" />
+              <Blank Num="1" UId="578" />
+              <Token Text="AND" UId="579" />
+              <Blank Num="1" UId="580" />
+              <Token Text="NOT" UId="581" />
+              <Blank Num="1" UId="582" />
+              <Access Scope="LocalVariable" UId="583">
+                <Symbol UId="584">
+                  <Component Name="falhaGrave" UId="585" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="586" />
+              <NewLine Num="1" UId="587" />
+              <Blank Num="5" UId="588" />
+              <Access Scope="LocalVariable" UId="589">
+                <Symbol UId="590">
+                  <Component Name="torre" UId="591" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="592" />
+              <Token Text=":=" UId="593" />
+              <Blank Num="1" UId="594" />
+              <Access Scope="LiteralConstant" UId="595">
+                <Constant UId="596">
+                  <ConstantValue UId="598">16#0</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="599" />
+              <NewLine Num="1" UId="600" />
+              <Blank Num="5" UId="601" />
+              <Access Scope="LocalVariable" UId="602">
+                <Symbol UId="603">
+                  <Component Name="torre" UId="604" />
+                  <Token Text="." UId="605" />
+                  <Token Text="%X0" UId="606" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="607" />
+              <Token Text=":=" UId="608" />
+              <Blank Num="1" UId="609" />
+              <Access Scope="LocalVariable" UId="610">
+                <Symbol UId="611">
+                  <Component Name="falhaGrave" UId="612" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="613" />
+              <NewLine Num="1" UId="614" />
+              <Blank Num="5" UId="615" />
+              <Access Scope="LocalVariable" UId="616">
+                <Symbol UId="617">
+                  <Component Name="torre" UId="618" />
+                  <Token Text="." UId="619" />
+                  <Token Text="%X1" UId="620" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="621" />
+              <Token Text=":=" UId="622" />
+              <Blank Num="1" UId="623" />
+              <Access Scope="LocalVariable" UId="624">
+                <Symbol UId="625">
+                  <Component Name="alarmeProcesso" UId="626" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="627" />
+              <Token Text="AND" UId="628" />
+              <Blank Num="1" UId="629" />
+              <Access Scope="GlobalVariable" UId="630">
+                <Symbol UId="631">
+                  <Component Name="Clock_1Hz" UId="632">
+                    <BooleanAttribute Name="HasQuotes" UId="633">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="634" />
+              <NewLine Num="1" UId="635" />
+              <Blank Num="5" UId="636" />
+              <Access Scope="LocalVariable" UId="637">
+                <Symbol UId="638">
+                  <Component Name="torre" UId="639" />
+                  <Token Text="." UId="640" />
+                  <Token Text="%X2" UId="641" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="642" />
+              <Token Text=":=" UId="643" />
+              <Blank Num="1" UId="644" />
+              <Access Scope="GlobalVariable" UId="645">
+                <Symbol UId="646">
+                  <Component Name="SD FY102" UId="647" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="648" />
+              <Token Text="OR" UId="649" />
+              <Blank Num="1" UId="650" />
+              <Access Scope="GlobalVariable" UId="651">
+                <Symbol UId="652">
+                  <Component Name="SD TZ104" UId="653" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="654" />
+              <Token Text="OR" UId="655" />
+              <Blank Num="1" UId="656" />
+              <Access Scope="GlobalVariable" UId="657">
+                <Symbol UId="658">
+                  <Component Name="SD FY105" UId="659" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="660" />
+              <NewLine Num="1" UId="661" />
+              <Blank Num="5" UId="662" />
+              <Access Scope="LocalVariable" UId="663">
+                <Symbol UId="664">
+                  <Component Name="torre" UId="665" />
+                  <Token Text="." UId="666" />
+                  <Token Text="%X3" UId="667" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="668" />
+              <Token Text=":=" UId="669" />
+              <Blank Num="1" UId="670" />
+              <Access Scope="GlobalVariable" UId="671">
+                <Symbol UId="672">
+                  <Component Name="Hab_PID_Nivel" UId="673">
+                    <BooleanAttribute Name="HasQuotes" UId="674">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="675" />
+              <Token Text="OR" UId="676" />
+              <Blank Num="1" UId="677" />
+              <Access Scope="GlobalVariable" UId="678">
+                <Symbol UId="679">
+                  <Component Name="Hab_PID_Pressao" UId="680">
+                    <BooleanAttribute Name="HasQuotes" UId="681">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="682" />
+              <Token Text="OR" UId="683" />
+              <Blank Num="1" UId="684" />
+              <Access Scope="GlobalVariable" UId="685">
+                <Symbol UId="686">
+                  <Component Name="Hab_PID_Vazao" UId="687">
+                    <BooleanAttribute Name="HasQuotes" UId="688">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="689" />
+              <Token Text="OR" UId="690" />
+              <Blank Num="1" UId="691" />
+              <Access Scope="GlobalVariable" UId="692">
+                <Symbol UId="693">
+                  <Component Name="Hab_PID_Temp" UId="694">
+                    <BooleanAttribute Name="HasQuotes" UId="695">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="696" />
+              <Token Text="OR" UId="697" />
+              <Blank Num="1" UId="698" />
+              <Access Scope="GlobalVariable" UId="699">
+                <Symbol UId="700">
+                  <Component Name="Hab_PID_Valvula" UId="701">
+                    <BooleanAttribute Name="HasQuotes" UId="702">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="703" />
+              <NewLine Num="1" UId="704" />
+              <Blank Num="5" UId="705" />
+              <Access Scope="LocalVariable" UId="706">
+                <Symbol UId="707">
+                  <Component Name="torre" UId="708" />
+                  <Token Text="." UId="709" />
+                  <Token Text="%X4" UId="710" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="711" />
+              <Token Text=":=" UId="712" />
+              <Blank Num="1" UId="713" />
+              <Access Scope="GlobalVariable" UId="714">
+                <Symbol UId="715">
+                  <Component Name="DB_IHM" UId="716">
+                    <BooleanAttribute Name="HasQuotes" UId="717">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="718" />
+                  <Component Name="Alarmes_W1" UId="719" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="720" />
+              <Token Text="=" UId="721" />
+              <Blank Num="1" UId="722" />
+              <Access Scope="LiteralConstant" UId="723">
+                <Constant UId="724">
+                  <ConstantValue UId="726">16#0000</ConstantValue>
+                </Constant>
+              </Access>
+              <Blank Num="1" UId="727" />
+              <Token Text="AND" UId="728" />
+              <Blank Num="1" UId="729" />
+              <Access Scope="GlobalVariable" UId="730">
+                <Symbol UId="731">
+                  <Component Name="DB_IHM" UId="732">
+                    <BooleanAttribute Name="HasQuotes" UId="733">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="734" />
+                  <Component Name="Alarmes_W2" UId="735" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="736" />
+              <Token Text="=" UId="737" />
+              <Blank Num="1" UId="738" />
+              <Access Scope="LiteralConstant" UId="739">
+                <Constant UId="740">
+                  <ConstantValue UId="742">16#0000</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="743" />
+              <NewLine Num="1" UId="744" />
+              <Blank Num="5" UId="745" />
+              <Access Scope="GlobalVariable" UId="746">
+                <Symbol UId="747">
+                  <Component Name="IOL_TORRE_OUT0" UId="748">
+                    <BooleanAttribute Name="HasQuotes" UId="749">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="750" />
+              <Token Text=":=" UId="751" />
+              <Blank Num="1" UId="752" />
+              <Access Scope="LocalVariable" UId="753">
+                <Symbol UId="754">
+                  <Component Name="torre" UId="755" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="756" />
+              <NewLine Num="1" UId="757" />
+              <Blank Num="1" UId="758" />
+              <Token Text="END_REGION" UId="759" />
+              <NewLine Num="2" UId="760" />
+            </StructuredText>
+          </NetworkSource>
+          <ProgrammingLanguage>SCL</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="4" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="5" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text />
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+          <MultilingualText ID="6" CompositionName="Title">
+            <ObjectList>
+              <MultilingualTextItem ID="7" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text />
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <MultilingualText ID="8" CompositionName="Title">
+        <ObjectList>
+          <MultilingualTextItem ID="9" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text>Saídas digitais, válvula FV102 e torre de sinalização</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+    </ObjectList>
+  </SW.Blocks.FC>
+</Document>

@@ -1,0 +1,15 @@
+﻿DATA_BLOCK "DB_PM5340"
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Bancada
+FAMILY : PM5340
+VERSION : 0.1
+NON_RETAIN
+// DB de instância do FB_PM5340_MODBUS.
+// Importar DEPOIS de gerar os blocos de FB_PM5340_MODBUS.scl (o DB depende do FB).
+// Alternativa: arrastar o FB para o OB1 e deixar o TIA criar o DB de instância sozinho.
+"FB_PM5340_MODBUS"
+
+BEGIN
+
+END_DATA_BLOCK
+

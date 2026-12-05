@@ -1,0 +1,4 @@
+[{"Name":"Bancada/OP/EtapaTexto","Type":"Text","Description":"Etapa da OP em texto (script)"},
+ {"Name":"Bancada/OP/EstadoTexto","Type":"Text","Description":"Estado da bancada em texto (script)"},
+ {"Name":"Bancada/OP/MotivoTexto","Type":"Text","Description":"Motivo da parada em texto (script)"},
+ {"Name":"Bancada/Status/ModoTexto","Type":"Text","Description":"Modo de operacao em texto (script)"}]

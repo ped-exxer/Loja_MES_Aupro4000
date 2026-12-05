@@ -1,0 +1,8 @@
+# 2026-12-05 Leitura (sem mudanças) antes das correções da revisão
+NOHMICOMPILE
+EXPORT D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\revisao_antes
+BEGIN
+BLOCKATTR Cyclic interrupt|CyclicTime
+BLOCKATTR Cyclic interrupt|PhaseOffset
+BLOCKATTR MES|MemoryLayout
+ENDTEST

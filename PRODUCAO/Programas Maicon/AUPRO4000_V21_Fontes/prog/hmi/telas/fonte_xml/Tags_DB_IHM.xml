@@ -1,0 +1,945 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <Hmi.Tag.TagTable ID="0">
+    <AttributeList><Name>Tags_DB_IHM</Name></AttributeList>
+    <ObjectList>
+      <Hmi.Tag.Tag ID="10" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Cmd_Liga_Bomba_FY102</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Cmd.Liga_Bomba_FY102</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="10A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="10B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Liga a bomba B1 (FY102) em manual</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="20" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Cmd_Liga_Arrefecimento</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Cmd.Liga_Arrefecimento</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="20A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="20B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Liga o arrefecimento (FY105 + FV105)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="30" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Cmd_Liga_Aquecedor</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Cmd.Liga_Aquecedor</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="30A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="30B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Liga o aquecedor TZ104 em manual</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="40" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Cmd_Abre_Dreno_VY01</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Cmd.Abre_Dreno_VY01</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="40A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="40B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Abre a solenoide de dreno VY01</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="50" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Cmd_Valvula_FV102_Man</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Cmd.Valvula_FV102_Man</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="50A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="50B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Válvula FV102 em manual</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="60" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Cmd_PID_Nivel</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Cmd.PID_Nivel</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="60A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="60B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Liga a malha de nível</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="70" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Cmd_PID_Pressao</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Cmd.PID_Pressao</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="70A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="70B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Liga a malha de pressão</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="80" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Cmd_PID_Vazao</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Cmd.PID_Vazao</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="80A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="80B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Liga a malha de vazão</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="90" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Cmd_PID_Temp</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Cmd.PID_Temp</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="90A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="90B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Liga a malha de temperatura</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="A0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Cmd_PID_Valvula</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Cmd.PID_Valvula</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="A0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="A0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Liga a malha da válvula FV102</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="B0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Cmd_Reset_Falhas</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Cmd.Reset_Falhas</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="B0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="B0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Reconhece as falhas dos inversores (pulso)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="C0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>SP_Nivel_L</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.SP.Nivel_L</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="C0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="C0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>SP de nível TQ-02 (L)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="D0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>SP_Pressao</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.SP.Pressao</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="D0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="D0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>SP de pressão TQ-01 (bar)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="E0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>SP_Vazao</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.SP.Vazao</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="E0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="E0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>SP de vazão</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="F0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>SP_Temp_C</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.SP.Temp_C</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="F0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="F0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>SP de temperatura TQ-01 (°C)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="100" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>SP_Bomba_Man_Pct</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.SP.Bomba_Man_Pct</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="100A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="100B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Velocidade da bomba FY102 em manual (%)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="110" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>SP_Aquecedor_Man_Pct</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.SP.Aquecedor_Man_Pct</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="110A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="110B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Potência do aquecedor em manual (%)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="120" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>SP_Valvula_Man_Pct</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.SP.Valvula_Man_Pct</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="120A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="120B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Abertura da FV102 em manual (%)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="130" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>SP_Arrefecimento_Pct</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.SP.Arrefecimento_Pct</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="130A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="130B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Velocidade do ventilador FY105 (%)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="140" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>SP_FV105_Abertura_Pct</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.SP.FV105_Abertura_Pct</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="140A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="140B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Abertura da FV105 (%)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="150" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Emergencia_OK</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Emergencia_OK</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="150A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="150B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Emergencia_OK</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="160" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Permissao_Bomba</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Permissao_Bomba</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="160A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="160B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Permissao_Bomba</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="170" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Permissao_Aquecedor</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Permissao_Aquecedor</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="170A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="170B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Permissao_Aquecedor</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="180" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Bomba_FY102_Ligada</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Bomba_FY102_Ligada</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="180A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="180B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Bomba_FY102_Ligada</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="190" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Arrefecimento_Ligado</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Arrefecimento_Ligado</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="190A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="190B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Arrefecimento_Ligado</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1A0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Aquecedor_Ligado</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Aquecedor_Ligado</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1A0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1A0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Aquecedor_Ligado</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1B0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Dreno_VY01_Aberto</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Dreno_VY01_Aberto</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1B0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1B0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Dreno_VY01_Aberto</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1C0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Valvula_FV102_Ativa</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Valvula_FV102_Ativa</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1C0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1C0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Valvula_FV102_Ativa</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1D0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Modo_Auto_Bomba</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Modo_Auto_Bomba</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1D0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1D0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Modo_Auto_Bomba</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1E0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_PID_Nivel_Ativo</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.PID_Nivel_Ativo</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1E0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1E0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: PID_Nivel_Ativo</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1F0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_PID_Pressao_Ativo</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.PID_Pressao_Ativo</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1F0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1F0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: PID_Pressao_Ativo</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="200" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_PID_Vazao_Ativo</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.PID_Vazao_Ativo</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="200A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="200B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: PID_Vazao_Ativo</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="210" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_PID_Temp_Ativo</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.PID_Temp_Ativo</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="210A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="210B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: PID_Temp_Ativo</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="220" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_PID_Valvula_Ativo</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.PID_Valvula_Ativo</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="220A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="220B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: PID_Valvula_Ativo</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="230" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Inst_OK_Nivel</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Inst_OK_Nivel</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="230A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="230B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Inst_OK_Nivel</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="240" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Inst_OK_Pressao</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Inst_OK_Pressao</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="240A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="240B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Inst_OK_Pressao</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="250" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Inst_OK_Vazao</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Inst_OK_Vazao</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="250A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="250B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Inst_OK_Vazao</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="260" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Inst_OK_Temp</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Inst_OK_Temp</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="260A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="260B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Inst_OK_Temp</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="270" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Inst_OK_Valvula</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Inst_OK_Valvula</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="270A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="270B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Inst_OK_Valvula</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="280" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Rearme_S1_Bomba</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Rearme_S1_Bomba</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="280A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="280B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Rearme_S1_Bomba</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="290" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Rearme_S2_Aquecedor</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Rearme_S2_Aquecedor</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="290A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="290B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Rearme_S2_Aquecedor</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="2A0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Rearme_S3_Dreno</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Rearme_S3_Dreno</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="2A0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="2A0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Rearme_S3_Dreno</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="2B0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_Rearme_S4_Arrefecimento</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.Rearme_S4_Arrefecimento</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="2B0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="2B0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: Rearme_S4_Arrefecimento</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="2C0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_PV_Nivel_L</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.PV_Nivel_L</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="2C0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="2C0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: PV_Nivel_L</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="2D0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_PV_Pressao</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.PV_Pressao</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="2D0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="2D0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: PV_Pressao</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="2E0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_PV_Vazao</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.PV_Vazao</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="2E0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="2E0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: PV_Vazao</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="2F0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_PV_Temp_C</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.PV_Temp_C</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="2F0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="2F0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: PV_Temp_C</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="300" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_PV_Pos_Valvula_Pct</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.PV_Pos_Valvula_Pct</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="300A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="300B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: PV_Pos_Valvula_Pct</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="310" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_MV_Bomba_Pct</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.MV_Bomba_Pct</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="310A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="310B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: MV_Bomba_Pct</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="320" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_MV_Aquecedor_Pct</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.MV_Aquecedor_Pct</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="320A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="320B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: MV_Aquecedor_Pct</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="330" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_MV_Valvula_Pct</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.MV_Valvula_Pct</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="330A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="330B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: MV_Valvula_Pct</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="340" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>St_MV_Arrefecimento_Pct</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.MV_Arrefecimento_Pct</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="340A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="340B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Status: MV_Arrefecimento_Pct</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="350" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>FY102_Pronto</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.FY102.Pronto</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="350A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="350B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Inversor FY102: Pronto</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="360" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>FY102_Operando</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.FY102.Operando</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="360A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="360B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Inversor FY102: Operando</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="370" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>FY102_Falha</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.FY102.Falha</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="370A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="370B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Inversor FY102: Falha</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="380" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>FY102_Alarme</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.FY102.Alarme</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="380A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="380B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Inversor FY102: Alarme</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="390" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>FY102_Comunicacao_OK</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.FY102.Comunicacao_OK</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="390A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="390B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Inversor FY102: Comunicacao_OK</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="3A0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>FY102_Falha_Contato</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.FY102.Falha_Contato</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="3A0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="3A0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Inversor FY102: Falha_Contato</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="3B0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>FY102_Vel_Pct</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.FY102.Vel_Pct</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="3B0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="3B0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Inversor FY102: Vel_Pct</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="3C0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>FY105_Pronto</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.FY105.Pronto</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="3C0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="3C0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Inversor FY105: Pronto</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="3D0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>FY105_Operando</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.FY105.Operando</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="3D0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="3D0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Inversor FY105: Operando</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="3E0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>FY105_Falha</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.FY105.Falha</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="3E0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="3E0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Inversor FY105: Falha</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="3F0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>FY105_Alarme</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.FY105.Alarme</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="3F0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="3F0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Inversor FY105: Alarme</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="400" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>FY105_Comunicacao_OK</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.FY105.Comunicacao_OK</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="400A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="400B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Inversor FY105: Comunicacao_OK</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="410" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>FY105_Falha_Contato</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.FY105.Falha_Contato</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="410A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="410B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Inversor FY105: Falha_Contato</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="420" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>FY105_Vel_Pct</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Status.FY105.Vel_Pct</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="420A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="420B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Inversor FY105: Vel_Pct</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="430" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Alarmes_W1</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarmes_W1</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="430A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="430B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarmes discretos: bits 0..15</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="440" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Alarmes_W2</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarmes_W2</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="440A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="440B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarmes discretos: bits 0..1</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="450" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Energia_V</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Energia.V</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="450A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="450B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PM5340: tensão fase A-neutro (V)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="460" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Energia_A</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Energia.A</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="460A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="460B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PM5340: corrente da fase A (A)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="470" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Energia_kW</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Energia.kW</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="470A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="470B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PM5340: potência ativa total (kW)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="480" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Energia_kVAR</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Energia.kVAR</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="480A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="480B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PM5340: potência reativa total (kVAR)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="490" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Energia_kVA</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Energia.kVA</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="490A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="490B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PM5340: potência aparente total (kVA)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="500" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Energia_FP</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Energia.FP</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="500A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="500B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PM5340: fator de potência (-1..+1)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="510" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Energia_Hz</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Energia.Hz</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="510A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="510B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PM5340: frequência (Hz)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="520" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Energia_kWh</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Energia.kWh</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="520A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="520B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PM5340: energia ativa entregue (kWh)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="530" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Energia_Comunicacao_OK</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Energia.Comunicacao_OK</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="530A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="530B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PM5340: 1 = comunicação Modbus TCP OK</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="540" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>IOL_LT105_Nivel_mm</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.IOLink.LT105_Nivel_mm</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="540A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="540B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>LT105 nível do reservatório TQ-00 (mm), escala provisória</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="550" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>IOL_FTIT105_Vazao_Lh</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.IOLink.FTIT105_Vazao_Lh</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="550A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="550B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>FTIT105 vazão do retorno (L/h), escala provisória</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="560" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>IOL_PTT105_Pressao_bar</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.IOLink.PTT105_Pressao_bar</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="560A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="560B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PTT105 pressão do TQ-01 (bar), escala provisória</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="570" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>IOL_TE105b_Temp_C</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.IOLink.TE105b_Temp_C</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="570A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="570B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>TE-105b temperatura do reservatório (°C), escala provisória</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="580" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>IOL_TE105a_Temp_C</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.IOLink.TE105a_Temp_C</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="580A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="580B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>TE-105a temperatura do TQ2 (°C), escala provisória</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="590" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>IOL_LT105_OK</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.IOLink.LT105_OK</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="590A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="590B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>LT105: 1 = dados de processo válidos</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="600" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>IOL_FTIT105_OK</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.IOLink.FTIT105_OK</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="600A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="600B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>FTIT105: 1 = dados de processo válidos</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="610" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>IOL_PTT105_OK</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.IOLink.PTT105_OK</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="610A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="610B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>PTT105: 1 = dados de processo válidos</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="620" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>IOL_TT105_OK</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.IOLink.TT105_OK</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="620A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="620B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Conversor X0.4 (TT105a/b): 1 = dados de processo válidos</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1000" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_Emergencia</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.Emergencia</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1000A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1000B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: Emergência acionada</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1010" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_LSH101_Nivel_Alto_TQ02</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.LSH101_Nivel_Alto_TQ02</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1010A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1010B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: Nível alto TQ-02 (LSH101)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1020" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_LSL105_Nivel_Baixo_TQ00</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.LSL105_Nivel_Baixo_TQ00</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1020A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1020B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: Nível baixo TQ-00 (LSL105)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1030" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_FSL102_Contraseco</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.FSL102_Contraseco</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1030A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1030B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: Contraseco bomba B1 (FSL102)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1040" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_PSH103_Pressao_Alta_TQ01</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.PSH103_Pressao_Alta_TQ01</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1040A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1040B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: Pressão alta TQ-01 (PSH103)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1050" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_TSH104_Temp_Alta_TQ01</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.TSH104_Temp_Alta_TQ01</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1050A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1050B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: Temperatura alta TQ-01 (TSH104)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1060" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_LSL104_Nivel_Baixo_TQ01</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.LSL104_Nivel_Baixo_TQ01</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1060A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1060B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: Nível baixo TQ-01 (LSL104)</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1070" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_FY102_Falha</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.FY102_Falha</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1070A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1070B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: Falha do inversor FY102</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1080" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_FY105_Falha</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.FY105_Falha</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1080A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1080B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: Falha do inversor FY105</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1090" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_FY102_Sem_Comunicacao</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.FY102_Sem_Comunicacao</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1090A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1090B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: FY102 sem comunicação</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="10A0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_FY105_Sem_Comunicacao</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.FY105_Sem_Comunicacao</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="10A0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="10A0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: FY105 sem comunicação</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="10B0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_Inst_Nivel_Ruim</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.Inst_Nivel_Ruim</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="10B0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="10B0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: VPT10 nível: status ruim</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="10C0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_Inst_Pressao_Ruim</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.Inst_Pressao_Ruim</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="10C0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="10C0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: VPT11 pressão: status ruim</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="10D0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_Inst_Vazao_Ruim</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.Inst_Vazao_Ruim</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="10D0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="10D0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: VPT10 vazão: status ruim</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="10E0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_Inst_Temp_Ruim</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.Inst_Temp_Ruim</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="10E0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="10E0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: VTT10 temperatura: status ruim</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="10F0" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_Inst_Valvula_Ruim</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.Inst_Valvula_Ruim</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="10F0A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="10F0B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: VVP10 válvula: status ruim</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1100" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_Conflito_PID_Bomba</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.Conflito_PID_Bomba</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1100A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1100B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: Conflito de malhas na bomba</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+      <Hmi.Tag.Tag ID="1110" CompositionName="Tags">
+        <AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode><Name>Al_Rearme_Seletora</Name></AttributeList>
+        <LinkList>
+          <AcquisitionCycle TargetID="@OpenLink"><Name>500 ms</Name></AcquisitionCycle>
+          <Connection TargetID="@OpenLink"><Name>HMI_Connection_1</Name></Connection>
+          <ControllerTag TargetID="@OpenLink"><Name>DB_IHM.Alarme.Rearme_Seletora</Name></ControllerTag>
+        </LinkList>
+        <ObjectList><MultilingualText ID="1110A" CompositionName="Comment"><ObjectList><MultilingualTextItem ID="1110B" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Alarme: Seletora S1..S4: voltar a 0</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList>
+      </Hmi.Tag.Tag>
+    </ObjectList>
+  </Hmi.Tag.TagTable>
+</Document>

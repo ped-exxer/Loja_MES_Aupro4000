@@ -1,0 +1,15 @@
+{
+  "recordedAt": "2026-12-03T17:54:08",
+  "deviceName": "VPT11_NIVEL",
+  "deviceTypeIdentifier": "GSD:VIPI10F6.GSD/D",
+  "deviceGroupPath": "(root)",
+  "dpAddress": "11",
+  "subnet": "PROFIBUS_1",
+  "masterSystem": "DP-Mastersystem",
+  "items": [
+    {"name": "Rack_0", "position": 0, "typeIdentifier": "GSD:VIPI10F6.GSD/R", "addresses": [], "attributes": "Author=mario.rosa; Classification=None; Comment=; CommentML=; Container=Siemens.Engineering.HW.DeviceImpl; GsdId=; GsdName=VIPI10F6.GSD; GsdType=R; IsBuiltIn=False; IsPlugged=True; Items=Siemens.Engineering.HW.DeviceItemAssociation; Name=Rack_0; PositionNumber=0; TypeIdentifier=GSD:VIPI10F6.GSD/R; TypeIdentifierNormalized=GSD:VIPI10F6.GSD/R; "},
+    {"name": "VPT11_NIVEL", "position": 0, "typeIdentifier": "GSD:VIPI10F6.GSD/DAP", "addresses": [{"io": "Diagnosis", "start": -1, "lengthBits": 0}], "attributes": "Author=mario.rosa; Classification=HM; Comment=; CommentML=; Container=Siemens.Engineering.HW.DeviceItemImpl; FirmwareVersion=1.00; GsdId=; GsdName=VIPI10F6.GSD; GsdType=DAP; InterfaceOperatingMode=IoDevice; InterfaceType=Profibus; IsBuiltIn=False; IsPlugged=True; Items=Siemens.Engineering.HW.DeviceItemAssociation; Label=; Name=VPT11_NIVEL; OrderNumber=; PositionNumber=0; TypeIdentifier=GSD:VIPI10F6.GSD/DAP; TypeIdentifierNormalized=GSD:VIPI10F6.GSD/DAP; "},
+    {"name": "Analog Input (short)_1", "position": 1, "typeIdentifier": "GSD:VIPI10F6.GSD/M/0", "addresses": [{"io": "Input", "start": 79, "lengthBits": 40}], "attributes": "Author=mario.rosa; Classification=None; Comment=; CommentML=; Container=Siemens.Engineering.HW.DeviceItemImpl; GsdId=0; GsdName=VIPI10F6.GSD; GsdType=M; IsBuiltIn=False; IsPlugged=True; Items=Siemens.Engineering.HW.DeviceItemAssociation; Name=Analog Input (short)_1; PositionNumber=1; TypeIdentifier=GSD:VIPI10F6.GSD/M/0; TypeIdentifierNormalized=GSD:VIPI10F6.GSD/M/0; "}
+  ],
+  "nodeAttributes": "Address=11; ConnectedSubnet=Siemens.Engineering.HW.Subnet; Name=PB1; NodeId=PB1; NodeType=Profibus; "
+}

@@ -1,0 +1,143 @@
+﻿FUNCTION_BLOCK "FB_Inversor_G120"
+TITLE = Comando SINAMICS G120 - telegrama padrão 1 (PROFIBUS DP)
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 0.2
+//Comanda um inversor SINAMICS G120 pelo PROFIBUS (telegrama padrão 1): liga/desliga, velocidade e reset de falha.
+//Usado pelo FC10 FC_Inversores para o FY102 (bomba B1) e o FY105 (ventilador M1).
+//Telegrama 1: STW1 (comando) e NSOLL (velocidade) vão para o inversor; ZSW1 (estado) e NIST (velocidade real) voltam.
+//STW1: 16#047E = OFF1 (pronto, parado); 16#047F = ON (marcha); 16#04FE = reconhecer falha (bit 7 = 1, bit 0 = 0).
+//Velocidade: 16384 (16#4000) = 100 % da velocidade de referência p2000 do inversor.
+//No inversor: p0922 = 1 (telegrama padrão 1) e endereço DP em p0918.
+//Partida (rodada 2, 2026-12-05): a DI0 do inversor (permissão OFF2 por p0845[0] = r722.0) é ligada pelo CLP
+//(%Q0.0/%Q0.3 -> relé) no mesmo ciclo da marcha. Para não haver corrida entre a DI0 e o ON do telegrama, o bloco
+//manda 047E (OFF1) até: (a) passar Atraso_ON_ms desde que a marcha ligou (relé e filtro da DI0) E (b) o inversor
+//estar pronto para ligar (ZSW1.6 "bloqueio de ligar" = 0 e ZSW1.0 "pronto para ligar" = 1). Só então manda 047F.
+//ON_Enviado = 1 desde o 047F. Se o inversor não ficar pronto em Espera_Pronto_ms, Nao_Ficou_Pronto = 1
+//(o FC6 usa os dois para começar a contar o "motor comandado sem girar").
+   VAR_INPUT
+      Habilita : Bool;   // Comando de marcha (1 = ON, 0 = OFF1)
+      Reset : Bool;   // Reconhecer falha (borda de subida)
+      SP_Pct : Real;   // Referência de velocidade em % de p2000 (-100..100)
+      ZSW1 : Word;   // Palavra de estado 1 do inversor (PZD1 de entrada)
+      NIST : Int;   // Velocidade real normalizada (PZD2 de entrada), 16384 = 100 %
+      Atraso_ON_ms : DInt := 300;   // Espera depois de a marcha (e a DI0) ligar antes de mandar o ON (ms)
+      Espera_Pronto_ms : DInt := 2000;   // Marcha ligada há este tempo sem o ON ter saído = inversor não ficou pronto (ms)
+   END_VAR
+
+   VAR_OUTPUT
+      STW1 : Word;   // Palavra de comando 1 para o inversor (PZD1 de saída)
+      NSOLL : Int;   // Referência de velocidade normalizada (PZD2 de saída), 16384 = 100 %
+      Pronto : Bool;   // ZSW1.0 pronto para ligar
+      Operando : Bool;   // ZSW1.2 em operação
+      Falha : Bool;   // ZSW1.3 falha ativa
+      Alarme : Bool;   // ZSW1.7 alarme ativo
+      Vel_Pct : Real;   // Velocidade real em % de p2000
+      Comunicacao_OK : Bool;   // ZSW1.9 controle pelo CLP solicitado (0 se o barramento cair: a imagem de entrada zera)
+      ON_Enviado : Bool;   // 1 = o STW1 está em 047F (ON efetivo): a partir daqui o motor tem que girar
+      Nao_Ficou_Pronto : Bool;   // 1 = marcha ligada há Espera_Pronto_ms e o inversor não ficou pronto para ligar
+   END_VAR
+
+   VAR
+      Reset_Ant : Bool;   // Estado anterior de Reset (detecção de borda)
+      Reset_Pulso : Bool;   // Pulso de reconhecimento em andamento
+      Tmr_Reset {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;   // Duração do pulso de reconhecimento (500 ms)
+      ON_Memoria : Bool;   // 1 = o ON já foi mandado nesta marcha (fica até a marcha cair, falha, sem comunicação ou reset)
+      Tmr_Atraso_ON {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;   // Atraso entre a marcha (DI0) e o ON
+      Tmr_Espera_Pronto {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;   // Marcha ligada sem o ON ter saído
+   END_VAR
+
+   VAR_TEMP
+      velocidadeBruta : Real;   // Velocidade real NIST convertida para Real (16384 = 100 %)
+      bordaReset : Bool;   // 1 no ciclo em que Reset passou de 0 para 1
+      refLimitadaPct : Real;   // Referência de velocidade limitada a -100..100 %
+      bloqueioLigar : Bool;   // ZSW1.6: 1 = bloqueio de ligar (o inversor precisa ver um OFF1 antes do ON)
+      marchaValida : Bool;   // Marcha pedida, sem falha, comunicando e sem pulso de reset
+      podeLigar : Bool;   // 1 = já pode mandar o ON (atraso cumprido e inversor pronto para ligar)
+   END_VAR
+
+
+BEGIN
+
+	 // ===== 1. Leitura do estado do inversor (palavra ZSW1) =====
+	 // Cada bit da ZSW1 é um sinal do inversor (%Xn = bit n da palavra).
+	 #Pronto := #ZSW1.%X0;           // bit 0: pronto para ligar
+	 #Operando := #ZSW1.%X2;         // bit 2: motor em operação
+	 #Falha := #ZSW1.%X3;            // bit 3: falha ativa
+	 #bloqueioLigar := #ZSW1.%X6;    // bit 6: bloqueio de ligar (ex.: a DI0/OFF2 acabou de liberar)
+	 #Alarme := #ZSW1.%X7;           // bit 7: alarme ativo
+	 #Comunicacao_OK := #ZSW1.%X9;   // bit 9: o inversor aceita comando do CLP
+
+	 // Converte a velocidade real para %: 16384 = 100 %
+	 #velocidadeBruta := INT_TO_REAL(#NIST);
+	 #Vel_Pct := #velocidadeBruta * 100.0 / 16384.0;
+
+	 // ===== 2. Reconhecimento de falha (pulso de 500 ms a cada borda de subida de Reset) =====
+	 // Detecta a borda de subida: Reset agora em 1 e no ciclo anterior em 0
+	 #bordaReset := #Reset AND NOT #Reset_Ant;
+	 IF #bordaReset THEN
+	     #Reset_Pulso := TRUE;   // inicia o pulso de reconhecimento
+	 END_IF;
+	 #Reset_Ant := #Reset;       // guarda o estado para o próximo ciclo
+
+	 // Temporizador do pulso: conta 500 ms enquanto o pulso estiver ativo
+	 #Tmr_Reset(IN := #Reset_Pulso,
+	            PT := T#500ms);
+
+	 // Passados 500 ms, encerra o pulso
+	 IF #Tmr_Reset.Q THEN
+	     #Reset_Pulso := FALSE;
+	 END_IF;
+
+	 // ===== 3. Partida sem corrida com a DI0 =====
+	 // Marcha válida: pedida, sem falha, comunicando e sem reset em andamento
+	 #marchaValida := #Habilita AND NOT #Falha AND #Comunicacao_OK AND NOT #Reset_Pulso;
+
+	 // Atraso desde que a marcha ligou (o CLP liga a DI0 no mesmo ciclo: relé + filtro da entrada do inversor)
+	 #Tmr_Atraso_ON(IN := #marchaValida,
+	                PT := DINT_TO_TIME(#Atraso_ON_ms));
+
+	 // Pode ligar: atraso cumprido e o inversor pronto para ligar, sem bloqueio de ligar
+	 #podeLigar := #Tmr_Atraso_ON.Q AND #Pronto AND NOT #bloqueioLigar;
+
+	 // O ON fica guardado enquanto a marcha valer (girando, o inversor muda os bits de "pronto")
+	 IF NOT #marchaValida THEN
+	     #ON_Memoria := FALSE;
+	 ELSIF #podeLigar THEN
+	     #ON_Memoria := TRUE;
+	 END_IF;
+	 #ON_Enviado := #ON_Memoria;
+
+	 // Marcha ligada há Espera_Pronto_ms e o ON ainda não saiu: o inversor não ficou pronto (DI0, STO, parâmetro...)
+	 #Tmr_Espera_Pronto(IN := #marchaValida AND NOT #ON_Memoria,
+	                    PT := DINT_TO_TIME(#Espera_Pronto_ms));
+	 #Nao_Ficou_Pronto := #Tmr_Espera_Pronto.Q;
+
+	 // ===== 4. Palavra de comando STW1 =====
+	 IF #Reset_Pulso THEN
+	     #STW1 := 16#04FE;   // OFF1 + reconhecer falha
+	 ELSIF #ON_Memoria THEN
+	     #STW1 := 16#047F;   // ON: liga o motor (marcha válida, atraso cumprido e inversor pronto)
+	 ELSE
+	     #STW1 := 16#047E;   // OFF1: motor parado; com a DI0 ligada o inversor sai do "bloqueio de ligar"
+	 END_IF;
+
+	 // ===== 5. Referência de velocidade NSOLL =====
+	 // Limita a referência entre -100 % e +100 %
+	 #refLimitadaPct := #SP_Pct;
+	 IF #refLimitadaPct > 100.0 THEN
+	     #refLimitadaPct := 100.0;
+	 ELSIF #refLimitadaPct < -100.0 THEN
+	     #refLimitadaPct := -100.0;
+	 END_IF;
+
+	 // Converte % para o valor do telegrama (100 % = 16384); sem marcha a referência é 0
+	 IF #Habilita THEN
+	     #NSOLL := REAL_TO_INT(#refLimitadaPct * 16384.0 / 100.0);
+	 ELSE
+	     #NSOLL := 0;
+	 END_IF;
+
+END_FUNCTION_BLOCK
+

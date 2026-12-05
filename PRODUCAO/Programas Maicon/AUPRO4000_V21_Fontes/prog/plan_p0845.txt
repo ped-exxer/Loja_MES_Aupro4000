@@ -1,0 +1,29 @@
+﻿NOHMICOMPILE
+
+# 2026-12-05 Comentarios OFF2 do G120: p0844 -> p0845[0] = r722.0 (DI0). Somente comentarios (FC5 cabecalho + tags SD FY102/SD FY105). OB30 nao e tocado.
+
+SAVE
+
+BACKUP antes-comentario-p0845
+
+BEGIN
+
+BLOCKATTR Cyclic interrupt|CyclicTime
+
+BLOCKATTR Cyclic interrupt|PhaseOffset
+
+XML D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\p0845_fontes\FC_5_FC_Acionamentos.xml
+
+TAGSET Default tag table|SD FY102|Bool|%Q0.0|Permissão de marcha FY102 / bomba B1 (RA0 -> DI0, p0845[0] = r722.0). Marcha e velocidade pelo PROFIBUS
+
+TAGSET Default tag table|SD FY105|Bool|%Q0.3|Permissão de marcha FY105 / ventilador M1 (RA3 -> DI0, p0845[0] = r722.0). Marcha e velocidade pelo PROFIBUS
+
+BLOCKATTR Cyclic interrupt|CyclicTime
+
+BLOCKATTR Cyclic interrupt|PhaseOffset
+
+END
+
+COMPILE
+
+EXPORT D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_depois

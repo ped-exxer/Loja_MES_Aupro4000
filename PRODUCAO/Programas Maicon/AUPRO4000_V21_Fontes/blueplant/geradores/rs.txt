@@ -1,0 +1,13 @@
+{
+  "status": "",
+  "runtimeConnected": false,
+  "isSynchronized": true,
+  "visualizerScreenshotReady": false,
+  "visualizerScreenshotHint": "Designer is not connected to a runtime. Start it via designer_action('start_runtime', 'richclient') and re-poll get_state.",
+  "activeView": "Startup",
+  "errorCode": "RUNTIME_NOT_CONNECTED",
+  "hint": "Designer is not connected to a runtime after the 2 s handshake grace. If you just called start_runtime, retry get_state in a few seconds; if no runtime was started, launch one via designer_action('start_runtime').",
+  "currentTab": "Startup",
+  "pageDescription": "Configure which modules start with the Runtime and their initialization order, timeouts, and redundancy settings.",
+  "callNumber": 94
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <Hmi.Screen.Screen ID="0">
+    <AttributeList><BackColor>182, 182, 182</BackColor><Height>480</Height><Name>T_AV</Name><Number>96</Number><Width>800</Width></AttributeList>
+    <ObjectList>
+<Hmi.Screen.ScreenLayer ID="1" CompositionName="Layers"><AttributeList><Index>0</Index></AttributeList><ObjectList><Hmi.Screen.AlarmView ID="50" CompositionName="ScreenItems"><AttributeList><Name>AV1</Name><Left>0</Left><Top>200</Top><Width>800</Width><Height>280</Height></AttributeList></Hmi.Screen.AlarmView></ObjectList></Hmi.Screen.ScreenLayer>
+    </ObjectList>
+  </Hmi.Screen.Screen>
+</Document>

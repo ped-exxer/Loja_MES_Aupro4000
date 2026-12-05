@@ -1,0 +1,200 @@
+﻿DATA_BLOCK "DB_IHM"
+TITLE = Interface do CLP com a IHM (KTP700) e o supervisório
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.0
+NON_RETAIN
+//Ponto único de troca de dados entre o CLP e a IHM.
+//  Cmd     : a IHM escreve (botões liga/desliga). O CLP zera os comandos na emergência e quando um intertravamento corta o equipamento: depois disso é preciso um novo comando.
+//  SP      : a IHM escreve os setpoints e os valores de manual.
+//  Status  : o CLP escreve (valores de processo, estado dos equipamentos e dos inversores).
+//  Alarme  : o CLP escreve (1 = alarme ativo). Alarmes_W1/W2 repetem os mesmos bits em palavras, para os alarmes discretos da IHM Basic.
+//  Param   : ajustes da bancada (sentido das chaves, escala do nível, escala da FV105, escala provisória dos instrumentos IO-Link).
+//  Energia : o CLP escreve (medidor PM5340 por Modbus TCP).
+//  IOLink  : o CLP escreve (instrumentos IO-Link escalados pelo FC_IOLINK_ESCALA).
+//Membros novos sempre no FIM do DB (ou em bits que sobravam de uma struct), para não mudar os endereços dos que já existem.
+//2026-12-05 (sequência da OP): Cmd ganhou os comandos de produção nos bits 1.4..1.7 (sobra da struct Cmd);
+//IOLink.TT105a/b renomeados para TE105b/TE105a como no P&ID (mesmos endereços: canal 1 = reservatório, canal 2 = TQ-02).
+//DB sem acesso otimizado e não retentivo: depois de desligar o CLP, tudo volta aos valores iniciais (comandos em 0).
+   STRUCT 
+      Cmd : Struct   // Comandos da IHM (1 = ligar). O CLP zera em emergência/intertravamento
+         Liga_Bomba_FY102 : Bool;   // Liga a bomba B1 (inversor FY102) em manual, na velocidade SP.Bomba_Man_Pct
+         Liga_Arrefecimento : Bool;   // Liga o arrefecimento: ventilador M1 (inversor FY105) + válvula FV105
+         Liga_Aquecedor : Bool;   // Liga o aquecedor TZ104 em manual, na potência SP.Aquecedor_Man_Pct
+         Abre_Dreno_VY01 : Bool;   // Abre a solenoide de dreno VY01 (TQ-02)
+         Valvula_FV102_Man : Bool;   // Válvula FV102 (VVP10) em manual, na abertura SP.Valvula_Man_Pct
+         PID_Nivel : Bool;   // Liga a malha de nível (PID_NIVEL): comanda a velocidade da bomba FY102
+         PID_Pressao : Bool;   // Liga a malha de pressão (PID_PRESSAO): comanda a velocidade da bomba FY102
+         PID_Vazao : Bool;   // Liga a malha de vazão (PID_VAZÃO): comanda a velocidade da bomba FY102
+         PID_Temp : Bool;   // Liga a malha de temperatura (PID_TEMPERATURA): comanda a potência do aquecedor
+         PID_Valvula : Bool;   // Liga a malha de vazão pela válvula FV102 (PID_Valvula); a bomba gira em SP.Bomba_Man_Pct
+         Reset_Falhas : Bool;   // Reconhece as falhas dos inversores (pulso: o CLP zera depois de usar)
+         Somente_Local : Bool;   // 1 = Somente local: o supervisório BluePlant só lê (comandos e setpoints dele são ignorados). Byte 1.3, sobra da struct: nenhum endereço muda
+         Modo_Automatico : Bool;   // 1.4 MANTIDO: 1 = modo automático (a sequência da OP comanda B1, aquecedor, FV102, arrefecimento e VY01); 0 = manual. Sobra da struct: nenhum endereço muda
+         Iniciar_Retomar : Bool;   // 1.5 PULSO: inicia a produção (pega os pedidos do MES em série) e retoma uma OP em pausa. O CLP volta a 0
+         Parar_Apos_Batelada : Bool;   // 1.6 PULSO: desliga a produção; a OP em curso termina normalmente. O CLP volta a 0
+         Abortar_OP : Bool;   // 1.7 PULSO: aborta a OP em curso (publicada como abortada no MES). O CLP volta a 0
+      END_STRUCT;
+      SP : Struct   // Setpoints e valores de manual (a IHM escreve)
+         Nivel_L : Real;   // Setpoint de nível do TQ-02 (L)
+         Pressao : Real;   // Setpoint de pressão do TQ-01 (unidade do VPT11, bar)
+         Vazao : Real;   // Setpoint de vazão (L/min, unidade do contrato do MES; o VPT10 deve estar configurado em L/min)
+         Temp_C : Real;   // Setpoint de temperatura do TQ-01 (°C)
+         Bomba_Man_Pct : Real;   // Velocidade da bomba FY102 em manual e na malha da válvula (%)
+         Aquecedor_Man_Pct : Real;   // Potência do aquecedor em manual (%)
+         Valvula_Man_Pct : Real;   // Abertura da válvula FV102 em manual (%)
+         Arrefecimento_Pct : Real;   // Velocidade do ventilador M1 (FY105) no arrefecimento (%)
+         FV105_Abertura_Pct : Real;   // Abertura da válvula de arrefecimento FV105 no arrefecimento (%)
+      END_STRUCT;
+      Status : Struct   // Estado da bancada (o CLP escreve)
+         Emergencia_OK : Bool;   // 1 = relé de segurança RS1 OK (%I1.4)
+         Permissao_Bomba : Bool;   // 1 = nenhum intertravamento impede a bomba FY102
+         Permissao_Aquecedor : Bool;   // 1 = nenhum intertravamento impede o aquecedor
+         Bomba_FY102_Ligada : Bool;   // Comando de marcha da bomba (%Q0.0 + telegrama)
+         Arrefecimento_Ligado : Bool;   // Comando de marcha do ventilador M1 (%Q0.3 + telegrama)
+         Aquecedor_Ligado : Bool;   // Contator KM1 do aquecedor (%Q0.1)
+         Dreno_VY01_Aberto : Bool;   // Solenoide VY01 (%Q0.2)
+         Valvula_FV102_Ativa : Bool;   // Válvula FV102 em manual ou em malha
+         Modo_Auto_Bomba : Bool;   // Alguma malha (nível, pressão ou vazão) comanda a bomba
+         PID_Nivel_Ativo : Bool;   // Malha de nível rodando
+         PID_Pressao_Ativo : Bool;   // Malha de pressão rodando
+         PID_Vazao_Ativo : Bool;   // Malha de vazão rodando
+         PID_Temp_Ativo : Bool;   // Malha de temperatura rodando
+         PID_Valvula_Ativo : Bool;   // Malha da válvula rodando
+         Inst_OK_Nivel : Bool;   // Status PA do VPT10 nível (LIT-101) bom (>= 16#80)
+         Inst_OK_Pressao : Bool;   // Status PA do VPT11 pressão bom
+         Inst_OK_Vazao : Bool;   // Status PA do VPT10 vazão bom
+         Inst_OK_Temp : Bool;   // Status PA do VTT10 temperatura bom
+         Inst_OK_Valvula : Bool;   // Status PA do readback da VVP10 bom
+         Rearme_S1_Bomba : Bool;   // Seletora S1 ficou ligada durante um corte: volte-a para 0 para religar
+         Rearme_S2_Aquecedor : Bool;   // Idem seletora S2 (aquecedor)
+         Rearme_S3_Dreno : Bool;   // Idem seletora S3 (dreno VY01)
+         Rearme_S4_Arrefecimento : Bool;   // Idem seletora S4 (arrefecimento)
+         PV_Nivel_L : Real;   // Nível do TQ-02 (L)
+         PV_Pressao : Real;   // Pressão do TQ-01 (VPT11)
+         PV_Vazao : Real;   // Vazão (VPT10, L/min)
+         PV_Temp_C : Real;   // Temperatura do TQ-01 (VTT10, °C)
+         PV_Pos_Valvula_Pct : Real;   // Posição lida da válvula FV102 (readback da VVP10, %)
+         MV_Bomba_Pct : Real;   // Referência de velocidade enviada ao FY102 (%)
+         MV_Aquecedor_Pct : Real;   // Potência enviada ao aquecedor (%)
+         MV_Valvula_Pct : Real;   // Setpoint de posição enviado à válvula FV102 (%)
+         MV_Arrefecimento_Pct : Real;   // Referência de velocidade enviada ao FY105 (%)
+         FY102 : Struct   // Inversor da bomba B1
+            Pronto : Bool;   // ZSW1.0 pronto para ligar
+            Operando : Bool;   // ZSW1.2 em operação
+            Falha : Bool;   // ZSW1.3 falha ativa (pelo PROFIBUS)
+            Alarme : Bool;   // ZSW1.7 alarme ativo
+            Comunicacao_OK : Bool;   // ZSW1.9: 0 = sem comunicação PROFIBUS
+            Falha_Contato : Bool;   // Falha pelo contato do relé do inversor (%I1.2)
+            Vel_Pct : Real;   // Velocidade real (% de p2000)
+         END_STRUCT;
+         FY105 : Struct   // Inversor do ventilador M1
+            Pronto : Bool;   // ZSW1.0 pronto para ligar
+            Operando : Bool;   // ZSW1.2 em operação
+            Falha : Bool;   // ZSW1.3 falha ativa (pelo PROFIBUS)
+            Alarme : Bool;   // ZSW1.7 alarme ativo
+            Comunicacao_OK : Bool;   // ZSW1.9: 0 = sem comunicação PROFIBUS
+            Falha_Contato : Bool;   // Falha pelo contato do relé do inversor (%I1.3)
+            Vel_Pct : Real;   // Velocidade real (% de p2000)
+         END_STRUCT;
+      END_STRUCT;
+      Alarme : Struct   // Alarmes (1 = ativo). Mesmos bits em Alarmes_W1 / Alarmes_W2
+         Emergencia : Bool;   // W1.0 Emergência acionada (%I1.4 = 0)
+         LSH101_Nivel_Alto_TQ02 : Bool;   // W1.1 Nível alto no TQ-02 (%I0.5)
+         LSL105_Nivel_Baixo_TQ00 : Bool;   // W1.2 Nível baixo no reservatório TQ-00 (%I1.1 = 0: chave NA aberta, sem água)
+         FSL102_Contraseco : Bool;   // W1.3 Contraseco da bomba B1 (%I1.5 = 0: boia NA aberta, sucção sem água)
+         PSH103_Pressao_Alta_TQ01 : Bool;   // W1.4 Pressão alta no TQ-01 (%I0.6)
+         TSH104_Temp_Alta_TQ01 : Bool;   // W1.5 Temperatura alta no TQ-01 (%I0.7)
+         LSL104_Nivel_Baixo_TQ01 : Bool;   // W1.6 Nível baixo no TQ-01 (%I1.0 = 0)
+         FY102_Falha : Bool;   // W1.7 Falha do inversor FY102 (PROFIBUS ou contato)
+         FY105_Falha : Bool;   // W1.8 Falha do inversor FY105 (PROFIBUS ou contato)
+         FY102_Sem_Comunicacao : Bool;   // W1.9 FY102 sem comunicação PROFIBUS
+         FY105_Sem_Comunicacao : Bool;   // W1.10 FY105 sem comunicação PROFIBUS
+         Inst_Nivel_Ruim : Bool;   // W1.11 VPT10 nível (LIT-101) com status ruim: malha de nível bloqueada
+         Inst_Pressao_Ruim : Bool;   // W1.12 VPT11 pressão com status ruim: malha de pressão bloqueada
+         Inst_Vazao_Ruim : Bool;   // W1.13 VPT10 vazão com status ruim: malhas de vazão bloqueadas
+         Inst_Temp_Ruim : Bool;   // W1.14 VTT10 temperatura com status ruim: malha de temperatura bloqueada
+         Inst_Valvula_Ruim : Bool;   // W1.15 Readback da VVP10 com status ruim
+         Conflito_PID_Bomba : Bool;   // W2.0 Mais de uma malha pedida para a bomba: nenhuma roda
+         Rearme_Seletora : Bool;   // W2.1 Alguma seletora (S1..S4) precisa voltar a 0
+      END_STRUCT;
+      Alarmes_W1 : Word;   // Bits 0..15 = Alarme.Emergencia .. Alarme.Inst_Valvula_Ruim (para alarmes discretos da IHM)
+      Alarmes_W2 : Word;   // Bit 0 = Conflito_PID_Bomba, 1 = Rearme_Seletora, 2 = tempo-limite de etapa, 3 = OP em pausa, 4 = instrumento ruim na OP, 5 = TQ-02 sem produto ao aguardar (DB_OP.Alarme)
+      Param : Struct   // Ajustes da bancada (conferir no campo; mudar o valor inicial depois de confirmado)
+         LSL105_ATIVO_EM_1 : Bool;   // FALSE (D7, 2026-12-05): chave NA, fecha com água -> %I1.1 = 1 = há água no reservatório. TRUE só se a chave for trocada por uma que fecha sem água. Painel: RA8 ainda corta a B1 pelo NF 21-22 com água (trocar para 21-24)
+         FSL102_ATIVO_EM_1 : Bool;   // FALSE (D7, 2026-12-05): boia NA, fecha com água -> %I1.5 = 1 = há água na sucção da B1. Painel: RA9 ainda corta a B1 pelo NF 21-22 com água (trocar para 21-24)
+         FALHA_INV_ATIVA_EM_1 : Bool;   // A CONFERIR: FALSE = %I1.2/%I1.3 em 0 indica falha (contato NF borne 18 com p0730 = r52.3). TRUE = 1 indica falha
+         Nivel_Offset : Real;   // TODO conferir: offset do nível (unidade do VPT10_NIVEL) herdado da máquina antiga
+         Nivel_Fator_L : Real;   // TODO conferir: fator para litros herdado da máquina antiga
+         FV105_Raw_0 : Int;   // TODO: valor bruto IO-Link da saída AO1 (X0.8) para FV105 fechada (4 mA). Depende da IODD do conversor
+         FV105_Raw_100 : Int;   // TODO: valor bruto IO-Link para FV105 aberta (20 mA). Com 0 e 0 a FV105 não recebe comando
+         LT105_Raw_Min : Int;   // PROVISÓRIO - TODO confirmar modelo ifm/IODD: valor bruto (1ª palavra do PD) no início da faixa do LT105
+         LT105_Raw_Max : Int;   // PROVISÓRIO - TODO confirmar modelo ifm/IODD: valor bruto no fim da faixa do LT105
+         LT105_Min_mm : Real;   // Nível LT105 no início da faixa (mm)
+         LT105_Max_mm : Real;   // Nível LT105 no fim da faixa (mm)
+         FTIT105_Raw_Min : Int;   // PROVISÓRIO - TODO confirmar modelo ifm/IODD: valor bruto (1ª palavra do PD) no início da faixa do FTIT105
+         FTIT105_Raw_Max : Int;   // PROVISÓRIO - TODO confirmar modelo ifm/IODD: valor bruto no fim da faixa do FTIT105
+         FTIT105_Min_Lh : Real;   // Vazão FTIT105 no início da faixa (L/h)
+         FTIT105_Max_Lh : Real;   // Vazão FTIT105 no fim da faixa (L/h)
+         PTT105_Raw_Min : Int;   // PROVISÓRIO - TODO confirmar modelo ifm/IODD: valor bruto (1ª palavra do PD) no início da faixa do PTT105
+         PTT105_Raw_Max : Int;   // PROVISÓRIO - TODO confirmar modelo ifm/IODD: valor bruto no fim da faixa do PTT105
+         PTT105_Min_bar : Real;   // Pressão PTT105 no início da faixa (bar)
+         PTT105_Max_bar : Real;   // Pressão PTT105 no fim da faixa (bar)
+         TT105_Raw_Min : Int;   // PROVISÓRIO - TODO confirmar modelo ifm/IODD: valor bruto do conversor X0.4 (TE-105b canal 1, TE-105a canal 2) no início da faixa
+         TT105_Raw_Max : Int;   // PROVISÓRIO - TODO confirmar modelo ifm/IODD: valor bruto do conversor X0.4 no fim da faixa
+         TT105_Min_C : Real;   // Temperatura TE-105a/b no início da faixa (°C)
+         TT105_Max_C : Real;   // Temperatura TE-105a/b no fim da faixa (°C)
+      END_STRUCT;
+      Energia : Struct   // Medidor de energia PM5340 (Modbus TCP, FB_PM5340_MODBUS / DB_PM5340). O CLP escreve
+         V : Real;   // Tensão fase A-neutro (V) - reg. 3028
+         A : Real;   // Corrente da fase A (A) - reg. 3000
+         kW : Real;   // Potência ativa total (kW) - reg. 3060
+         kVAR : Real;   // Potência reativa total (kVAR) - reg. 3068
+         kVA : Real;   // Potência aparente total (kVA) - reg. 3076
+         FP : Real;   // Fator de potência total (-1..+1) - reg. 3084 decodificado
+         Hz : Real;   // Frequência (Hz) - reg. 3110
+         kWh : Real;   // Energia ativa entregue (kWh) - reg. 2700
+         Comunicacao_OK : Bool;   // 1 = último ciclo de leitura do PM5340 sem erro
+      END_STRUCT;
+      IOLink : Struct   // Instrumentos IO-Link no AL1306 (FC_IOLINK_ESCALA). Escala PROVISÓRIA: TODO confirmar modelo ifm/IODD
+         LT105_Nivel_mm : Real;   // Nível do reservatório TQ-00 (mm), IO-Link X0.1
+         FTIT105_Vazao_Lh : Real;   // Vazão do retorno (L/h), IO-Link X0.2
+         PTT105_Pressao_bar : Real;   // Pressão do TQ-01 (bar), IO-Link X0.3
+         TE105b_Temp_C : Real;   // TE-105b: temperatura do reservatório (°C), conversor IO-Link X0.4 canal 1 (U1, R3)
+         TE105a_Temp_C : Real;   // TE-105a: temperatura da água do TQ-02 (°C), conversor IO-Link X0.4 canal 2 (U2, R4)
+         LT105_OK : Bool;   // 1 = PD do LT105 válido (PQI bit 7)
+         FTIT105_OK : Bool;   // 1 = PD do FTIT105 válido (PQI bit 7)
+         PTT105_OK : Bool;   // 1 = PD do PTT105 válido (PQI bit 7)
+         TT105_OK : Bool;   // 1 = PD do conversor X0.4 (TE-105a/b) válido (PQI bit 7)
+      END_STRUCT;
+   END_STRUCT;
+
+
+BEGIN
+   SP.Nivel_L := 10.0;
+   SP.Pressao := 1.5;
+   SP.Vazao := 3.0;
+   SP.Temp_C := 28.6;
+   SP.Bomba_Man_Pct := 100.0;
+   SP.Aquecedor_Man_Pct := 100.0;
+   SP.Arrefecimento_Pct := 100.0;
+   SP.FV105_Abertura_Pct := 100.0;
+   Param.LSL105_ATIVO_EM_1 := FALSE;
+   Param.FSL102_ATIVO_EM_1 := FALSE;
+   Param.Nivel_Offset := -270.0;
+   Param.Nivel_Fator_L := 0.046913;
+   Param.LT105_Raw_Max := 27648;
+   Param.LT105_Min_mm := 150.0;
+   Param.LT105_Max_mm := 1600.0;
+   Param.FTIT105_Raw_Max := 27648;
+   Param.FTIT105_Min_Lh := 120.0;
+   Param.FTIT105_Max_Lh := 6000.0;
+   Param.PTT105_Raw_Max := 27648;
+   Param.PTT105_Min_bar := -1.0;
+   Param.PTT105_Max_bar := 6.0;
+   Param.TT105_Raw_Max := 27648;
+   Param.TT105_Max_C := 100.0;
+
+END_DATA_BLOCK
+

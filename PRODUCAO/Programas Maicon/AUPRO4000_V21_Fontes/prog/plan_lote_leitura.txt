@@ -1,0 +1,7 @@
+﻿# Lote seguro - leitura (nada é alterado)
+NOHMICOMPILE
+MODCHECK
+SYSCONST
+DPRECORD VPT11_NIVEL|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\vpt11_nivel_settings.json
+DPRECORD VPT10_VAZAO|vpt10_vazao_settings.json
+EXPORT export_lote_antes

@@ -1,0 +1,102 @@
+﻿FUNCTION_BLOCK "FB_Inversor_G120"
+TITLE = Comando SINAMICS G120 - telegrama padrão 1 (PROFIBUS DP)
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 0.1
+//Comanda um inversor SINAMICS G120 pelo PROFIBUS (telegrama padrão 1): liga/desliga, velocidade e reset de falha.
+//Usado pelo FC10 FC_Inversores para o FY102 (bomba B1) e o FY105 (ventilador M1).
+//Telegrama 1: STW1 (comando) e NSOLL (velocidade) vão para o inversor; ZSW1 (estado) e NIST (velocidade real) voltam.
+//STW1: 16#047E = OFF1 (pronto, parado); 16#047F = ON (marcha); 16#04FE = reconhecer falha (bit 7 = 1, bit 0 = 0).
+//Velocidade: 16384 (16#4000) = 100 % da velocidade de referência p2000 do inversor.
+//No inversor: p0922 = 1 (telegrama padrão 1) e endereço DP em p0918.
+   VAR_INPUT 
+      Habilita : Bool;   // Comando de marcha (1 = ON, 0 = OFF1)
+      Reset : Bool;   // Reconhecer falha (borda de subida)
+      SP_Pct : Real;   // Referência de velocidade em % de p2000 (-100..100)
+      ZSW1 : Word;   // Palavra de estado 1 do inversor (PZD1 de entrada)
+      NIST : Int;   // Velocidade real normalizada (PZD2 de entrada), 16384 = 100 %
+   END_VAR
+
+   VAR_OUTPUT 
+      STW1 : Word;   // Palavra de comando 1 para o inversor (PZD1 de saída)
+      NSOLL : Int;   // Referência de velocidade normalizada (PZD2 de saída), 16384 = 100 %
+      Pronto : Bool;   // ZSW1.0 pronto para ligar
+      Operando : Bool;   // ZSW1.2 em operação
+      Falha : Bool;   // ZSW1.3 falha ativa
+      Alarme : Bool;   // ZSW1.7 alarme ativo
+      Vel_Pct : Real;   // Velocidade real em % de p2000
+      Comunicacao_OK : Bool;   // ZSW1.9 controle pelo CLP solicitado (0 se o barramento cair: a imagem de entrada zera)
+   END_VAR
+
+   VAR 
+      Reset_Ant : Bool;   // Estado anterior de Reset (detecção de borda)
+      Reset_Pulso : Bool;   // Pulso de reconhecimento em andamento
+      Tmr_Reset {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;   // Duração do pulso de reconhecimento (500 ms)
+   END_VAR
+
+   VAR_TEMP 
+      velocidadeBruta : Real;   // Velocidade real NIST convertida para Real (16384 = 100 %)
+      bordaReset : Bool;   // 1 no ciclo em que Reset passou de 0 para 1
+      refLimitadaPct : Real;   // Referência de velocidade limitada a -100..100 %
+   END_VAR
+
+
+BEGIN
+	
+	 // ===== 1. Leitura do estado do inversor (palavra ZSW1) =====
+	 // Cada bit da ZSW1 é um sinal do inversor (%Xn = bit n da palavra).
+	 #Pronto := #ZSW1.%X0;           // bit 0: pronto para ligar
+	 #Operando := #ZSW1.%X2;         // bit 2: motor em operação
+	 #Falha := #ZSW1.%X3;            // bit 3: falha ativa
+	 #Alarme := #ZSW1.%X7;           // bit 7: alarme ativo
+	 #Comunicacao_OK := #ZSW1.%X9;   // bit 9: o inversor aceita comando do CLP
+	
+	 // Converte a velocidade real para %: 16384 = 100 %
+	 #velocidadeBruta := INT_TO_REAL(#NIST);
+	 #Vel_Pct := #velocidadeBruta * 100.0 / 16384.0;
+	
+	 // ===== 2. Reconhecimento de falha (pulso de 500 ms a cada borda de subida de Reset) =====
+	 // Detecta a borda de subida: Reset agora em 1 e no ciclo anterior em 0
+	 #bordaReset := #Reset AND NOT #Reset_Ant;
+	 IF #bordaReset THEN
+	     #Reset_Pulso := TRUE;   // inicia o pulso de reconhecimento
+	 END_IF;
+	 #Reset_Ant := #Reset;       // guarda o estado para o próximo ciclo
+	
+	 // Temporizador do pulso: conta 500 ms enquanto o pulso estiver ativo
+	 #Tmr_Reset(IN := #Reset_Pulso,
+	            PT := T#500ms);
+	
+	 // Passados 500 ms, encerra o pulso
+	 IF #Tmr_Reset.Q THEN
+	     #Reset_Pulso := FALSE;
+	 END_IF;
+	
+	 // ===== 3. Palavra de comando STW1 =====
+	 IF #Reset_Pulso THEN
+	     #STW1 := 16#04FE;   // OFF1 + reconhecer falha
+	 ELSIF #Habilita AND NOT #Falha THEN
+	     #STW1 := 16#047F;   // ON: liga o motor (só sem falha)
+	 ELSE
+	     #STW1 := 16#047E;   // OFF1: motor parado, pronto para ligar
+	 END_IF;
+	
+	 // ===== 4. Referência de velocidade NSOLL =====
+	 // Limita a referência entre -100 % e +100 %
+	 #refLimitadaPct := #SP_Pct;
+	 IF #refLimitadaPct > 100.0 THEN
+	     #refLimitadaPct := 100.0;
+	 ELSIF #refLimitadaPct < -100.0 THEN
+	     #refLimitadaPct := -100.0;
+	 END_IF;
+	
+	 // Converte % para o valor do telegrama (100 % = 16384); sem marcha a referência é 0
+	 IF #Habilita THEN
+	     #NSOLL := REAL_TO_INT(#refLimitadaPct * 16384.0 / 100.0);
+	 ELSE
+	     #NSOLL := 0;
+	 END_IF;
+	
+END_FUNCTION_BLOCK
+

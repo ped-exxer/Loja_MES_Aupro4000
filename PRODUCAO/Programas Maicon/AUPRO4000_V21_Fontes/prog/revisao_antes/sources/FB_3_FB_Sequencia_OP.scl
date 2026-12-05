@@ -1,0 +1,491 @@
+﻿FUNCTION_BLOCK "FB_Sequencia_OP"
+TITLE = Sequência da OP (batelada pedida pelo MES)
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.0
+//Máquina de estados de uma batelada (OP) do MES. Chamado no OB1 logo depois do FC12 e ANTES do FC6.
+//Não liga nada diretamente: escreve pedidos em DB_OP.Req e o FC6 os junta com os intertravamentos (como a IHM).
+//Passos (DB_OP.Status.Passo) e etapas do contrato do MES (DB_OP.Status.Etapa):
+//   0 OCIOSO      etapa 0  espera o FC11 entregar um pedido aceito (DB_OP.Pedido.Novo)
+//  10 PRESSURIZAR etapa 1  B1 na malha de pressão (PIC-103) até SpPressao, estável
+//  20 DECIDIR     -        início de cada rodada do TQ-01: aquecer, resfriar ou transferir direto
+//  30 AQUECER     etapa 2  malha de temperatura (TZ104) até SpTemperatura, estável; B1 segura a pressão
+//  40 RESFRIAR    etapa 6  M1 + FV105 até SpTemperatura, estável; B1 repõe o TQ-01 (a água volta ao reservatório)
+//  50 TRANSFERIR  etapa 3  FV102 na malha de vazão (SpVazao) até o nível da rodada; B1 e aquecimento continuam
+//  60 AGUARDAR    etapa 4  tudo desligado por Param.Tempo_Aguardar_s (ou espera Confirma_Devolver)
+//  70 DEVOLVER    etapa 5  VY01 aberta até o LSL-101 secar + Param.Tempo_Escorrer_s
+//  80 FIM         -        OP concluída: preenche DB_OP.Fim (o FC11 publica no MES, OpConcluida por último)
+//  90 PAUSA       (mantém) tudo desligado; espera a causa sumir e o operador dar Iniciar_Retomar
+//  95 ABORTAR     -        OP abortada: preenche DB_OP.Fim com ResultadoOp = 2
+//Regras (respostas do usuário, PROJETO_DBS_MES_BLUEPLANT.md seção 7):
+//  - D1 produção habilitada: Iniciar_Retomar liga, Parar_Apos_Batelada desliga (a OP atual termina);
+//    emergência, modo manual e Abortar_OP também desligam.
+//  - D9/D11 alarme, emergência ou modo manual: PAUSA; o operador retoma (Iniciar_Retomar) ou aborta.
+//  - D13 queda de energia com OP em curso: no 1º ciclo a OP é publicada como abortada (variáveis Retain).
+//  - Tempos das etapas: +100 ms a cada borda do Clock_10Hz, só com a etapa rodando (pausa não conta).
+   VAR 
+      passo : Int;   // Passo atual da máquina de estados (0 = ocioso)
+      passoPausado : Int;   // Passo em que a OP parou (para voltar depois da pausa)
+      motivoParada : Int;   // 0 nenhum, 1 intertravamento, 2 emergência, 3 instrumento ruim, 4 tempo-limite, 5 modo manual
+      etapa : Int;   // Código de etapa publicado no MES (0 nenhuma ... 6 resfriar)
+      clockAnterior : Bool;   // Clock_10Hz do ciclo anterior (borda de 100 ms)
+      tempoEtapa_ms : DInt;   // Tempo no passo atual, sem contar pausa (ms)
+      tempoTotal_ms : DInt;   // Tempo desde o começo da OP, com as pausas (ms)
+      estavel_ms : DInt;   // Há quanto tempo a condição de saída do passo está valendo (ms)
+      rodada : Int;   // Rodada atual do TQ-01 (1..rodadas)
+      rodadas : Int;   // Quantas rodadas de até Param.Volume_TQ01_L
+      alvoNivel_L : Real;   // Nível do TQ-02 que encerra a transferência da rodada atual (L)
+      opSpVolume : Real;   // Receita da OP em curso (copiada de DB_OP.Pedido)
+      opSpTemperatura : Real;
+      opSpVazao : Real;
+      opSpPressao : Real;
+   END_VAR
+   VAR RETAIN
+      retNumeroOp : DInt;   // RETAIN: OP em curso (0 = nenhuma). Depois de uma queda de energia é publicada como abortada
+      retTempo : Array[1..6] of DInt;   // RETAIN: ms acumulados por etapa (índice = código da etapa: 1 pressurizar ... 6 resfriar)
+      retFinalGuardado : Bool;   // RETAIN: 1 = a última transferência terminou e o volume/temperatura finais foram guardados
+      retVolumeFinal : Real;   // RETAIN: L no TQ-02 no fim da transferência da última rodada
+      retTemperaturaFinal : Real;   // RETAIN: °C no TQ-02 (TE-105a) no fim da transferência da última rodada
+      retVolumeMomento : Real;   // RETAIN: último nível do TQ-02 medido com a OP em curso (L)
+      retTemperaturaMomento : Real;   // RETAIN: última temperatura do TQ-02 medida com a OP em curso (°C)
+   END_VAR
+
+   VAR_TEMP 
+      borda100ms : Bool;   // 1 = passaram 100 ms
+      emergOK : Bool;   // 1 = relé de segurança OK (%I1.4)
+      modoAuto : Bool;   // 1 = modo automático (DB_IHM.Cmd.Modo_Automatico)
+      retomar : Bool;   // Pulso Iniciar_Retomar com automático e emergência OK
+      abortar : Bool;   // Pulso Abortar_OP
+      confirmaDevolver : Bool;   // Pulso Confirma_Devolver
+      rodando : Bool;   // 1 = passo de processo (10 a 70): pode pausar e conta tempo-limite
+      proximo : Int;   // Próximo passo
+      passoRef : Int;   // Passo cujas causas de parada são conferidas (em pausa: o passo pausado)
+      tq02ComAgua : Bool;   // LSL-101 (%I0.4, contato NA): 1 = há água no TQ-02
+      falhaBomba : Bool;   // B1 sem permissão (LSH101, LSL105, FSL102, PSH103, emergência) ou inversor FY102 com falha
+      falhaAquecedor : Bool;   // Aquecedor sem permissão (TSH104, LSL104, emergência)
+      falhaArrefecimento : Bool;   // Inversor FY105 (ventilador M1) com falha
+      intertravamento : Bool;   // Algum intertravamento usado pelo passo está ativo
+      instrumentoRuim : Bool;   // Algum instrumento PA usado pelo passo está com status ruim
+      instrumentosOK : Bool;   // Os 4 instrumentos PA das malhas da OP estão bons
+      causa : Int;   // Causa de parada agora (mesmos códigos de motivoParada; 0 = nenhuma)
+      tempoLimite_ms : DInt;   // Tempo-limite do passo atual (0 = sem limite)
+      volumeRodada : Real;   // Litros da rodada atual
+      resultadoFim : Int;   // 0 nada a publicar, 1 OP concluída, 2 OP abortada
+      i : Int;   // Índice
+      arredonda : DInt;   // Resultado do CEIL
+   END_VAR
+
+
+BEGIN
+	
+	
+	   // ===== 1. Relógio de 100 ms e leituras =====
+	   #borda100ms := "Clock_10Hz" AND NOT #clockAnterior;
+	   #clockAnterior := "Clock_10Hz";
+	   #emergOK := "ED EMERGENCIA";                 // %I1.4: 1 = segurança OK
+	   #modoAuto := "DB_IHM".Cmd.Modo_Automatico;   // IHM ou BluePlant (FC12)
+	   #tq02ComAgua := "ED LSL101";                 // %I0.4 chave NA: sem água aberta (0), com água fechada (1)
+	   #resultadoFim := 0;
+	
+	   // ===== 2. Queda de energia com OP em curso (D13) =====
+	   // A OP em curso fica em variáveis Retain. Se o CLP voltou com uma OP guardada, ela não é retomada:
+	   // é publicada no MES como abortada (seção 8) e a bancada volta ociosa.
+	   IF "FirstScan" THEN
+	       #passo := 0;
+	       IF #retNumeroOp <> 0 THEN
+	           #resultadoFim := 2;
+	       END_IF;
+	   END_IF;
+	
+	   // ===== 3. Comandos de produção (DB_IHM.Cmd: IHM e BluePlant) =====
+	   #retomar := "DB_IHM".Cmd.Iniciar_Retomar AND #modoAuto AND #emergOK;
+	   #abortar := "DB_IHM".Cmd.Abortar_OP;
+	   #confirmaDevolver := "DB_OP".Cmd.Confirma_Devolver;
+	
+	   // Iniciar_Retomar fora da pausa liga a produção (D1 opção C). Na pausa ele só retoma a OP (passo 90).
+	   IF #retomar AND #passo <> 90 THEN
+	       "DB_OP".Status.Producao_Habilitada := TRUE;
+	   END_IF;
+	   // Desligam a produção: Parar_Apos_Batelada (a OP atual termina), Abortar_OP, emergência e modo manual
+	   IF "DB_IHM".Cmd.Parar_Apos_Batelada OR #abortar OR NOT #emergOK OR NOT #modoAuto THEN
+	       "DB_OP".Status.Producao_Habilitada := FALSE;
+	   END_IF;
+	
+	   // Pulsos tratados: volta a 0
+	   "DB_IHM".Cmd.Iniciar_Retomar := FALSE;
+	   "DB_IHM".Cmd.Parar_Apos_Batelada := FALSE;
+	   "DB_IHM".Cmd.Abortar_OP := FALSE;
+	   "DB_OP".Cmd.Confirma_Devolver := FALSE;
+	
+	   // ===== 4. Causas de parada do passo =====
+	   // Valores do FC6 do ciclo anterior (DB_IHM.Status/Alarme): um ciclo de atraso, sem efeito.
+	   #falhaBomba := NOT "DB_IHM".Status.Permissao_Bomba
+	                  OR "DB_IHM".Alarme.FY102_Falha OR "DB_IHM".Alarme.FY102_Sem_Comunicacao;
+	   #falhaAquecedor := NOT "DB_IHM".Status.Permissao_Aquecedor;
+	   #falhaArrefecimento := "DB_IHM".Alarme.FY105_Falha OR "DB_IHM".Alarme.FY105_Sem_Comunicacao;
+	   #instrumentosOK := "DB_IHM".Status.Inst_OK_Pressao AND "DB_IHM".Status.Inst_OK_Temp
+	                      AND "DB_IHM".Status.Inst_OK_Vazao AND "DB_IHM".Status.Inst_OK_Nivel;
+	
+	   // Em pausa confere as causas do passo em que parou
+	   IF #passo = 90 THEN
+	       #passoRef := #passoPausado;
+	   ELSE
+	       #passoRef := #passo;
+	   END_IF;
+	
+	   // Cada passo só confere o que ele usa (D7: alarmes só nas etapas em que são falha)
+	   CASE #passoRef OF
+	       10:  // PRESSURIZAR: B1 e transmissor de pressão
+	           #intertravamento := #falhaBomba;
+	           #instrumentoRuim := NOT "DB_IHM".Status.Inst_OK_Pressao;
+	       20, 30:  // DECIDIR / AQUECER: B1, aquecedor (TSH104, LSL104), pressão e temperatura
+	           #intertravamento := #falhaBomba OR #falhaAquecedor;
+	           #instrumentoRuim := NOT "DB_IHM".Status.Inst_OK_Pressao OR NOT "DB_IHM".Status.Inst_OK_Temp;
+	       40:  // RESFRIAR: B1, TQ-01 com água (LSL104), inversor do ventilador
+	           #intertravamento := #falhaBomba OR "DB_IHM".Alarme.LSL104_Nivel_Baixo_TQ01 OR #falhaArrefecimento;
+	           #instrumentoRuim := NOT "DB_IHM".Status.Inst_OK_Pressao OR NOT "DB_IHM".Status.Inst_OK_Temp;
+	       50:  // TRANSFERIR: B1, aquecedor, e os 4 instrumentos (pressão, temperatura, vazão, nível)
+	           #intertravamento := #falhaBomba OR #falhaAquecedor;
+	           #instrumentoRuim := NOT #instrumentosOK;
+	       ELSE  // AGUARDAR e DEVOLVER: só emergência e modo manual param
+	           #intertravamento := FALSE;
+	           #instrumentoRuim := FALSE;
+	   END_CASE;
+	
+	   // Causa de parada, em ordem de prioridade
+	   IF NOT #emergOK THEN
+	       #causa := 2;   // emergência
+	   ELSIF NOT #modoAuto THEN
+	       #causa := 5;   // operador passou para manual (D11)
+	   ELSIF #intertravamento THEN
+	       #causa := 1;   // intertravamento
+	   ELSIF #instrumentoRuim THEN
+	       #causa := 3;   // instrumento PA com status ruim
+	   ELSE
+	       #causa := 0;
+	   END_IF;
+	
+	   // ===== 5. Tempos (a cada 100 ms) =====
+	   #rodando := #passo >= 10 AND #passo <= 70;
+	   IF #borda100ms AND #passo <> 0 THEN
+	       #tempoTotal_ms := #tempoTotal_ms + 100;
+	       // Só a etapa rodando conta (pausa não conta; o passo 20 dura um ciclo)
+	       IF #rodando AND #passo <> 20 AND #etapa >= 1 AND #etapa <= 6 THEN
+	           #tempoEtapa_ms := #tempoEtapa_ms + 100;
+	           #retTempo[#etapa] := #retTempo[#etapa] + 100;
+	       END_IF;
+	   END_IF;
+	
+	   // Medidas do momento (para o bloco de fim se a OP for abortada)
+	   IF #passo <> 0 THEN
+	       #retVolumeMomento := "NIVEL_LITROS";
+	       #retTemperaturaMomento := "DB_IHM".IOLink.TE105a_Temp_C;
+	   END_IF;
+	
+	   // ===== 6. Máquina de estados =====
+	   #proximo := #passo;
+	   #tempoLimite_ms := 0;
+	
+	   IF #abortar AND #passo <> 0 AND #passo <> 80 AND #passo <> 95 THEN
+	       // Abortar_OP vale em qualquer passo com OP (rodando ou em pausa)
+	       #proximo := 95;
+	   ELSIF #rodando AND #causa <> 0 THEN
+	       // Alarme, emergência ou modo manual com a OP rodando: PAUSA (D9, D11)
+	       #passoPausado := #passo;
+	       #motivoParada := #causa;
+	       #proximo := 90;
+	   ELSE
+	       CASE #passo OF
+	           0:  // ----- OCIOSO: o FC11 entregou um pedido aceito? -----
+	               IF "DB_OP".Pedido.Novo THEN
+	                   "DB_OP".Pedido.Novo := FALSE;
+	                   // Copia a receita da OP
+	                   #retNumeroOp := "DB_OP".Pedido.NumeroOp;
+	                   #opSpVolume := "DB_OP".Pedido.SpVolume;
+	                   #opSpTemperatura := "DB_OP".Pedido.SpTemperatura;
+	                   #opSpVazao := "DB_OP".Pedido.SpVazao;
+	                   #opSpPressao := "DB_OP".Pedido.SpPressao;
+	                   // Zera os tempos e o bloco final
+	                   FOR #i := 1 TO 6 DO
+	                       #retTempo[#i] := 0;
+	                   END_FOR;
+	                   #tempoTotal_ms := 0;
+	                   #retFinalGuardado := FALSE;
+	                   #retVolumeFinal := 0.0;
+	                   #retTemperaturaFinal := 0.0;
+	                   #motivoParada := 0;
+	                   // Rodadas de até Volume_TQ01_L (15 L = 10 + 5). CEIL arredonda para cima
+	                   #arredonda := CEIL(#opSpVolume / "DB_OP".Param.Volume_TQ01_L - 0.0001);
+	                   #rodadas := DINT_TO_INT(#arredonda);
+	                   IF #rodadas < 1 THEN
+	                       #rodadas := 1;
+	                   END_IF;
+	                   #rodada := 1;
+	                   #proximo := 10;
+	               END_IF;
+	
+	           10:  // ----- PRESSURIZAR (etapa 1): B1 enche o TQ-01 e comprime o colchão de ar -----
+	               IF "PV_Pressao" >= #opSpPressao - "DB_OP".Param.Banda_Pressao_bar THEN
+	                   IF #borda100ms THEN
+	                       #estavel_ms := #estavel_ms + 100;
+	                   END_IF;
+	               ELSE
+	                   #estavel_ms := 0;
+	               END_IF;
+	               IF #estavel_ms >= "DB_OP".Param.Tempo_Estavel_s * 1000 THEN
+	                   #proximo := 20;
+	               END_IF;
+	               #tempoLimite_ms := "DB_OP".Param.Limite_Pressurizar_s * 1000;
+	
+	           20:  // ----- DECIDIR: começo de cada rodada -----
+	               IF "PV_Temp" < #opSpTemperatura - "DB_OP".Param.Banda_Temp_C THEN
+	                   #proximo := 30;   // água fria: aquecer
+	               ELSIF "PV_Temp" > #opSpTemperatura + "DB_OP".Param.Banda_Temp_C THEN
+	                   #proximo := 40;   // água quente demais: resfriar
+	               ELSE
+	                   #proximo := 50;   // já na temperatura: transferir
+	               END_IF;
+	
+	           30:  // ----- AQUECER (etapa 2): malha de temperatura até o setpoint, estável -----
+	               IF "PV_Temp" >= #opSpTemperatura - "DB_OP".Param.Banda_Temp_C THEN
+	                   IF #borda100ms THEN
+	                       #estavel_ms := #estavel_ms + 100;
+	                   END_IF;
+	               ELSE
+	                   #estavel_ms := 0;
+	               END_IF;
+	               IF #estavel_ms >= "DB_OP".Param.Tempo_Estavel_s * 1000 THEN
+	                   #proximo := 50;
+	               END_IF;
+	               #tempoLimite_ms := "DB_OP".Param.Limite_Aquecer_s * 1000;
+	
+	           40:  // ----- RESFRIAR (etapa 6): trocador (M1 + FV105) até o setpoint, estável -----
+	               IF "PV_Temp" <= #opSpTemperatura + "DB_OP".Param.Banda_Temp_C THEN
+	                   IF #borda100ms THEN
+	                       #estavel_ms := #estavel_ms + 100;
+	                   END_IF;
+	               ELSE
+	                   #estavel_ms := 0;
+	               END_IF;
+	               IF #estavel_ms >= "DB_OP".Param.Tempo_Estavel_s * 1000 THEN
+	                   #proximo := 50;
+	               END_IF;
+	               #tempoLimite_ms := "DB_OP".Param.Limite_Resfriar_s * 1000;
+	
+	           50:  // ----- TRANSFERIR (etapa 3): FV102 na malha de vazão até o nível da rodada -----
+	               IF "PV_Temp" < #opSpTemperatura - "DB_OP".Param.Banda_Reaquecer_C THEN
+	                   #proximo := 30;   // esfriou demais (água nova do reservatório): volta a aquecer, mesma rodada
+	               ELSIF "NIVEL_LITROS" >= #alvoNivel_L THEN
+	                   IF #rodada < #rodadas THEN
+	                       #rodada := #rodada + 1;   // próxima rodada do TQ-01
+	                       #proximo := 20;
+	                   ELSE
+	                       // Última rodada: guarda o volume e a temperatura do produto (TE-105a, TQ-02)
+	                       #retVolumeFinal := "NIVEL_LITROS";
+	                       #retTemperaturaFinal := "DB_IHM".IOLink.TE105a_Temp_C;
+	                       #retFinalGuardado := TRUE;
+	                       #proximo := 60;
+	                   END_IF;
+	               END_IF;
+	               // Tempo-limite = fator x tempo teórico da rodada (volume / vazão) + parcela fixa
+	               #volumeRodada := #alvoNivel_L - INT_TO_REAL(#rodada - 1) * "DB_OP".Param.Volume_TQ01_L;
+	               IF #opSpVazao > 0.0 THEN
+	                   #tempoLimite_ms := REAL_TO_DINT("DB_OP".Param.Limite_Transferir_Fator * #volumeRodada / #opSpVazao * 60000.0)
+	                                      + "DB_OP".Param.Limite_Transferir_Extra_s * 1000;
+	               END_IF;
+	
+	           60:  // ----- AGUARDAR (etapa 4): tudo desligado antes de devolver (D10) -----
+	               IF "DB_OP".Param.Devolver_Com_Confirmacao THEN
+	                   IF #confirmaDevolver THEN
+	                       #proximo := 70;
+	                   END_IF;
+	               ELSIF #tempoEtapa_ms >= "DB_OP".Param.Tempo_Aguardar_s * 1000 THEN
+	                   #proximo := 70;
+	               END_IF;
+	
+	           70:  // ----- DEVOLVER (etapa 5): VY01 aberta até o LSL-101 secar e mais Tempo_Escorrer_s -----
+	               IF NOT #tq02ComAgua THEN
+	                   IF #borda100ms THEN
+	                       #estavel_ms := #estavel_ms + 100;
+	                   END_IF;
+	               ELSE
+	                   #estavel_ms := 0;
+	               END_IF;
+	               IF #estavel_ms >= "DB_OP".Param.Tempo_Escorrer_s * 1000 THEN
+	                   #proximo := 80;
+	               END_IF;
+	               #tempoLimite_ms := "DB_OP".Param.Limite_Devolver_s * 1000;
+	
+	           80:  // ----- FIM: OP concluída -----
+	               #resultadoFim := 1;
+	               #proximo := 0;
+	
+	           90:  // ----- PAUSA: espera a causa sumir e o operador retomar -----
+	               IF #retomar AND #causa = 0 THEN
+	                   IF #passoPausado = 30 OR #passoPausado = 40 OR #passoPausado = 50 THEN
+	                       #proximo := 20;   // decide de novo: a temperatura pode ter mudado na pausa
+	                   ELSE
+	                       #proximo := #passoPausado;
+	                   END_IF;
+	                   #motivoParada := 0;
+	               END_IF;
+	
+	           95:  // ----- ABORTAR: OP abortada (a água do TQ-02 o operador drena, D12) -----
+	               #resultadoFim := 2;
+	               #proximo := 0;
+	
+	           ELSE  // passo desconhecido: volta a ocioso
+	               #proximo := 0;
+	       END_CASE;
+	
+	       // Tempo-limite do passo estourou (sem mudar de passo): PAUSA com motivo 4
+	       IF #rodando AND #proximo = #passo AND #tempoLimite_ms > 0 AND #tempoEtapa_ms >= #tempoLimite_ms THEN
+	           #passoPausado := #passo;
+	           #motivoParada := 4;
+	           #proximo := 90;
+	       END_IF;
+	   END_IF;
+	
+	   // Mudou de passo: zera os contadores do passo (a pausa guarda o tempo da etapa para mostrar)
+	   IF #proximo <> #passo THEN
+	       #passo := #proximo;
+	       #estavel_ms := 0;
+	       IF #passo <> 90 THEN
+	           #tempoEtapa_ms := 0;
+	       END_IF;
+	   END_IF;
+	
+	   // Nível do TQ-02 no fim da rodada atual (a última vai até SpVolume)
+	   IF #rodada >= #rodadas THEN
+	       #alvoNivel_L := #opSpVolume;
+	   ELSE
+	       #alvoNivel_L := INT_TO_REAL(#rodada) * "DB_OP".Param.Volume_TQ01_L;
+	   END_IF;
+	
+	   // ===== 7. Pedidos para o FC6 e etapa publicada =====
+	   "DB_OP".Req.PID_Pressao := FALSE;
+	   "DB_OP".Req.PID_Temp := FALSE;
+	   "DB_OP".Req.PID_Valvula := FALSE;
+	   "DB_OP".Req.Arrefecimento := FALSE;
+	   "DB_OP".Req.Dreno := FALSE;
+	   // O que cada passo liga (aguardar, pausa, ocioso: nada)
+	   CASE #passo OF
+	       10, 20:  // pressurizar / decidir: B1 na malha de pressão
+	           "DB_OP".Req.PID_Pressao := TRUE;
+	       30:  // aquecer: a B1 segura a pressão
+	           "DB_OP".Req.PID_Pressao := TRUE;
+	           "DB_OP".Req.PID_Temp := TRUE;
+	       40:  // resfriar: a B1 repõe o TQ-01, a água volta ao reservatório pelo trocador (D16)
+	           "DB_OP".Req.PID_Pressao := TRUE;
+	           "DB_OP".Req.Arrefecimento := TRUE;
+	       50:  // transferir: B1 repõe o TQ-01 (D2), o aquecimento segura a temperatura, FV102 na vazão
+	           "DB_OP".Req.PID_Pressao := TRUE;
+	           "DB_OP".Req.PID_Temp := TRUE;
+	           "DB_OP".Req.PID_Valvula := TRUE;
+	       70:  // devolver: VY01 aberta
+	           "DB_OP".Req.Dreno := TRUE;
+	   END_CASE;
+	 
+	   // Etapa publicada no MES. Nos passos 20 (um ciclo) e 90 (pausa) a etapa continua a mesma
+	   CASE #passo OF
+	       0, 80, 95:
+	           #etapa := 0;   // nenhuma
+	       10:
+	           #etapa := 1;   // pressurizar
+	       30:
+	           #etapa := 2;   // aquecer
+	       40:
+	           #etapa := 6;   // resfriar
+	       50:
+	           #etapa := 3;   // transferir
+	       60:
+	           #etapa := 4;   // aguardar
+	       70:
+	           #etapa := 5;   // devolver
+	   END_CASE;
+	 
+	   // Setpoints das malhas durante a OP (o FC6 usa estes em vez dos da IHM)
+	   "DB_OP".Req.Usar_SP := #passo >= 10 AND #passo <= 70;
+	   "DB_OP".Req.SP_Pressao := #opSpPressao;
+	   "DB_OP".Req.SP_Temp := #opSpTemperatura;
+	   "DB_OP".Req.SP_Vazao := #opSpVazao * "DB_OP".Param.Fator_Vazao;   // L/min -> unidade do VPT10
+	
+	   // ===== 8. Fim da OP: bloco para o FC11 publicar no MES =====
+	   IF #resultadoFim <> 0 THEN
+	       "DB_OP".Fim.NumeroOp := #retNumeroOp;
+	       "DB_OP".Fim.ResultadoOp := #resultadoFim;   // 1 concluída, 2 abortada
+	       IF #retFinalGuardado THEN
+	           // a transferência terminou: valores do fim da transferência
+	           "DB_OP".Fim.VolumeProduzido := #retVolumeFinal;
+	           "DB_OP".Fim.TemperaturaProduto := #retTemperaturaFinal;
+	       ELSE
+	           // abortada antes: valores do momento
+	           "DB_OP".Fim.VolumeProduzido := #retVolumeMomento;
+	           "DB_OP".Fim.TemperaturaProduto := #retTemperaturaMomento;
+	       END_IF;
+	       "DB_OP".Fim.TempoPressurizar := #retTempo[1];
+	       "DB_OP".Fim.TempoAquecer := #retTempo[2];
+	       "DB_OP".Fim.TempoTransferir := #retTempo[3];
+	       "DB_OP".Fim.TempoDevolver := #retTempo[5];
+	       "DB_OP".Fim.TempoResfriar := #retTempo[6];
+	       "DB_OP".Fim.Publicar := TRUE;
+	       // Sem OP em curso
+	       #retNumeroOp := 0;
+	       #rodada := 0;
+	       #rodadas := 0;
+	       #motivoParada := 0;
+	   END_IF;
+	
+	   // ===== 9. Estado e alarmes da sequência =====
+	   "DB_OP".Status.Passo := #passo;
+	   "DB_OP".Status.Passo_Pausado := #passoPausado;
+	   "DB_OP".Status.Etapa := #etapa;
+	   "DB_OP".Status.OpExecucao := #retNumeroOp;
+	   "DB_OP".Status.OP_Ativa := #passo <> 0;
+	   "DB_OP".Status.OP_Pausada := #passo = 90;
+	   IF #passo = 90 THEN
+	       "DB_OP".Status.Motivo_Parada := #motivoParada;
+	   ELSE
+	       "DB_OP".Status.Motivo_Parada := 0;
+	   END_IF;
+	   "DB_OP".Status.Rodada := #rodada;
+	   "DB_OP".Status.Rodadas := #rodadas;
+	   "DB_OP".Status.Tempo_Etapa_ms := #tempoEtapa_ms;
+	   "DB_OP".Status.Tempo_Total_ms := #tempoTotal_ms;
+	   "DB_OP".Status.Alvo_Nivel_L := #alvoNivel_L;
+	   "DB_OP".Status.Aguarda_Confirmacao_Devolver := #passo = 60 AND "DB_OP".Param.Devolver_Com_Confirmacao;
+	
+	   // Etapas em que o TQ-01 precisa ter água (alarme 4 LSL-104 só nelas; no pressurizar ele está enchendo)
+	   IF #passo = 90 THEN
+	       #passoRef := #passoPausado;
+	   ELSE
+	       #passoRef := #passo;
+	   END_IF;
+	   "DB_OP".Status.TQ01_Exige_Nivel := #passoRef >= 20 AND #passoRef <= 50;
+	
+	   // Alarmes da sequência (DB_IHM.Alarmes_W2 bits 2..5 pelo FC6; códigos 8, 12 e 14 no MES pelo FC11)
+	   "DB_OP".Alarme.Timeout_Etapa := #passo = 90 AND #motivoParada = 4;
+	   "DB_OP".Alarme.OP_Pausada := #passo = 90;
+	   // Instrumento ruim: o que a etapa usa (com OP), ou qualquer um dos 4 com a produção habilitada e ociosa
+	   "DB_OP".Alarme.Instrumento_Ruim := (#passo <> 0 AND #instrumentoRuim)
+	                                      OR (#passo = 0 AND "DB_OP".Status.Producao_Habilitada AND NOT #instrumentosOK);
+	   // LSL-101 sem água ao aguardar: o produto sumiu do TQ-02 (D7). Só se o volume cobre a chave (Param)
+	   "DB_OP".Alarme.LSL101_Sem_Produto := #passoRef = 60 AND #passo <> 0 AND NOT #tq02ComAgua
+	                                        AND #retVolumeFinal >= "DB_OP".Param.LSL101_Volume_Min_L;
+	
+	   // ===== 10. Bancada pronta para pegar um pedido =====
+	   // O FC11 ainda confere: nenhum alarme publicado, vida do MES e pedido disponível.
+	   "DB_OP".Status.Pronto_Para_Pedido := #passo = 0
+	                                         AND #modoAuto
+	                                         AND "DB_OP".Status.Producao_Habilitada
+	                                         AND NOT "DB_OP".Pedido.Novo
+	                                         AND NOT "DB_OP".Fim.Publicar
+	                                         AND #instrumentosOK
+	                                         AND NOT #tq02ComAgua                         // TQ-02 vazio (LSL-101 sem água)
+	                                         AND NOT "DB_IHM".Alarme.Rearme_Seletora      // seletoras S1..S4 em 0
+	                                         AND NOT "DB_IHM".Alarme.Conflito_PID_Bomba;
+	
+	
+END_FUNCTION_BLOCK
+

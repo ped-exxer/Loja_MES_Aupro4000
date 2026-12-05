@@ -1,0 +1,59 @@
+﻿FUNCTION "FC_Modbus_Palavras_Real" : Void
+TITLE = 'Duas palavras Modbus -> REAL (IEEE 754)'
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Bancada
+FAMILY : PM5340
+VERSION : 0.1
+// Junta 2 registradores Modbus (palavra alta primeiro) em um número REAL. Usada pelo FB_Medidor_PM5340.
+// O PM5340 envia cada FLOAT32 em 2 registradores: primeiro a palavra ALTA, depois a BAIXA
+// (ordem "big-endian", a mesma do S7). O valor "não disponível" do medidor é 16#FFC0_0000 (NaN).
+// Qualquer NaN/infinito vira 0.0 e Valido = FALSE, para não propagar NaN nas contas do CLP.
+// Mapa de registradores: lista Schneider FA234017; ver PM5340_LEIA-ME.md.
+   VAR_INPUT 
+      Alta : Word;   // registrador N   (palavra mais significativa)
+      Baixa : Word;   // registrador N+1 (palavra menos significativa)
+   END_VAR
+
+   VAR_OUTPUT 
+      Valor : Real;   // valor convertido
+      Valido : Bool;   // FALSE = medidor informou "não disponível" (N/A)
+   END_VAR
+
+   VAR_TEMP 
+      Bruto : DWord;   // as 2 palavras juntas, como 32 bits
+      altaEm32Bits : DWord;   // palavra alta copiada para 32 bits (ainda nos bits 15..0)
+      altaDeslocada : DWord;   // palavra alta já movida para os bits 31..16
+      baixaEm32Bits : DWord;   // palavra baixa copiada para 32 bits (bits 15..0)
+      bitsExpoente : DWord;   // só os 8 bits do expoente do REAL (bits 30..23)
+      naoEhNumero : Bool;   // 1 = NaN ou infinito (expoente com todos os bits em 1)
+   END_VAR
+
+
+BEGIN
+	
+	 // ===== 1. Junta as duas palavras em 32 bits =====
+	 // Palavra alta vai para os bits 31..16: desloca 16 bits para a esquerda
+	 #altaEm32Bits := WORD_TO_DWORD(#Alta);
+	 #altaDeslocada := SHL(IN := #altaEm32Bits, N := 16);
+	 // Palavra baixa fica nos bits 15..0
+	 #baixaEm32Bits := WORD_TO_DWORD(#Baixa);
+	 // OR bit a bit junta as duas metades
+	 #Bruto := #altaDeslocada OR #baixaEm32Bits;
+	
+	 // ===== 2. Verifica se é um número válido =====
+	 // Expoente com todos os bits em 1 = NaN ou infinito (inclui o N/A 16#FFC0_0000)
+	 #bitsExpoente := #Bruto AND 16#7F80_0000;
+	 #naoEhNumero := (#bitsExpoente = 16#7F80_0000);
+	
+	 // ===== 3. Converte para REAL =====
+	 IF #naoEhNumero THEN
+	     #Valor := 0.0;          // valor inválido: usa 0
+	     #Valido := FALSE;
+	 ELSE
+	     // No S7-1200/1500, DWORD_TO_REAL copia o padrão de bits sem alterar (não é conversão numérica)
+	     #Valor := DWORD_TO_REAL(#Bruto);
+	     #Valido := TRUE;
+	 END_IF;
+	
+END_FUNCTION
+

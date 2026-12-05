@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <Hmi.Screen.Screen ID="0">
+    <AttributeList><BackColor>182, 182, 182</BackColor><Height>480</Height><Name>T_Btn</Name><Number>94</Number><Width>800</Width></AttributeList>
+    <ObjectList>
+<Hmi.Screen.ScreenLayer ID="1" CompositionName="Layers"><AttributeList><Index>0</Index></AttributeList><ObjectList><Hmi.Screen.Button ID="10" CompositionName="ScreenItems"><AttributeList><Name>Btn1</Name><Left>10</Left><Top>100</Top><Width>120</Width><Height>40</Height><Mode>Text</Mode></AttributeList><ObjectList><MultilingualText ID="11" CompositionName="TextOff"><ObjectList><MultilingualTextItem ID="1111" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Liga</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText><MultilingualText ID="12" CompositionName="TextOn"><ObjectList><MultilingualTextItem ID="1212" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Liga</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText><Hmi.Event.EventHandler ID="30" CompositionName="EventHandlers"><AttributeList><EventType>Press</EventType></AttributeList><ObjectList><Hmi.Dynamic.FunctionList ID="31" CompositionName="FunctionList"><ObjectList><Hmi.Dynamic.SystemFunction ID="32" CompositionName="FunctionListItems"><AttributeList><Name>InvertBit</Name></AttributeList><ObjectList><Hmi.Dynamic.TagParameter ID="33" CompositionName="Parameters"><AttributeList><Name>Tag</Name></AttributeList><LinkList><Tag TargetID="@OpenLink"><Name>T_Cmd_Bomba</Name></Tag></LinkList></Hmi.Dynamic.TagParameter></ObjectList></Hmi.Dynamic.SystemFunction></ObjectList></Hmi.Dynamic.FunctionList></ObjectList></Hmi.Event.EventHandler></ObjectList></Hmi.Screen.Button></ObjectList></Hmi.Screen.ScreenLayer>
+    </ObjectList>
+  </Hmi.Screen.Screen>
+</Document>

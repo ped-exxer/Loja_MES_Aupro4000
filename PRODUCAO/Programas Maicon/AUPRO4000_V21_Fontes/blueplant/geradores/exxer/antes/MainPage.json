@@ -1,0 +1,2765 @@
+{
+  "success": true,
+  "tableType": "DisplaysList",
+  "detail": "full",
+  "count": 1,
+  "data": {
+    "ObjectIdentification": {
+      "TableType": "DisplaysList",
+      "SolutionName": "AUPRO4000_Supervisorio"
+    },
+    "ExportMetadata": {
+      "ExportDate": "2026-12-05T11:33:18.9346187-03:00",
+      "ExportUser": "MCP",
+      "ExportProduct": "Blueplant",
+      "ExportProductVersion": "bp-10.1.5.2120",
+      "ExportFormat": "1.1"
+    },
+    "Data": [
+      {
+        "Name": "MainPage",
+        "Engine": "Portable",
+        "PanelType": "Canvas",
+        "DisplayMode": "Page",
+        "Navigate": true,
+        "Size": "1366 x 712",
+        "OnResize": "StretchUniform",
+        "Category": "MCP; ",
+        "Description": "Visão geral / sinóptico do processo AUPRO4000",
+        "Elements": [
+          {
+            "Type": "Rectangle",
+            "Uid": "0",
+            "Left": 8,
+            "Top": 8,
+            "RadiusX": 4,
+            "RadiusY": 4,
+            "Fill": "theme:PanelBackground",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 992,
+            "Height": 696
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "1",
+            "Left": 20,
+            "Top": 16,
+            "LinkedValue": "Sinóptico do processo",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Foreground": "theme:TextAccentForeground",
+            "TextWrapping": "Wrap",
+            "Width": 968,
+            "Height": 22
+          },
+          {
+            "Type": "Gridline",
+            "Uid": "2",
+            "Left": 330,
+            "Top": 600,
+            "Dynamics": [
+              {
+                "Type": "LineColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Bomba_FY102_Ligada",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF64748B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF38BDF8"
+                  }
+                ]
+              }
+            ],
+            "Points": "0,0 62,0",
+            "Stroke": "#FF38BDF8",
+            "StrokeThickness": 6,
+            "StrokeLineJoin": "Round",
+            "Width": 62,
+            "Height": 6
+          },
+          {
+            "Type": "Gridline",
+            "Uid": "3",
+            "Left": 452,
+            "Top": 440,
+            "Dynamics": [
+              {
+                "Type": "LineColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Bomba_FY102_Ligada",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF64748B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF38BDF8"
+                  }
+                ]
+              }
+            ],
+            "Points": "0,160 108,160 108,0",
+            "Stroke": "#FF38BDF8",
+            "StrokeThickness": 6,
+            "StrokeLineJoin": "Round",
+            "Width": 108,
+            "Height": 160
+          },
+          {
+            "Type": "Gridline",
+            "Uid": "4",
+            "Left": 620,
+            "Top": 400,
+            "Dynamics": [
+              {
+                "Type": "LineColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Valvula_FV102_Ativa",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF64748B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF38BDF8"
+                  }
+                ]
+              }
+            ],
+            "Points": "0,0 80,0",
+            "Stroke": "#FF38BDF8",
+            "StrokeThickness": 6,
+            "StrokeLineJoin": "Round",
+            "Width": 80,
+            "Height": 6
+          },
+          {
+            "Type": "Gridline",
+            "Uid": "5",
+            "Left": 744,
+            "Top": 250,
+            "Dynamics": [
+              {
+                "Type": "LineColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Valvula_FV102_Ativa",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF64748B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF38BDF8"
+                  }
+                ]
+              }
+            ],
+            "Points": "0,150 56,150 56,0 86,0",
+            "Stroke": "#FF38BDF8",
+            "StrokeThickness": 6,
+            "StrokeLineJoin": "Round",
+            "Width": 86,
+            "Height": 150
+          },
+          {
+            "Type": "Gridline",
+            "Uid": "6",
+            "Left": 905,
+            "Top": 470,
+            "Dynamics": [
+              {
+                "Type": "LineColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Dreno_VY01_Aberto",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF64748B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF38BDF8"
+                  }
+                ]
+              }
+            ],
+            "Points": "0,0 0,90",
+            "Stroke": "#FF38BDF8",
+            "StrokeThickness": 6,
+            "StrokeLineJoin": "Round",
+            "Width": 6,
+            "Height": 90
+          },
+          {
+            "Type": "Gridline",
+            "Uid": "7",
+            "Left": 200,
+            "Top": 604,
+            "Dynamics": [
+              {
+                "Type": "LineColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Dreno_VY01_Aberto",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF64748B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF38BDF8"
+                  }
+                ]
+              }
+            ],
+            "Points": "705,0 705,86 0,86 0,36",
+            "Stroke": "#FF38BDF8",
+            "StrokeThickness": 6,
+            "StrokeLineJoin": "Round",
+            "Width": 705,
+            "Height": 86
+          },
+          {
+            "Type": "Gridline",
+            "Uid": "8",
+            "Left": 430,
+            "Top": 330,
+            "Dynamics": [
+              {
+                "Type": "LineColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Arrefecimento_Ligado",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF64748B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF38BDF8"
+                  }
+                ]
+              }
+            ],
+            "Points": "70,0 0,0",
+            "Stroke": "#FF38BDF8",
+            "StrokeThickness": 6,
+            "StrokeLineJoin": "Round",
+            "Width": 70,
+            "Height": 6
+          },
+          {
+            "Type": "Gridline",
+            "Uid": "9",
+            "Left": 330,
+            "Top": 330,
+            "Dynamics": [
+              {
+                "Type": "LineColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Arrefecimento_Ligado",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF64748B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF38BDF8"
+                  }
+                ]
+              }
+            ],
+            "Points": "56,0 0,0",
+            "Stroke": "#FF38BDF8",
+            "StrokeThickness": 6,
+            "StrokeLineJoin": "Round",
+            "Width": 56,
+            "Height": 6
+          },
+          {
+            "Type": "Gridline",
+            "Uid": "10",
+            "Left": 180,
+            "Top": 330,
+            "Dynamics": [
+              {
+                "Type": "LineColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Arrefecimento_Ligado",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF64748B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF38BDF8"
+                  }
+                ]
+              }
+            ],
+            "Points": "50,0 0,0 0,140",
+            "Stroke": "#FF38BDF8",
+            "StrokeThickness": 6,
+            "StrokeLineJoin": "Round",
+            "Width": 50,
+            "Height": 140
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "11",
+            "Left": 60,
+            "Top": 470,
+            "Dynamics": [
+              {
+                "Type": "BargraphDynamic",
+                "LinkedValue": "@Tag.Bancada/IOLink/LT105_Nivel",
+                "MaxValueLink": 400,
+                "BarColor": "#FF38BDF8",
+                "BarColorThemeBrushId": -1
+              }
+            ],
+            "Fill": "#FFE2E8F0",
+            "Stroke": "#FF475569",
+            "StrokeThickness": 2,
+            "Width": 270,
+            "Height": 170
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "12",
+            "Left": 70,
+            "Top": 476,
+            "LinkedValue": "Reservatório TQ-00",
+            "FontWeight": "Bold",
+            "FontSize": 14,
+            "TextAlignment": "Center",
+            "TextWrapping": "Wrap",
+            "Width": 250,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "13",
+            "Left": 80,
+            "Top": 582.5,
+            "LinkedValue": "LT-105",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 70,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "14",
+            "Left": 150,
+            "Top": 580,
+            "Dynamics": [
+              {
+                "Type": "TextColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/LT105_OK",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFF59E0B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF000000"
+                  }
+                ]
+              }
+            ],
+            "LinkedValue": "{@Tag.Bancada/IOLink/LT105_Nivel} mm",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "TextWrapping": "Wrap",
+            "Width": 160,
+            "Height": 22,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "15",
+            "Left": 80,
+            "Top": 606.5,
+            "LinkedValue": "TE reserv.",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 70,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "16",
+            "Left": 150,
+            "Top": 604,
+            "Dynamics": [
+              {
+                "Type": "TextColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/TT105_OK",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFF59E0B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF000000"
+                  }
+                ]
+              }
+            ],
+            "LinkedValue": "{@Tag.Bancada/Processo/TE_Reservatorio} °C",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "TextWrapping": "Wrap",
+            "Width": 160,
+            "Height": 22,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "17",
+            "Left": 80,
+            "Top": 502,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Alarmes/LSL105_Nivel_Baixo_Reserv",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FFEF4444"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "18",
+            "Left": 102,
+            "Top": 500,
+            "LinkedValue": "LSL-105 nível baixo",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 208,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "19",
+            "Left": 392,
+            "Top": 570,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Bomba_FY102_Ligada + 2*@Tag.Bancada/FY102/Falha",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 2,
+                    "LimitColor": "#FFEF4444"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "#FF475569",
+            "StrokeThickness": 2,
+            "Width": 60,
+            "Height": 60
+          },
+          {
+            "Type": "Polygon",
+            "Uid": "20",
+            "Left": 407,
+            "Top": 585,
+            "Points": "0,0 30,15 0,30",
+            "Fill": "#FFFFFFFF",
+            "Width": 30,
+            "Height": 30
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "21",
+            "Left": 372,
+            "Top": 632,
+            "LinkedValue": "B1 / FY102",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "TextAlignment": "Center",
+            "TextWrapping": "Wrap",
+            "Width": 110,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "22",
+            "Left": 372,
+            "Top": 653.5,
+            "LinkedValue": "Vel.",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 36,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "23",
+            "Left": 408,
+            "Top": 652,
+            "LinkedValue": "{@Tag.Bancada/FY102/Vel} %",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 74,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "24",
+            "Left": 500,
+            "Top": 160,
+            "RadiusX": 20,
+            "RadiusY": 20,
+            "Fill": "#FFBAE6FD",
+            "Stroke": "#FF475569",
+            "StrokeThickness": 2,
+            "Width": 120,
+            "Height": 280
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "25",
+            "Left": 500,
+            "Top": 170,
+            "LinkedValue": "TQ-01",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "TextAlignment": "Center",
+            "TextWrapping": "Wrap",
+            "Width": 120,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Path",
+            "Uid": "26",
+            "Left": 515,
+            "Top": 380,
+            "Dynamics": [
+              {
+                "Type": "VisibilityDynamic",
+                "VisibleLink": "@Tag.Bancada/Status/Aquecedor_Ligado"
+              }
+            ],
+            "Data": "M 0,0 L 10,20 20,0 30,20 40,0 50,20 60,0 70,20 80,0 90,20",
+            "Fill": "#00000000",
+            "Stroke": "#FFEF4444",
+            "StrokeThickness": 3,
+            "Width": 90,
+            "Height": 40
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "27",
+            "Left": 510,
+            "Top": 352,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Aquecedor_Ligado",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FFEF4444"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "28",
+            "Left": 532,
+            "Top": 350,
+            "LinkedValue": "Aquecedor",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 88,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "29",
+            "Left": 640,
+            "Top": 150,
+            "RadiusX": 4,
+            "RadiusY": 4,
+            "Fill": "theme:PanelBackground",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 150,
+            "Height": 150
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "30",
+            "Left": 650,
+            "Top": 161,
+            "LinkedValue": "PIT-103",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 60,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "31",
+            "Left": 710,
+            "Top": 158,
+            "Dynamics": [
+              {
+                "Type": "TextColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Inst_OK_Pressao",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFF59E0B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF000000"
+                  }
+                ]
+              }
+            ],
+            "LinkedValue": "{@Tag.Bancada/Processo/PV_Pressao_TQ01} bar",
+            "FontWeight": "Bold",
+            "FontSize": 16,
+            "TextWrapping": "Wrap",
+            "Width": 75,
+            "Height": 22,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "32",
+            "Left": 650,
+            "Top": 187,
+            "LinkedValue": "TIT-104",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 60,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "33",
+            "Left": 710,
+            "Top": 184,
+            "Dynamics": [
+              {
+                "Type": "TextColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Inst_OK_Temp",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFF59E0B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF000000"
+                  }
+                ]
+              }
+            ],
+            "LinkedValue": "{@Tag.Bancada/Processo/PV_Temp_TQ01} °C",
+            "FontWeight": "Bold",
+            "FontSize": 16,
+            "TextWrapping": "Wrap",
+            "Width": 75,
+            "Height": 22,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "34",
+            "Left": 650,
+            "Top": 214,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Alarmes/PSH103_Pressao_Alta_TQ01",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FFEF4444"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "35",
+            "Left": 672,
+            "Top": 212,
+            "LinkedValue": "PSH-103",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 113,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "36",
+            "Left": 650,
+            "Top": 236,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Alarmes/TSH104_Temp_Alta_TQ01",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FFEF4444"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "37",
+            "Left": 672,
+            "Top": 234,
+            "LinkedValue": "TSH-104",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 113,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "38",
+            "Left": 650,
+            "Top": 258,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Alarmes/LSL104_Nivel_Baixo_TQ01",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FFF59E0B"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "39",
+            "Left": 672,
+            "Top": 256,
+            "LinkedValue": "LSL-104",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 113,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Polygon",
+            "Uid": "40",
+            "Left": 700,
+            "Top": 385,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Valvula_FV102_Ativa",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Points": "0,0 44,30 44,0 0,30",
+            "Fill": "#FF94A3B8",
+            "Stroke": "#FF475569",
+            "StrokeThickness": 2,
+            "Width": 44,
+            "Height": 30
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "41",
+            "Left": 719,
+            "Top": 362,
+            "Fill": "#FF475569",
+            "Width": 6,
+            "Height": 24
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "42",
+            "Left": 708,
+            "Top": 352,
+            "Fill": "#FF475569",
+            "Width": 28,
+            "Height": 12
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "43",
+            "Left": 680,
+            "Top": 420,
+            "LinkedValue": "FV-102",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "TextAlignment": "Center",
+            "TextWrapping": "Wrap",
+            "Width": 110,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "44",
+            "Left": 660,
+            "Top": 441.5,
+            "LinkedValue": "Posição",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 56,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "45",
+            "Left": 716,
+            "Top": 440,
+            "Dynamics": [
+              {
+                "Type": "TextColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Inst_OK_Valvula",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFF59E0B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF000000"
+                  }
+                ]
+              }
+            ],
+            "LinkedValue": "{@Tag.Bancada/Processo/PV_Pos_Valvula} %",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 84,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "46",
+            "Left": 660,
+            "Top": 463.5,
+            "LinkedValue": "FIT-102",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 56,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "47",
+            "Left": 716,
+            "Top": 462,
+            "Dynamics": [
+              {
+                "Type": "TextColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Inst_OK_Vazao",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFF59E0B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF000000"
+                  }
+                ]
+              }
+            ],
+            "LinkedValue": "{@Tag.Bancada/Processo/PV_Vazao}",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 84,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "48",
+            "Left": 830,
+            "Top": 200,
+            "Dynamics": [
+              {
+                "Type": "BargraphDynamic",
+                "LinkedValue": "@Tag.Bancada/Processo/PV_Nivel_TQ02",
+                "MaxValueLink": 22,
+                "BarColor": "#FF38BDF8",
+                "BarColorThemeBrushId": -1
+              }
+            ],
+            "Fill": "#FFE2E8F0",
+            "Stroke": "#FF475569",
+            "StrokeThickness": 2,
+            "Width": 150,
+            "Height": 270
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "49",
+            "Left": 830,
+            "Top": 208,
+            "LinkedValue": "TQ-02",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "TextAlignment": "Center",
+            "TextWrapping": "Wrap",
+            "Width": 150,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "50",
+            "Left": 840,
+            "Top": 239,
+            "LinkedValue": "LIT-101",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 58,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "51",
+            "Left": 898,
+            "Top": 236,
+            "Dynamics": [
+              {
+                "Type": "TextColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Inst_OK_Nivel",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFF59E0B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF000000"
+                  }
+                ]
+              }
+            ],
+            "LinkedValue": "{@Tag.Bancada/Processo/PV_Nivel_TQ02} L",
+            "FontWeight": "Bold",
+            "FontSize": 16,
+            "TextWrapping": "Wrap",
+            "Width": 77,
+            "Height": 22,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "52",
+            "Left": 840,
+            "Top": 265,
+            "LinkedValue": "TE TQ-02",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 58,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "53",
+            "Left": 898,
+            "Top": 262,
+            "Dynamics": [
+              {
+                "Type": "TextColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/TT105_OK",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFF59E0B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF000000"
+                  }
+                ]
+              }
+            ],
+            "LinkedValue": "{@Tag.Bancada/Processo/TE_TQ02} °C",
+            "FontWeight": "Bold",
+            "FontSize": 16,
+            "TextWrapping": "Wrap",
+            "Width": 77,
+            "Height": 22,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "54",
+            "Left": 840,
+            "Top": 292,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Alarmes/LSH101_Nivel_Alto_TQ02",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FFEF4444"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "55",
+            "Left": 862,
+            "Top": 290,
+            "LinkedValue": "LSH-101",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 113,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "56",
+            "Left": 840,
+            "Top": 314,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/LSL101_TQ02",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FFF59E0B"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "57",
+            "Left": 862,
+            "Top": 312,
+            "LinkedValue": "LSL-101",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 113,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Polygon",
+            "Uid": "58",
+            "Left": 890,
+            "Top": 560,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Dreno_VY01_Aberto",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Points": "0,0 30,0 0,44 30,44",
+            "Fill": "#FF94A3B8",
+            "Stroke": "#FF475569",
+            "StrokeThickness": 2,
+            "Width": 30,
+            "Height": 44
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "59",
+            "Left": 926,
+            "Top": 572,
+            "LinkedValue": "VY-01",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 70,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Polygon",
+            "Uid": "60",
+            "Left": 386,
+            "Top": 315,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Arrefecimento_Ligado",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Points": "0,0 44,30 44,0 0,30",
+            "Fill": "#FF94A3B8",
+            "Stroke": "#FF475569",
+            "StrokeThickness": 2,
+            "Width": 44,
+            "Height": 30
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "61",
+            "Left": 368,
+            "Top": 348,
+            "LinkedValue": "FV-105",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "TextAlignment": "Center",
+            "TextWrapping": "Wrap",
+            "Width": 80,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "62",
+            "Left": 230,
+            "Top": 305,
+            "Fill": "#FFE2E8F0",
+            "Stroke": "#FF475569",
+            "StrokeThickness": 2,
+            "Width": 100,
+            "Height": 50
+          },
+          {
+            "Type": "Path",
+            "Uid": "63",
+            "Left": 238,
+            "Top": 318,
+            "Data": "M 0,12 L 12,0 24,24 36,0 48,24 60,0 72,24 84,12",
+            "Fill": "#00000000",
+            "Stroke": "#FF38BDF8",
+            "StrokeThickness": 2,
+            "Width": 84,
+            "Height": 24
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "64",
+            "Left": 230,
+            "Top": 358,
+            "LinkedValue": "Trocador",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextAlignment": "Center",
+            "TextWrapping": "Wrap",
+            "Width": 100,
+            "Height": 20
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "65",
+            "Left": 255,
+            "Top": 235,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Arrefecimento_Ligado + 2*@Tag.Bancada/FY105/Falha",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 2,
+                    "LimitColor": "#FFEF4444"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "#FF475569",
+            "StrokeThickness": 2,
+            "Width": 50,
+            "Height": 50
+          },
+          {
+            "Type": "Path",
+            "Uid": "66",
+            "Left": 265,
+            "Top": 245,
+            "Data": "M 15,15 L 15,0 M 15,15 L 28,22 M 15,15 L 2,22",
+            "Fill": "#00000000",
+            "Stroke": "#FFFFFFFF",
+            "StrokeThickness": 3,
+            "Width": 30,
+            "Height": 30
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "67",
+            "Left": 200,
+            "Top": 196,
+            "LinkedValue": "M1 / FY105",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "TextAlignment": "Center",
+            "TextWrapping": "Wrap",
+            "Width": 160,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "68",
+            "Left": 200,
+            "Top": 217.5,
+            "LinkedValue": "Vel.",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 36,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "69",
+            "Left": 236,
+            "Top": 216,
+            "LinkedValue": "{@Tag.Bancada/FY105/Vel} %",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 124,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "70",
+            "Left": 60,
+            "Top": 391.5,
+            "LinkedValue": "FTIT-105",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 62,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "71",
+            "Left": 122,
+            "Top": 390,
+            "Dynamics": [
+              {
+                "Type": "TextColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/FTIT105_OK",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFF59E0B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF000000"
+                  }
+                ]
+              }
+            ],
+            "LinkedValue": "{@Tag.Bancada/IOLink/FTIT105_Vazao} L/h",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 98,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "72",
+            "Left": 60,
+            "Top": 413.5,
+            "LinkedValue": "PTT-105",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 62,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "73",
+            "Left": 122,
+            "Top": 412,
+            "Dynamics": [
+              {
+                "Type": "TextColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/PTT105_OK",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFF59E0B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF000000"
+                  }
+                ]
+              }
+            ],
+            "LinkedValue": "{@Tag.Bancada/IOLink/PTT105_Pressao} bar",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 98,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "74",
+            "Left": 20,
+            "Top": 40,
+            "RadiusX": 4,
+            "RadiusY": 4,
+            "Fill": "theme:PanelBackground",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 330,
+            "Height": 120
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "75",
+            "Left": 32,
+            "Top": 46,
+            "LinkedValue": "Legenda",
+            "FontWeight": "Bold",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 300,
+            "Height": 18
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "76",
+            "Left": 34,
+            "Top": 72,
+            "Fill": "#FF38BDF8",
+            "Width": 30,
+            "Height": 6
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "77",
+            "Left": 72,
+            "Top": 66,
+            "LinkedValue": "Tubulação com fluxo",
+            "TextWrapping": "Wrap",
+            "Width": 260,
+            "Height": 18,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "78",
+            "Left": 34,
+            "Top": 94,
+            "Fill": "#FF64748B",
+            "Width": 30,
+            "Height": 6
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "79",
+            "Left": 72,
+            "Top": 88,
+            "LinkedValue": "Tubulação parada",
+            "TextWrapping": "Wrap",
+            "Width": 260,
+            "Height": 18,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "80",
+            "Left": 36,
+            "Top": 112,
+            "Fill": "#FF22C55E",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "81",
+            "Left": 58,
+            "Top": 108,
+            "LinkedValue": "Ligado / OK",
+            "TextWrapping": "Wrap",
+            "Width": 110,
+            "Height": 18,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "82",
+            "Left": 170,
+            "Top": 112,
+            "Fill": "#FFEF4444",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "83",
+            "Left": 192,
+            "Top": 108,
+            "LinkedValue": "Alarme / falha",
+            "TextWrapping": "Wrap",
+            "Width": 140,
+            "Height": 18,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "84",
+            "Left": 36,
+            "Top": 134,
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "85",
+            "Left": 58,
+            "Top": 130,
+            "LinkedValue": "Desligado",
+            "TextWrapping": "Wrap",
+            "Width": 110,
+            "Height": 18,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "86",
+            "Left": 170,
+            "Top": 134,
+            "Fill": "#FFF59E0B",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "87",
+            "Left": 192,
+            "Top": 130,
+            "LinkedValue": "Atenção / sinal ruim",
+            "TextWrapping": "Wrap",
+            "Width": 150,
+            "Height": 18,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "88",
+            "Left": 1010,
+            "Top": 8,
+            "RadiusX": 4,
+            "RadiusY": 4,
+            "Fill": "theme:PanelBackground",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 348,
+            "Height": 168
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "89",
+            "Left": 1022,
+            "Top": 16,
+            "LinkedValue": "Comunicação",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Foreground": "theme:TextAccentForeground",
+            "TextWrapping": "Wrap",
+            "Width": 324,
+            "Height": 22
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "90",
+            "Left": 1024,
+            "Top": 42,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Com/ComunicacaoOK",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFEF4444"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FFEF4444",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "91",
+            "Left": 1046,
+            "Top": 40,
+            "LinkedValue": "CLP 10.0.100.20 (DB30)",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 306,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "92",
+            "Left": 1024,
+            "Top": 63.5,
+            "LinkedValue": "Vida do CLP",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 150,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "93",
+            "Left": 1174,
+            "Top": 62,
+            "LinkedValue": "{@Tag.Bancada/Com/VidaClp}",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 170,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "94",
+            "Left": 1024,
+            "Top": 83.5,
+            "LinkedValue": "Sem vida há",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 150,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "95",
+            "Left": 1174,
+            "Top": 82,
+            "LinkedValue": "{@Tag.Bancada/Com/SegundosSemVida} s",
+            "FontWeight": "Bold",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 170,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "96",
+            "Left": 1024,
+            "Top": 106,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Com/AssinaturaOK",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFF59E0B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FFF59E0B",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "97",
+            "Left": 1046,
+            "Top": 104,
+            "LinkedValue": "Assinatura e versão do DB30",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 306,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "98",
+            "Left": 1024,
+            "Top": 128,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/BP_Comunicacao_OK",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFF59E0B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FFF59E0B",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "99",
+            "Left": 1046,
+            "Top": 126,
+            "LinkedValue": "CLP recebe a vida do supervisório",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 306,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "100",
+            "Left": 1024,
+            "Top": 150,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/MES_Comunicacao_OK",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFF59E0B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FFF59E0B",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "101",
+            "Left": 1046,
+            "Top": 148,
+            "LinkedValue": "MES comunicando com o CLP",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 306,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "102",
+            "Left": 1010,
+            "Top": 184,
+            "RadiusX": 4,
+            "RadiusY": 4,
+            "Fill": "theme:PanelBackground",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 348,
+            "Height": 214
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "103",
+            "Left": 1022,
+            "Top": 192,
+            "LinkedValue": "Modo e ordem de produção",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Foreground": "theme:TextAccentForeground",
+            "TextWrapping": "Wrap",
+            "Width": 324,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "104",
+            "Left": 1024,
+            "Top": 214,
+            "LinkedValue": "Modo",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 120,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "105",
+            "Left": 1140,
+            "Top": 210,
+            "Dynamics": [
+              {
+                "Type": "TextColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Modo_Automatico",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFF59E0B"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "LinkedValue": "{@Tag.Bancada/Status/ModoTexto}",
+            "FontWeight": "Bold",
+            "FontSize": 18,
+            "TextWrapping": "Wrap",
+            "Width": 200,
+            "Height": 26,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "106",
+            "Left": 1024,
+            "Top": 244,
+            "LinkedValue": "OP em execução",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 116,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "107",
+            "Left": 1140,
+            "Top": 242,
+            "LinkedValue": "{@Tag.Bancada/OP/Numero}",
+            "FontWeight": "Bold",
+            "FontSize": 14,
+            "TextWrapping": "Wrap",
+            "Width": 204,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "108",
+            "Left": 1024,
+            "Top": 266,
+            "LinkedValue": "Estado",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 116,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "109",
+            "Left": 1140,
+            "Top": 264,
+            "LinkedValue": "{@Tag.Bancada/OP/EstadoTexto}",
+            "FontWeight": "Bold",
+            "FontSize": 14,
+            "TextWrapping": "Wrap",
+            "Width": 204,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "110",
+            "Left": 1024,
+            "Top": 288,
+            "LinkedValue": "Etapa",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 116,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "111",
+            "Left": 1140,
+            "Top": 286,
+            "LinkedValue": "{@Tag.Bancada/OP/EtapaTexto}",
+            "FontWeight": "Bold",
+            "FontSize": 14,
+            "TextWrapping": "Wrap",
+            "Width": 204,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "112",
+            "Left": 1024,
+            "Top": 309,
+            "LinkedValue": "Rodada",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 116,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "113",
+            "Left": 1140,
+            "Top": 308,
+            "LinkedValue": "{@Tag.Bancada/OP/Rodada} de {@Tag.Bancada/OP/Rodadas}",
+            "FontWeight": "Bold",
+            "FontSize": 14,
+            "TextWrapping": "Wrap",
+            "Width": 200,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "114",
+            "Left": 1024,
+            "Top": 332,
+            "LinkedValue": "Motivo parada",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 116,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "115",
+            "Left": 1140,
+            "Top": 330,
+            "LinkedValue": "{@Tag.Bancada/OP/MotivoTexto}",
+            "FontWeight": "Bold",
+            "FontSize": 14,
+            "TextWrapping": "Wrap",
+            "Width": 204,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "116",
+            "Left": 1024,
+            "Top": 356,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Producao_Habilitada",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "117",
+            "Left": 1046,
+            "Top": 354,
+            "LinkedValue": "Produção habilitada",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 138,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "118",
+            "Left": 1190,
+            "Top": 356,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/OP_Pausada",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FFF59E0B"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "119",
+            "Left": 1212,
+            "Top": 354,
+            "LinkedValue": "OP em pausa",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 138,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "120",
+            "Left": 1024,
+            "Top": 376,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Pedido_Disponivel",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "121",
+            "Left": 1046,
+            "Top": 374,
+            "LinkedValue": "Pedido disponível",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 138,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "122",
+            "Left": 1190,
+            "Top": 376,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Somente_Local",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FFF59E0B"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "123",
+            "Left": 1212,
+            "Top": 374,
+            "LinkedValue": "Somente local",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 138,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "124",
+            "Left": 1010,
+            "Top": 406,
+            "RadiusX": 4,
+            "RadiusY": 4,
+            "Fill": "theme:PanelBackground",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 348,
+            "Height": 120
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "125",
+            "Left": 1022,
+            "Top": 414,
+            "LinkedValue": "Malhas PID ligadas",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Foreground": "theme:TextAccentForeground",
+            "TextWrapping": "Wrap",
+            "Width": 324,
+            "Height": 22
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "126",
+            "Left": 1024,
+            "Top": 440,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/PID_Pressao_Ativo",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "127",
+            "Left": 1046,
+            "Top": 438,
+            "LinkedValue": "Pressão (B1)",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 138,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "128",
+            "Left": 1192,
+            "Top": 440,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/PID_Temp_Ativo",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "129",
+            "Left": 1214,
+            "Top": 438,
+            "LinkedValue": "Temperatura",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 138,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "130",
+            "Left": 1024,
+            "Top": 464,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/PID_Valvula_Ativo",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "131",
+            "Left": 1046,
+            "Top": 462,
+            "LinkedValue": "Vazão (FV-102)",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 138,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "132",
+            "Left": 1192,
+            "Top": 464,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/PID_Vazao_Ativo",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "133",
+            "Left": 1214,
+            "Top": 462,
+            "LinkedValue": "Vazão (B1)",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 138,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "134",
+            "Left": 1024,
+            "Top": 488,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/PID_Nivel_Ativo",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "135",
+            "Left": 1046,
+            "Top": 486,
+            "LinkedValue": "Nível (B1)",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 138,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "136",
+            "Left": 1010,
+            "Top": 534,
+            "RadiusX": 4,
+            "RadiusY": 4,
+            "Fill": "theme:PanelBackground",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 348,
+            "Height": 170
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "137",
+            "Left": 1022,
+            "Top": 542,
+            "LinkedValue": "Alarmes e segurança",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Foreground": "theme:TextAccentForeground",
+            "TextWrapping": "Wrap",
+            "Width": 324,
+            "Height": 22
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "138",
+            "Left": 1024,
+            "Top": 568,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Emergencia_OK",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFEF4444"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FFEF4444",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "139",
+            "Left": 1046,
+            "Top": 566,
+            "LinkedValue": "Emergência liberada",
+            "FontSize": 13,
+            "TextWrapping": "Wrap",
+            "Width": 306,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "140",
+            "Left": 1024,
+            "Top": 590,
+            "LinkedValue": "Alarmes ativos",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 150,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "141",
+            "Left": 1174,
+            "Top": 586,
+            "Dynamics": [
+              {
+                "Type": "TextColorDynamic",
+                "LinkedValue": "@Alarm.TotalCount",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF22C55E"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FFEF4444"
+                  }
+                ]
+              }
+            ],
+            "LinkedValue": "{@Alarm.TotalCount}",
+            "FontWeight": "Bold",
+            "FontSize": 20,
+            "TextWrapping": "Wrap",
+            "Width": 80,
+            "Height": 26,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "142",
+            "Left": 1024,
+            "Top": 616,
+            "LinkedValue": "Não reconhecidos",
+            "Foreground": "theme:TextSubtleForeground",
+            "TextWrapping": "Wrap",
+            "Width": 150,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "143",
+            "Left": 1174,
+            "Top": 614,
+            "LinkedValue": "{@Alarm.UnAckCount}",
+            "FontWeight": "Bold",
+            "FontSize": 16,
+            "TextWrapping": "Wrap",
+            "Width": 80,
+            "Height": 22,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "144",
+            "Left": 1024,
+            "Top": 646,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "OpenDisplay",
+                  "ObjectLink": "Alarmes"
+                }
+              }
+            ],
+            "LabelLink": "Ver alarmes",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "FontSize": 14,
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 150,
+            "Height": 40,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "145",
+            "Left": 1190,
+            "Top": 646,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "ForceChange": true,
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "SetValue",
+                  "ObjectLink": "@Tag.Bancada/Cmd/Reset_Falhas",
+                  "ObjectValueLink": 1
+                }
+              },
+              {
+                "Type": "SecurityDynamic",
+                "ConfirmRequired": true,
+                "ConfirmMessage": "Enviar rearme de falhas ao CLP?"
+              }
+            ],
+            "LabelLink": "Rearme de falhas",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "FontSize": 14,
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 154,
+            "Height": 40,
+            "Foreground": "theme:TextForeground"
+          }
+        ],
+        "NamespaceDeclarations": "T.Portable.Controls;",
+        "IsOpenInterval": 100,
+        "Contents": "CSharp\r\npublic void DisplayOpening() {\r\n\t// Add your code here\r\n}\r\npublic void DisplayIsOpen() {\r\n\t// Add your code here\r\n}\r\npublic void DisplayClosing() {\r\n\t// Add your code here\r\n}\r\n//This method is only called on Dialog displays\r\npublic bool DialogOnOK() {\r\n\t// Add your code here\r\n\treturn true;\r\n}"
+      }
+    ],
+    "currentTab": "List",
+    "pageDescription": "All display pages in the solution — Canvas for pixel-perfect layouts or Dashboard for responsive grid-based UIs."
+  },
+  "codeBehindIdioms": {
+    "codeBodySkeleton": "Contents is the BODY ONLY — never a class, namespace, or using/Imports declaration. The compiler wraps your body in a generated class at compile time. ScriptsTasks: raw method-body statements (int x = 5; @Tag.Total = x;). ScriptsClasses (ClassContent=Methods, default): method members only ('public static int Add(int a, int b) { return a + b; }') — no surrounding class. ScriptsClasses (ClassContent=Namespace): the ONE mode that accepts a full 'namespace X { public class Y { ... } }' declaration. DisplaysList / DisplaysSymbols: same body-only rule — Contents holds members of the generated Display class (lifecycle methods + click handlers). ScriptsExpressions.Expression: a single VB.NET EXPRESSION (not a statement), no semicolon, no return keyword — the value of the expression is assigned to ObjectName. For 'using' (C#) / 'Imports' (VB.NET), use the NamespaceDeclarations field instead — semicolon-separated (e.g., 'System.Linq;System.Text'). Putting 'public void Foo() { ... }' inside Contents fails with the misleading CS0106 'modifier public is not valid for this item' (the wrapper rejecting nested methods); the fix is to remove the wrapper, not the modifier.",
+    "displayLifecycle": "Display CodeBehind lifecycle methods — write each as a member of Contents with the EXACT signature shown (no parameters, void return). 'this' inside any of these is the Display instance (the wrapper exposes 'public TDisplayControl CurrentDisplay'). void DisplayOpening() — runs once before the page becomes visible (init / pre-load). void DisplayIsOpen() — runs periodically while the page is open (interval = IsOpenInterval ms, default 1000). void DisplayClosing() — runs once when the page is being closed (cleanup / save). void DialogOnOK() — Dialog-mode pages only; fires on the Dialog OK button. Element click / value-change handlers: declare them as 'public void <MethodName>()' members in Contents, then wire from the element via ActionDynamic { ActionType: 'RunScript', ObjectLink: '<MethodName>' }. Reach controls placed on the display via 'this.CurrentDisplay.GetControl(\"<Uid>\") as <TControlClass>' — controls are NOT auto-exposed by Name (see DisplaysList.CommonMistakes['CodeBehind control-by-name']).",
+    "compileSubsetRules": "Platform scripting is a .NET SUBSET — five constraints that fail at compile or behave differently than textbook .NET: (1) 'dynamic' is NOT supported — the compiler treats it as 'object' and rejects member access. Always use explicit 'as <FullyQualifiedType>' casts (see iteratingRuntimeLists for the canonical ListObj pattern). (2) @ prefix is MANDATORY in code for FX runtime objects (@Tag, @Server, @Info, @Alarm, @Client, @Security, @Display, @Script, @Dataset, @Historian, @Report, @Device); without @ the compiler treats the identifier as a local variable. (3) Tag default property = Value. '@Tag.X = 5' writes the value; '@Tag.X = @Tag.Y' COPIES the current value (NOT a reference). Other namespaces require explicit property names — there is no default property outside Tag. (4) Inside Contents do NOT add 'using' / 'Imports' / 'namespace' declarations — use the NamespaceDeclarations field for usings, and let the compiler generate the wrapping class. (5) async/await: supported in CodeBehind handlers and ScriptsTasks; inside ScriptsExpressions use synchronous expressions only.",
+    "browserNavigation": "@Client.OpenWebUrl(url) is the canonical browser-navigation API. Pass an absolute URL ('http://host:port/path?q=v') or a relative URL ('/reports/daily'). HTML5/OpenSilver opens the URL via window.open (new tab); WPF Smart Client launches via Process.Start. The runtime lowercases the URL and (for relative URLs not starting with http: / https:) prepends the FX docs base — pass absolute URLs when case or path matters. For internal FX displays use @Client.OpenDisplay instead — same-frame navigation, no browser hop. NEVER use OpenWebUrl to start an identity-provider sign-in: call @Client.LogOnSSOAsync(providerName) instead. A hand-written '/oidc/start' link is rejected with HTTP 400 — it cannot bind the one-time sign-in token to this client, and OpenWebUrl would also lowercase the provider name and open a new tab, both fatal to the flow (TDEV-2008).",
+    "displayNavigation": "@Client.OpenDisplay(\"DisplayName\") opens an FX display in the current client session. Variants: OpenDisplayAtPanel(name, panel), OpenDisplayAtIndex(name, index), OpenLayout(layoutName), OpenLayout(layoutName, initialDisplay), OpenPreviousPage(). Use these for FX-internal navigation; OpenWebUrl is for external URLs or browser-level redirects.",
+    "iteratingRuntimeLists": "Runtime collections like @Security.IdentityProviders, @Security.User, @Alarm.Group are typed ListObj<T>. Iterate with foreach + cast each item to its row type via 'as T.Modules.<Module>.<RowClass>' — the full namespace is required because Display/Script CodeBehind compiles without 'using T.Modules.*'. Pattern:\n  foreach (var item in @Security.IdentityProviders) {\n      var idp = item as T.Modules.Security.SecurityIdentityProvider;\n      if (idp == null) continue;\n      if (idp.Active && idp.AuthType == eIdentityProviderAuthType.OIDC) {\n          /* use idp.Name, idp.Authority, idp.ClientId, etc. */\n      }\n  }\nAlways null-check the 'as' cast.",
+    "directLookup": "Direct lookup by name returns the typed row: @Security.IdentityProviders[\"Keycloak\"].Authority, @Security.User[\"Operator1\"].UserPermission, @Alarm.Group[\"Critical\"].ActiveCount. Returns null when the named row does not exist — null-check before accessing properties.",
+    "rowClassNamespaces": "Row classes live under T.Modules.<Module>: T.Modules.Security.SecurityIdentityProvider, T.Modules.Security.SecurityUser, T.Modules.Alarm.AlarmGroup, T.Modules.Alarm.AlarmItem, T.Modules.Device.DeviceChannel, T.Modules.Historian.HistorianTag, T.Modules.Dataset.DatasetQuery, T.Modules.Display.Display, etc. Use the full namespace in 'as' casts — Display/Script CodeBehind compiles without 'using T.Modules.*' by default.",
+    "queryParams": "Read the browser query string from CodeBehind via @Client.QueryParams[\"keyName\"] (case-sensitive key, returns null when missing). Used by the OIDC return-trip: @Client.QueryParams[\"identityToken\"] redeems via @Security.LogOnWithTokenAsync(providerName, identityToken).",
+    "logonAuth": "Password login: @Client.LogOnAsync(user, password) returns Task<int> (eSecurityErrors). Token / OIDC login: @Security.LogOnWithTokenAsync(providerName, identityToken) returns Task<LogOnTokenResult> — JWTs MUST go through this path, never @Security.LogOn (the password slot is encrypted via TPassword.EncryptPassword and mangles tokens). Guest / log-off: @Client.LogOnGuestAsync(). No separate LogOff method exists — switch to Guest is the FX log-off semantic."
+  },
+  "callNumber": 2,
+  "responseChars": 93595,
+  "hint": "Large document response. For DisplaysList / DisplaysSymbols reads, page the Elements[] body with elements_offset / elements_limit (pages reassemble in order) or slim each element via elements_projection='summary' or 'names'. Otherwise, request fewer names per call."
+}

@@ -1,0 +1,14 @@
+﻿NOHMICOMPILE
+# 2026-12-05 PSH103 (%I0.6) contato NF: FC6 le NOT "ED PSH103" em #psh103Ativo; comentario da tag. OB30 nao e tocado.
+SAVE
+BACKUP antes-psh103-nf
+BEGIN
+BLOCKATTR Cyclic interrupt|CyclicTime
+TAGSET Default tag table|ED PSH103|Bool|%I0.6|PSH103 pressostato TQ-01. Contato NF: 1 = normal, 0 = pressão alta (ou fio rompido)
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\psh103_fontes\FC6_Comandos_Intertravamentos.scl
+BLOCKNUM FC_Comandos_Intertravamentos|6
+BLOCKATTR Cyclic interrupt|CyclicTime
+BLOCKATTR Cyclic interrupt|PhaseOffset
+END
+COMPILE
+EXPORT C:\Users\MAICON~1.PAS\AppData\Local\Temp\claude\s\868013013027\scratchpad\psh103_depois

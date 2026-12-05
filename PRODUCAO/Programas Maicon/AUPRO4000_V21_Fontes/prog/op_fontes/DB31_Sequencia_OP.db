@@ -1,0 +1,10 @@
+DATA_BLOCK "DB_Sequencia_OP"
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.0
+"FB_Sequencia_OP"
+
+BEGIN
+
+END_DATA_BLOCK

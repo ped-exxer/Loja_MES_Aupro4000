@@ -1,0 +1,6 @@
+{
+  "success": false,
+  "error": "detail='full' reads one object at a time on document-object tables (Displays, Symbols, Images, Layouts, Localization, Scripts, Queries, Reports). Got 2 names for 'DisplaysList'. Call get_objects once per name, or use detail='summary' (or 'count') for a multi-object sweep.",
+  "errorCode": "INVALID_PARAMETER",
+  "callNumber": 39
+}

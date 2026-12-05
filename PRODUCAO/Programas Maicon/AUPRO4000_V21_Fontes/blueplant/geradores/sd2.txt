@@ -1,0 +1,234 @@
+{
+  "success": true,
+  "query": "display construction",
+  "searchSource": "local",
+  "totalResults": 8,
+  "results": [
+    {
+      "title": "Skill Display Construction",
+      "section": "AI Integration",
+      "url": "https://docs.tatsoft.com/display/FX/Skill+Display+Construction",
+      "labels": [
+        "skill",
+        "recently-updated"
+      ],
+      "tags": [
+        "tag",
+        "alarm",
+        "display",
+        "symbol",
+        "script",
+        "dashboard",
+        "trend",
+        "gauge",
+        "point",
+        "ai-integration"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "# Skill Display Construction Router page. Display construction is split into a foundation (Basics), two paradigm specializations (Canvas, Dashboard), and a Canvas companion (HMI Symbol Choice). This page tells the AI which to load for a given task. **Parent:** Platform Skills Library ## When to use...",
+      "source": "local"
+    },
+    {
+      "title": "Skill Display Construction - HMI Symbol Choice",
+      "section": "AI Integration",
+      "url": "https://docs.tatsoft.com/display/FX/Skill+Display+Construction+-+HMI+Symbol+Choice",
+      "labels": [
+        "skill"
+      ],
+      "tags": [
+        "tag",
+        "alarm",
+        "display",
+        "symbol",
+        "mqtt",
+        "plc",
+        "gauge",
+        "ai-integration"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "# Skill Display Construction - HMI Symbol Choice Choosing the right symbol for every equipment family on a Canvas display — Solution first, then HPG, HMI, Wizard, and only primitives as a last resort. Home → AI Integration → Platform Skills Library → Skill Display Construction → Skill Display...",
+      "source": "local"
+    },
+    {
+      "title": "Skill Display Construction - Basics",
+      "section": "AI Integration",
+      "url": "https://docs.tatsoft.com/display/FX/Skill+Display+Construction+-+Basics",
+      "labels": [
+        "skill",
+        "recently-updated"
+      ],
+      "tags": [
+        "tag",
+        "alarm",
+        "display",
+        "symbol",
+        "script",
+        "dashboard",
+        "trend",
+        "gauge",
+        "query",
+        "dataset",
+        "report",
+        "uns",
+        "csharp",
+        "point",
+        "ai-integration"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "# Skill Display Construction - Basics ## Purpose This skill is the common ground for every FrameworX display build, regardless of paradigm. Load it whenever you do display work. Pair with **Skill Display Construction - Canvas**for pixel-positioned HMI/P&ID displays or with**Skill Display...",
+      "source": "local"
+    },
+    {
+      "title": "Skill Display Construction - Canvas",
+      "section": "AI Integration",
+      "url": "https://docs.tatsoft.com/display/FX/Skill+Display+Construction+-+Canvas",
+      "labels": [
+        "skill",
+        "recently-updated"
+      ],
+      "tags": [
+        "tag",
+        "alarm",
+        "display",
+        "symbol",
+        "script",
+        "mqtt",
+        "dashboard",
+        "trend",
+        "gauge",
+        "security",
+        "uns",
+        "node",
+        "point",
+        "ai-integration"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "# Skill Display Construction - Canvas ## Purpose Canvas displays are the paradigm for **pixel art that happens to show live data**. Process diagrams, P&IDs, equipment layouts, architectural overviews. Every element has an explicit `Left / Top / Width / Height` and you compose by placement, layering,...",
+      "source": "local"
+    },
+    {
+      "title": "Skill Display Construction - Dashboard",
+      "section": "AI Integration",
+      "url": "https://docs.tatsoft.com/display/FX/Skill+Display+Construction+-+Dashboard",
+      "labels": [
+        "skill",
+        "recently-updated"
+      ],
+      "tags": [
+        "tag",
+        "alarm",
+        "display",
+        "symbol",
+        "script",
+        "dashboard",
+        "trend",
+        "gauge",
+        "database",
+        "query",
+        "dataset",
+        "report",
+        "node",
+        "point",
+        "ai-integration"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "# Skill Display Construction - Dashboard ## Purpose Dashboard displays are the paradigm for **data cards, not diagrams**. Rows and columns of gauges, trends, KPIs, tables. Every element lives in a `Cell`, and cells are arranged in a responsive grid that reflows on window resize. Use Dashboard when:...",
+      "source": "local"
+    },
+    {
+      "title": "Skill C# Foundations",
+      "section": "AI Integration",
+      "url": "https://docs.tatsoft.com/pages/viewpage.action?pageId=211419137",
+      "labels": [
+        "skill"
+      ],
+      "tags": [
+        "tag",
+        "alarm",
+        "historian",
+        "display",
+        "symbol",
+        "script",
+        "mqtt",
+        "dashboard",
+        "trend",
+        "query",
+        "dataset",
+        "report",
+        "security",
+        "uns",
+        "python"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "...Expressions** — how to build Tasks, Classes, Expressions, and CodeBehind end-to-end - **Skill Display Construction** — Display authoring and Display CodeBehind walkthroughs ## When to Use This Skill Use when: - Before writing a Script Task, Class, or CodeBehind body — load this first so the...",
+      "source": "local"
+    },
+    {
+      "title": "Skill New Solution",
+      "section": "AI Integration",
+      "url": "https://docs.tatsoft.com/display/FX/Skill+New+Solution",
+      "labels": [
+        "skill",
+        "recently-updated"
+      ],
+      "tags": [
+        "tag",
+        "alarm",
+        "historian",
+        "display",
+        "symbol",
+        "script",
+        "modbus",
+        "opc",
+        "mqtt",
+        "plc",
+        "dashboard",
+        "trend",
+        "gauge",
+        "uns",
+        "channel"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "...or for advanced display features like visual dynamics, symbol wiring, and CodeBehind —**load the Display Construction skill**: `search_docs('displays', labels='skill')`. #### 7a: Fetch Element Schemas ``` list_elements('Dashboard,TrendChart,RadialGauge,TextBlock') get_table_schema('DisplaysList')...",
+      "source": "local"
+    },
+    {
+      "title": "Skill Scripts Expressions",
+      "section": "AI Integration",
+      "url": "https://docs.tatsoft.com/display/FX/Skill+Scripts+Expressions",
+      "labels": [
+        "skill"
+      ],
+      "tags": [
+        "tag",
+        "alarm",
+        "display",
+        "symbol",
+        "script",
+        "trend",
+        "uns",
+        "python",
+        "csharp",
+        "point",
+        "ai-integration"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "...needs alarm thresholds (use Alarms module — no code needed) - User needs trend/chart displays (use Display Construction skill) ## Decision Tree — Which Script Type? ``` Is the code triggered by a display event (button click, display opening)? YES → CodeBehind (client-side, embedded in the display)...",
+      "source": "local"
+    }
+  ],
+  "labelsFilter": "skill",
+  "hints": [
+    "Call search_docs again with fetch_url parameter to read the full page content — snippets shown here are abbreviated.",
+    "Skills are step-by-step implementation guides. Read the full skill with search_docs(fetch_url=url) before implementing."
+  ],
+  "callNumber": 3
+}

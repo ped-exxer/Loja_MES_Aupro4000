@@ -1,0 +1,3 @@
+# Leitura (sem mudanças) antes da sequência da OP
+EXPORT op_antes
+HMIEXPORT op_antes_hmi

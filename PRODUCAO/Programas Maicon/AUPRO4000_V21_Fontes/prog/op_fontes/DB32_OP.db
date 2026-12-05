@@ -1,0 +1,144 @@
+DATA_BLOCK "DB_OP"
+TITLE = Interface da sequência da OP (produção com o MES)
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.0
+NON_RETAIN
+//Ponto de troca entre os blocos da produção:
+//  FC11 FC_Comunicacao_MES : pega o pedido do DB MES (Pedido), publica o fim da OP (Fim) e o estado no MES.
+//  FB3  FB_Sequencia_OP    : máquina de estados da OP; escreve Req (pedidos para o FC6), Status, Alarme e Fim.
+//  FC6  FC_Comandos_Intertravamentos : junta Req com os comandos da IHM/seletoras, sempre com os intertravamentos.
+//  FC12 FC_Comunicacao_BluePlant     : copia Status e Fim para o DB30 e entrega Cmd.Confirma_Devolver.
+//Os comandos de produção da IHM e do BluePlant ficam em DB_IHM.Cmd (Modo_Automatico, Iniciar_Retomar,
+//Parar_Apos_Batelada, Abortar_OP). Param: valores iniciais = ajustes da bancada (mudar o valor inicial e carregar).
+//DB otimizado e não retentivo: depois de desligar o CLP tudo volta aos valores iniciais (produção desligada).
+//O que precisa sobreviver a uma queda de energia (a OP em curso, D13) fica nas variáveis Retain do FB3.
+   STRUCT
+      Cmd : Struct   // Comandos que só o BluePlant envia (a IHM usa DB_IHM.Cmd)
+         Confirma_Devolver : Bool;   // PULSO: confirma o esvaziamento do TQ-02 (só com Param.Devolver_Com_Confirmacao). O FB3 volta a 0
+      END_STRUCT;
+      Pedido : Struct   // Pedido aceito, copiado do DB MES pelo FC11 no ciclo do eco
+         Novo : Bool;   // 1 = o FC11 aceitou um pedido; o FB3 começa a OP e volta este bit a 0
+         NumeroOp : DInt;   // Número da OP
+         SpVolume : Real;   // Volume pedido no TQ-02 (L)
+         SpTemperatura : Real;   // Temperatura pedida (°C)
+         SpVazao : Real;   // Vazão pedida no envase (L/min)
+         SpPressao : Real;   // Pressão pedida no TQ-01 (bar)
+      END_STRUCT;
+      Req : Struct   // Pedidos da sequência para o FC6 (passam pelos mesmos intertravamentos da IHM)
+         PID_Pressao : Bool;   // Malha de pressão do TQ-01 (B1 / FY102)
+         PID_Temp : Bool;   // Malha de temperatura do TQ-01 (aquecedor TZ104)
+         PID_Valvula : Bool;   // Malha de vazão pela válvula FV102 (envase)
+         Arrefecimento : Bool;   // Ventilador M1 (FY105) + válvula FV105
+         Dreno : Bool;   // Solenoide de dreno VY01 (devolve o TQ-02 ao reservatório)
+         Usar_SP : Bool;   // 1 = as malhas usam os setpoints abaixo (OP rodando); 0 = os da IHM (DB_IHM.SP)
+         SP_Pressao : Real;   // Setpoint de pressão (bar)
+         SP_Temp : Real;   // Setpoint de temperatura (°C)
+         SP_Vazao : Real;   // Setpoint de vazão na unidade do VPT10 (L/min x Param.Fator_Vazao)
+      END_STRUCT;
+      Status : Struct   // Estado da produção (FB3 e FC11 escrevem)
+         Producao_Habilitada : Bool;   // FB3: 1 = a bancada pega os pedidos do MES em série (Iniciar_Retomar liga)
+         Pronto_Para_Pedido : Bool;   // FB3: bancada livre para começar uma OP (o FC11 ainda confere alarme, MES e pedido)
+         Pedido_Disponivel : Bool;   // FC11: o MES deixou um pedido (SeqPedido <> EcoSeq e NumeroOp <> 0)
+         MES_OK : Bool;   // FC11: vida do MES (VidaMes) andando
+         OP_Ativa : Bool;   // FB3: há OP em curso (inclusive em pausa)
+         OP_Pausada : Bool;   // FB3: OP em pausa (passo 90)
+         Aguarda_Confirmacao_Devolver : Bool;   // FB3: esperando Confirma_Devolver para esvaziar o TQ-02
+         TQ01_Exige_Nivel : Bool;   // FB3: a etapa atual precisa de água no TQ-01 (alarme 4 LSL-104 só nessas etapas)
+         Passo : Int;   // FB3: passo da máquina de estados (0 ocioso, 10, 20 ... 95)
+         Passo_Pausado : Int;   // FB3: passo em que a OP parou (para retomar)
+         Etapa : Int;   // FB3: código de etapa do contrato (0 nenhuma, 1 pressurizar, 2 aquecer, 3 transferir, 4 aguardar, 5 devolver, 6 resfriar)
+         Motivo_Parada : Int;   // FB3: 0 nenhum, 1 intertravamento, 2 emergência, 3 instrumento ruim, 4 tempo-limite, 5 modo manual
+         OpExecucao : DInt;   // FB3: OP em curso (0 = nenhuma)
+         Rodada : Int;   // FB3: rodada atual do TQ-01 (1..Rodadas)
+         Rodadas : Int;   // FB3: total de rodadas (10 L cada; a última com o resto)
+         Tempo_Etapa_ms : DInt;   // FB3: tempo na etapa atual (ms, sem contar pausa)
+         Tempo_Total_ms : DInt;   // FB3: tempo desde o começo da OP (ms, com as pausas)
+         Alvo_Nivel_L : Real;   // FB3: nível do TQ-02 que encerra a transferência da rodada atual (L)
+         Pedido_Disponivel_Op : DInt;   // FC11: NumeroOp disponível no MES (0 = nenhum)
+         Ultimo_Resultado_Pedido : Int;   // FC11: último Resultado dado ao MES (0 aceito, > 0 recusado)
+         Alarme_MES : Int;   // FC11: código publicado em MES.Alarme
+      END_STRUCT;
+      Alarme : Struct   // Alarmes da sequência (1 = ativo). Repetidos em DB_IHM.Alarmes_W2 bits 2..5
+         Timeout_Etapa : Bool;   // W2.2 A etapa passou do tempo-limite: OP em pausa (código MES 14)
+         OP_Pausada : Bool;   // W2.3 OP em pausa: veja Status.Motivo_Parada
+         Instrumento_Ruim : Bool;   // W2.4 Instrumento PA das malhas da OP com status ruim (código MES 12)
+         LSL101_Sem_Produto : Bool;   // W2.5 Etapa aguardar com o TQ-02 sem água no LSL-101 (código MES 8)
+      END_STRUCT;
+      Fim : Struct   // Bloco da OP terminada (FB3 preenche; o FC11 copia para o DB MES com OpConcluida por último)
+         Publicar : Bool;   // 1 = há OP terminada para publicar; o FC11 publica e volta a 0
+         NumeroOp : DInt;   // OP terminada (a última publicada)
+         ResultadoOp : Int;   // 1 concluída, 2 abortada
+         VolumeProduzido : Real;   // L no TQ-02 (LIT-101) no fim da transferência
+         TemperaturaProduto : Real;   // °C no TQ-02 (TE-105a) no fim da transferência
+         TempoPressurizar : DInt;   // ms
+         TempoAquecer : DInt;   // ms, soma das rodadas
+         TempoTransferir : DInt;   // ms, soma das rodadas
+         TempoDevolver : DInt;   // ms
+         TempoResfriar : DInt;   // ms, soma das rodadas
+      END_STRUCT;
+      Param : Struct   // Ajustes da sequência (valores iniciais; conferir na bancada)
+         Volume_TQ01_L : Real;   // Volume de uma rodada do TQ-01 (L)
+         Banda_Pressao_bar : Real;   // Pressurizar termina com PV >= SpPressao - banda (bar)
+         Banda_Temp_C : Real;   // Aquecer/resfriar terminam dentro de SpTemperatura +/- banda (°C)
+         Banda_Reaquecer_C : Real;   // Na transferência, PV < SpTemperatura - banda volta a aquecer (°C)
+         Tempo_Estavel_s : DInt;   // Condição mantida por este tempo = estável (s)
+         Tempo_Aguardar_s : DInt;   // Espera antes de devolver (s), como o simulador do MES
+         Tempo_Escorrer_s : DInt;   // Devolver: VY01 continua aberta este tempo depois de o LSL-101 secar (s)
+         Limite_Pressurizar_s : DInt;   // Tempo-limite da etapa pressurizar (s)
+         Limite_Aquecer_s : DInt;   // Tempo-limite da etapa aquecer (s)
+         Limite_Resfriar_s : DInt;   // Tempo-limite da etapa resfriar (s)
+         Limite_Transferir_Fator : Real;   // Tempo-limite da transferência = fator x (volume da rodada / vazão) + extra
+         Limite_Transferir_Extra_s : DInt;   // Parcela fixa do tempo-limite da transferência (s)
+         Limite_Devolver_s : DInt;   // Tempo-limite da etapa devolver (s)
+         LSL101_Volume_Min_L : Real;   // Alarme 8 (TQ-02 sem produto ao aguardar) só se o volume transferido for >= este (L): conferir a altura da chave
+         Devolver_Com_Confirmacao : Bool;   // FALSE (D10): devolve depois de Tempo_Aguardar_s. TRUE: espera Confirma_Devolver
+         Fator_Vazao : Real;   // SpVazao (L/min) x fator = setpoint na unidade do VPT10 (1.0 com o VPT10 em L/min, D4)
+         Tempo_Vida_MES_ms : DInt;   // VidaMes parado por mais que isso = MES fora: não pega pedido novo (ms)
+         Faixa_Volume_Min : Real;   // Faixas da receita (dupla checagem, packages\dominio FAIXAS): volume (L)
+         Faixa_Volume_Max : Real;
+         Faixa_Temp_Min : Real;   // temperatura (°C)
+         Faixa_Temp_Max : Real;
+         Faixa_Vazao_Min : Real;   // vazão (L/min)
+         Faixa_Vazao_Max : Real;
+         Faixa_Pressao_Min : Real;   // pressão (bar)
+         Faixa_Pressao_Max : Real;
+      END_STRUCT;
+      Interno : Struct   // Memória do FC11 (não mexer)
+         VidaMes_Anterior : Word;   // Último VidaMes visto
+         Tempo_Sem_Vida_MES_ms : DInt;   // Há quanto tempo VidaMes está parado (ms)
+      END_STRUCT;
+   END_STRUCT;
+
+
+BEGIN
+   Param.Volume_TQ01_L := 10.0;
+   Param.Banda_Pressao_bar := 0.1;
+   Param.Banda_Temp_C := 0.5;
+   Param.Banda_Reaquecer_C := 2.0;
+   Param.Tempo_Estavel_s := 5;
+   Param.Tempo_Aguardar_s := 10;
+   Param.Tempo_Escorrer_s := 20;
+   Param.Limite_Pressurizar_s := 300;
+   Param.Limite_Aquecer_s := 3600;
+   Param.Limite_Resfriar_s := 3600;
+   Param.Limite_Transferir_Fator := 2.0;
+   Param.Limite_Transferir_Extra_s := 120;
+   Param.Limite_Devolver_s := 600;
+   Param.LSL101_Volume_Min_L := 2.0;
+   Param.Devolver_Com_Confirmacao := FALSE;
+   Param.Fator_Vazao := 1.0;
+   Param.Tempo_Vida_MES_ms := 5000;
+   Param.Faixa_Volume_Min := 2.0;
+   Param.Faixa_Volume_Max := 20.0;
+   Param.Faixa_Temp_Min := 40.0;
+   Param.Faixa_Temp_Max := 65.0;
+   Param.Faixa_Vazao_Min := 1.0;
+   Param.Faixa_Vazao_Max := 6.0;
+   Param.Faixa_Pressao_Min := 1.5;
+   Param.Faixa_Pressao_Max := 3.0;
+   Interno.Tempo_Sem_Vida_MES_ms := 5000;
+
+END_DATA_BLOCK
+

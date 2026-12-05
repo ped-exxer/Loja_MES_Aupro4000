@@ -1,0 +1,83 @@
+;************************************************************
+;**  GSD file for VPT10-P (Profibus Pressure Transmitter)  **
+;**									  													           **
+;**	 Manufacturer : Vivace	Process Instruments					   **
+;**									  													        	 **
+;**	 Author: Cesar Cassiolato     Date:02-07-2017       	 **
+;**                           					  								 **
+;************************************************************
+;
+#Profibus_DP
+GSD_Revision		    	= 1
+Vendor_Name			    	= "Vivace"
+Model_Name						= "VPT10-P"   
+Revision							= "1.0"
+Ident_Number					= 0x0FB3; 0x9740		
+Protocol_Ident				= 0
+Station_Type					= 0
+Bitmap_Device 				= "VPT10P"
+FMS_supp							= 0
+Hardware_Release			= "1.00"
+Software_Release			= "1.00"
+31.25_supp						= 1
+45.45_supp						= 1
+93.75_supp						= 1
+187.5_supp						= 1
+MaxTsdr_31.25					= 100
+MaxTsdr_45.45					= 250
+MaxTsdr_93.75					= 1000
+MaxTsdr_187.5					= 1000
+Redundancy						= 0
+Repeater_Ctrl_Sig			= 0
+24V_Pins							= 0
+Freeze_Mode_supp			= 0
+Sync_Mode_supp				= 0
+Auto_Baud_supp				= 0
+Set_Slave_Add_supp		= 1
+Min_Slave_Intervall		= 250
+Modular_Station				= 1
+Max_Module						= 2
+Max_Input_Len					= 10
+Max_Output_Len				= 2
+Max_Data_Len					= 12
+Max_Diag_Data_Len			= 20				
+Slave_Family					= 12
+User_Prm_Data_Len			= 0
+;Ext_User_Prm_Data_Const(0)	= 0x00,0x00,0x00
+
+
+
+
+;Modules for Analog Input
+Module    = "Analog Input (short)   "	\
+0x94
+1
+EndModule
+;
+Module    = "Analog Input (long)    " \
+0x42, 0x84, 0x08, 0x05
+2
+EndModule
+;
+;Module for Totalizer 
+Module   = "Total "  \
+0x41, 0x84, 0x85
+3
+EndModule
+;
+Module   = "Total_Settot " \
+0xC1, 0x80, 0x84, 0x85
+4
+EndModule
+;
+Module   = "Total_Settot_Modetot "  \ 
+0xC1, 0x81, 0x84, 0x85
+5
+EndModule
+;
+;Empty module
+Module    = "EMPTY_MODULE"	 \
+0x00
+6
+EndModule
+;

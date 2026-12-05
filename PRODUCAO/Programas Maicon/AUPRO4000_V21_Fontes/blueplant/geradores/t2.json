@@ -1,0 +1,2 @@
+[{"Name":"Bancada/Com/VidaClpAnterior","Type":"Integer","Description":"Ultimo valor lido de VidaClp (uso do script)"},
+ {"Name":"Bancada/Com/PulsoIdade","Type":"Integer","Array":"31","Description":"Idade (x500 ms) de cada pulso de comando, uso do script PulsosComando"}]

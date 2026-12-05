@@ -1,0 +1,20 @@
+# 2026-12-05 Telas HMI_1: Producao simplificada (seletor Automatico|Manual, 3 estados, etapa grande, receita numa linha),
+# Somente local como botao alternado na 01, rotulos sem borda e campos de valor num padrao unico em 01..08 e no modelo.
+# Lista TL_Motivo_Pausa: entrada 0 sem texto. Nao mexe no PLC_1 (so compila), nas tabelas de tags, conexao ou grafico.
+# Validado antes no TIA headless descartavel (importacao OK). Compilacao e salvamento so com 0 erros.
+SAVE
+BACKUP antes-telas-simplificar
+BEGIN
+HMIIMPORT textlist|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\TL_Motivo_Pausa.xml
+HMIIMPORT template|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\Modelo_AUPRO.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\01_Visao_Geral.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\02_Inversores.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\03_Malhas_PID.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\04_Instrumentos.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\05_Energia.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\06_Alarmes.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\07_Producao.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\08_Confirma_Abortar.xml
+END
+COMPILE
+HMIEXPORT C:\Users\maicon.pasin\AppData\Local\Temp\claude\s\868013013027\scratchpad\v3\hmi_depois

@@ -1,0 +1,449 @@
+﻿============================================================================
+COMO USAR O BOP-2 (vale para FY102 e FY105) - LEIA ANTES
+============================================================================
+TECLAS
+  OK ........ entra no menu / abre o parâmetro / confirma o valor
+  OK(5s) .... segurar OK mais de 5 s = edição dígito a dígito:
+              ▲/▼ acerta o dígito que pisca, OK passa ao próximo;
+              o OK do último dígito confirma
+  ESC ....... volta uma tela (valor sem OK é descartado)
+  ESC(3s) ... segurar ESC mais de 3 s = volta à tela de status
+  ▲ / ▼ ..... troca de menu, de parâmetro ou de valor
+  I verde / O vermelho ... só funcionam em HAND (ver item H)
+  HAND/AUTO . alterna comando pelo BOP-2 (HAND) / PROFIBUS (AUTO)
+
+MENUS (da tela de status: ESC → visor MONITOR)
+  MONITOR ▼ CONTROL ▼ DIAGNOS ▼ PARAMS ▼ SETUP ▼ EXTRAS
+  Atalho: em MONITOR, ▲ vai direto a EXTRAS.
+  O traço na borda do visor marca o menu atual (MONITORING,
+  CONTROL, DIAGNOSTICS, PARAMETER, SETUP, EXTRAS).
+
+A) ENTRAR NA LISTA COMPLETA DE PARÂMETROS (FILTRO EXPERT)
+[ ] ESC(3s) → ESC → visor MONITOR
+[ ] ▼ ▼ ▼ até PARAMS → OK → visor STANDARD FILTER
+[ ] ▼ até EXPERT FILTER → OK → visor r2 (início da lista)
+    Use sempre EXPERT: p0844, p0845, p0922, p2000 etc. não aparecem
+    no filtro STANDARD. Neste roteiro: "Entrar em EXPERT".
+
+B) CHAMAR UM PARÂMETRO (o número do parâmetro está piscando)
+   Rolando: ▲/▼ até o número (lento para números altos).
+   Direto:  OK(5s) → visor P0000x com 5 dígitos, o 1º piscando →
+            ▲/▼ e OK em cada dígito. Ex.: p0918 = 0 0 9 1 8.
+            Após o OK do último dígito o visor mostra P918.
+   Neste roteiro "nº 00918" = fazer essa entrada direta.
+   Parâmetro r (só leitura) aparece como r: ex.: r52, r722.
+   Confira no visor o número certo antes de seguir.
+
+C) MUDAR O VALOR (com o número do parâmetro piscando)
+   OK → o valor pisca → ▲/▼ até o valor → OK
+   Valor grande (ex.: 1720 rpm): com o valor piscando, OK(5s) e
+   digite dígito a dígito (▲/▼ no dígito, OK passa ao próximo).
+   Depois do OK o visor pode mostrar -BUSY-: espere o número do
+   parâmetro voltar a piscar. ESC volta para EXPERT FILTER.
+   READONLY ... parâmetro r (só leitura), não se altera
+   -P10- 0 .... só muda com p0010 = 1 (comissionamento rápido)
+   -RUNNING ... desligue o motor antes de alterar
+
+D) PARÂMETRO COM ÍNDICE (aparece [00] ao lado do número)
+   OK → o índice [00] pisca → ▲/▼ até o índice → OK → o valor
+   pisca → ▲/▼ (ou OK(5s)) → OK. Use [00] salvo outra indicação.
+
+E) PARÂMETRO BICO (fonte de sinal, ex.: p0844 = 722.0)
+   O BOP-2 mostra a fonte como r + nº do parâmetro de origem +
+   ponto + bit (o manual Siemens mostra p0840[00] = r2090.0).
+     p0844 = 722.0  → visor deve mostrar r722.0  (DI 0)
+     p0845 = 2090.1 → visor deve mostrar r2090.1 (STW1 bit 1)
+   Teclas: nº → OK → índice [00] → OK → a fonte pisca →
+   OK(5s) e acerte o nº da fonte e depois o bit (OK em cada) →
+   OK. Se a edição por dígito não chegar lá, use ▲/▼ até ler
+   exatamente r722.0 / r2090.1. Só dê o OK final com isso no visor.
+
+F) SETUP (assistente de comissionamento rápido)
+   Cada passo mostra um nome e o parâmetro (ex.: MOT VOLT/P304):
+   OK → valor pisca → ▲/▼ (ou OK(5s)) → OK → vai sozinho ao próximo.
+   Depois de mudar o 1º valor não dá para cancelar: vá até o fim.
+   Fim: FINISH → OK → ▲ até YES → OK → -BUSY- → -DONE- → status.
+   -FAILURE- = falhou: investigar a causa e refazer o SETUP.
+   O SETUP faz o mesmo que p0010 = 1 ... p3900 = 3 (item 2B).
+
+G) SALVAR: EXTRAS > RAM-ROM (equivale a p0971 = 1)
+[ ] ESC(3s) → ESC → ▲ até EXTRAS → OK → visor DRVRESET
+[ ] ▼ até RAM-ROM → OK → visor ESC / OK
+[ ] OK → -BUSY- → -DONE- → OK → visor EXTRAS
+    Depois desligar e religar o inversor.
+
+H) HAND / AUTO
+   Símbolo de mão no visor = HAND (comando pelo BOP-2).
+   Sem a mão = AUTO (comando pela PROFIBUS, isto é, pelo CLP).
+   Para o teste com o CLP o BOP-2 TEM de estar em AUTO: se a mão
+   aparecer, aperte HAND/AUTO uma vez e confira que ela sumiu.
+   I verde (liga) e O vermelho (desliga) só agem em HAND; em AUTO
+   são ignorados. O vermelho: toque = para em rampa (p1121);
+   2 toques ou segurar > 2 s = OFF2 (motor para por inércia).
+   Não use I/O no teste do CLP. Teste local em HAND só com cuidado
+   (o motor parte!) e volte para AUTO ao terminar. A troca vale com
+   o motor girando: em AUTO ele vai para a referência do CLP.
+   O menu CONTROL (referência, jog, reversão) só funciona em HAND.
+
+I) LER VALORES E FALHAS
+   MONITOR → OK → ▲/▼: referência e velocidade, tensão, corrente,
+   frequência (só leitura).
+   DIAGNOS → OK → visor ACKN ALL → OK = reconhece todas as falhas
+   DIAGNOS → OK → ▼ FAULTS → OK → ▲/▼ = falhas (F...) e alarmes
+   (A...) ativos; OK na lista reconhece (-DONE-).
+   DIAGNOS → OK → ▼ ▼ HISTORY → OK = últimas falhas.
+   DIAGNOS → OK → ▼ ▼ ▼ STATUS → OK = palavras de comando e de
+   status (r0054, r0052...).
+   Símbolo de falha no visor: piscando = falha; fixo = alarme.
+   Também dá para resetar pelo botão Reset falhas da IHM.
+
+J) LEDS DA CU240E-2 DP
+   RDY verde fixo ........ pronto, sem falha
+   RDY verde pisca lento . comissionamento ou reset de fábrica
+   RDY vermelho rápido ... falha ativa
+   RDY amarelo ........... partida (logo após ligar)
+   BF verde fixo ......... troca de dados PROFIBUS com o CLP OK
+   BF apagado ............ interface PROFIBUS não está em uso
+   BF vermelho lento ..... PROFIBUS mal configurado
+                           (endereço, telegrama, config. no TIA)
+   BF vermelho rápido .... sem comunicação com o CLP (cabo,
+                           terminação, CLP parado)
+   SAFE amarelo fixo ..... função de segurança habilitada,
+                           não ativa
+   SAFE amarelo lento .... função de segurança ativa (ex.: STO)
+   SAFE amarelo rápido ... falha na função de segurança
+
+----------------------------------------------------------------------------
+AUPRO4000 – comissionamento G120 – rev. 04/12/2026
+============================================================================
+SINAMICS G120 (CU240E-2 DP + PM240-2) - COMISSIONAMENTO PELO BOP-2
+============================================================================
+INVERSOR: FY102    FUNÇÃO: bomba B1
+ENDEREÇO PROFIBUS: 3    MOTOR: WEG 2 cv, 220 V
+----------------------------------------------------------------------------
+Faça na ordem, de cima para baixo, e marque [X] ao concluir cada linha.
+______ = valor da placa do motor (anote antes de digitar).
+Teclas e mensagens do visor: página "COMO USAR O BOP-2" (itens A-J).
+[SETUP] = assistente   [EXPERT] = menu PARAMETER, filtro EXPERT
+[EXTRAS] = menu EXTRAS
+============================================================================
+
+0. ANTES DE COMEÇAR
+[ ] Motor parado e emergência rearmada
+[ ] Dados da placa do motor à mão (V, A, kW, cos fi, rpm)
+[ ] Chaves DIP de endereço da CU todas em 0 (OFF)
+    (se não estiverem em 0, elas valem no lugar do p0918)
+[ ] Visor do BOP-2 sem símbolo de mão (AUTO)
+
+1. RESTAURAR FÁBRICA (OPCIONAL) - faça UMA das formas
+  Forma 1 [EXTRAS]:
+[ ] ESC(3s) → ESC → ▲ até EXTRAS → OK → visor DRVRESET
+[ ] OK → visor ESC / OK → OK → visor -BUSY-
+[ ] Aguardar -DONE- → OK → visor EXTRAS
+  Forma 2 [EXPERT] (Entrar em EXPERT: item A):
+[ ] p0010 = 30         prepara a restauração de fábrica
+      nº 00010 → OK → ▲/▼ até 30 → OK
+[ ] p0970 = 1          restaura os ajustes de fábrica
+      nº 00970 → OK → ▲ até 1 → OK → -BUSY-
+[ ] Aguardar terminar  (p0970 volta a 0)
+      visor volta a P970 com valor 0
+  Forma 3 [SETUP]: na tela RESET? do item 2A escolher YES.
+
+2. COMISSIONAMENTO RÁPIDO - faça 2A [SETUP] OU 2B [EXPERT]
+
+2A. [SETUP] PELO ASSISTENTE (cada passo: OK → valor → OK)
+[ ] ESC(3s) → ESC → ▼ ▼ ▼ ▼ até SETUP → OK → visor RESET
+[ ] RESET          OK → RESET? nO → ▲/▼ nO (ou YES = fábrica) → OK
+[ ] DRV APPL P96   OK → ▲/▼ até EXPERT → OK
+                   (se esta tela não aparecer, siga em frente)
+[ ] EUR/USA P100   OK → ▲/▼ até KW 60HZ → OK   (= p0100 = 2)
+[ ] LOAD TYP P205  OK → OK (manter o valor mostrado)
+[ ] INV VOLT P210  OK → tensão da rede do inversor → OK
+[ ] MOT TYPE P300  OK → ▲/▼ até INDUCT → OK
+[ ] MOT CODE P301  só se aparecer: OK → 0 → OK
+[ ] 87 HZ          não aparece com KW 60HZ (se aparecer: nO → OK)
+[ ] MOT VOLT P304  OK → ______ V → OK   (placa; ex.: 220)
+[ ] MOT CURR P305  OK → ______ A → OK   (placa)
+[ ] MOT POW  P307  OK → ______ kW → OK  (2 cv ≈ 1,5 kW)
+[ ] MOT FREQ P310  OK → 60 → OK
+[ ] MOT RPM  P311  OK → ______ rpm → OK (placa)
+[ ] MOT COOL P335  OK → ▲/▼ até SELF → OK
+[ ] TEC APPL P500  OK → ▲/▼ até PUMP FAN → OK
+[ ] CTRL MOD P1300 OK → ▲/▼ até VF QUAD → OK   (= p1300 = 2)
+[ ] MAc PAr  P15   OK → ▲/▼ até 7 (FB cdS) → OK (= p0015 = 7)
+[ ] MIN RPM  P1080 OK → 0 → OK
+[ ] MAX RPM  P1082 OK → ______ rpm → OK (= rotação nominal)
+[ ] RAMP UP  P1120 OK → 5 → OK   (5 s)
+[ ] RAMP DWN P1121 OK → 5 → OK   (5 s)
+[ ] OFF3 RP  P1135 OK → OK (manter o valor mostrado)
+[ ] MOT ID   P1900 OK → ▲/▼ até OFF → OK      (= p1900 = 0)
+[ ] FINISH         OK → ▲ até YES → OK → -BUSY- → -DONE-
+    Confira sempre o nº P... da 2ª linha; o nome pode variar com o
+    firmware (ex.: MIN HZ / MAX HZ). Tela não listada (ex.: AI SCALE):
+    OK → OK, mantendo o valor. Valores grandes: OK(5s), dígito a dígito.
+    O SETUP não pergunta cos fi (p0308). Para digitá-lo, faça em 2B
+    só p0010 = 1, p0308 e p3900 = 3. Depois siga para o item 3.
+
+2B. [EXPERT] PARÂMETRO POR PARÂMETRO
+[ ] Entrar em EXPERT
+      ESC(3s) → ESC → ▼ ▼ ▼ PARAMS → OK → ▼ EXPERT FILTER → OK
+    Se aparecer [00] ao lado do nº: OK mais uma vez (índice 00).
+[ ] p0010 = 1          entra no comissionamento rápido
+      nº 00010 → OK → ▲/▼ até 1 → OK
+[ ] p0015 = 7          macro fieldbus: com DI3 = 0 o comando vem
+                       da PROFIBUS
+      nº 00015 → OK → ▲/▼ até 7 → OK
+[ ] p0100 = 2          motor em kW / 60 Hz
+      nº 00100 → OK → ▲/▼ até 2 → OK
+[ ] p0304 = ______ V   tensão nominal (placa; ex.: 220)
+      nº 00304 → OK → OK(5s) dígitos → OK
+[ ] p0305 = ______ A   corrente nominal (placa)
+      nº 00305 → OK → OK(5s) dígitos → OK
+[ ] p0307 = ______ kW  potência nominal (placa; 2 cv ≈ 1,5 kW)
+      nº 00307 → OK → OK(5s) dígitos → OK
+[ ] p0308 = ______     cos fi (placa)
+      nº 00308 → OK → OK(5s) dígitos → OK
+[ ] p0310 = 60 Hz      frequência nominal
+      nº 00310 → OK → ▲/▼ até 60 → OK
+[ ] p0311 = ______ rpm rotação nominal (placa)
+      nº 00311 → OK → OK(5s) dígitos → OK
+[ ] p1080 = 0 rpm      velocidade mínima
+      nº 01080 → OK → ▲/▼ até 0 → OK
+[ ] p1082 = ______ rpm velocidade máxima = rotação nominal
+      nº 01082 → OK → OK(5s) dígitos → OK
+[ ] p1120 = 5 s        rampa de aceleração
+      nº 01120 → OK → ▲/▼ até 5 → OK
+[ ] p1121 = 5 s        rampa de desaceleração
+      nº 01121 → OK → ▲/▼ até 5 → OK
+[ ] p1300 = 2          V/f quadrático (bomba/ventilador)
+      nº 01300 → OK → ▲/▼ até 2 → OK
+[ ] p1900 = 0          sem identificação do motor
+      nº 01900 → OK → ▲/▼ até 0 → OK
+[ ] p3900 = 3          encerra o comissionamento rápido; aguardar
+      nº 03900 → OK → ▲/▼ até 3 → OK → -BUSY- (pode demorar)
+      pronto quando P3900 volta a mostrar 0
+
+3. COMUNICAÇÃO E PERMISSÃO - só [EXPERT] (o SETUP não faz)
+[ ] Entrar em EXPERT
+      ESC(3s) → ESC → ▼ ▼ ▼ PARAMS → OK → ▼ EXPERT FILTER → OK
+[ ] p0918 = 3          endereço PROFIBUS do FY102
+      nº 00918 → OK → ▲/▼ até 3 → OK  (vale após religar)
+[ ] p0922 = 1          telegrama padrão 1
+      nº 00922 → OK → ▲/▼ até 1 → OK
+[ ] p2000 = ______ rpm rotação de referência = mesmo valor do
+                       p1082 (100 % na IHM)
+      nº 02000 → OK → OK(5s) dígitos → OK
+[ ] p0844 = 722.0      DI0 = permissão OFF2 (intertravamentos de fio)
+      nº 00844 → OK → índice [00] → OK → fonte pisca →
+      OK(5s) 722 e bit 0 (ou ▲/▼) até ler r722.0 → OK
+[ ] p0845 = 2090.1     OFF2 também pela PROFIBUS
+      nº 00845 → OK → índice [00] → OK → fonte pisca →
+      OK(5s) 2090 e bit 1 (ou ▲/▼) até ler r2090.1 → OK
+    Índice [00] = conjunto de comando 0 (DI3 = 0, PROFIBUS).
+[ ] Conferir: P844 [00] mostra r722.0 e P845 [00] mostra r2090.1
+
+4. SALVAR E REINICIAR - [EXTRAS] ou [EXPERT]
+[ ] EXTRAS > RAM-ROM   (= p0971 = 1)
+      ESC(3s) → ESC → ▲ até EXTRAS → OK → DRVRESET → ▼ até
+      RAM-ROM → OK → ESC / OK → OK → -BUSY- → -DONE- → OK
+[ ] ou p0971 = 1       grava na memória permanente;
+                       aguardar voltar a 0
+      nº 00971 → OK → ▲ até 1 → OK → -BUSY- → P971 volta a 0
+[ ] Desligar e religar o inversor
+
+5. VERIFICAÇÃO
+[ ] Visor sem símbolo de mão (AUTO); se houver: tecla HAND/AUTO
+[ ] LED RDY da CU verde fixo
+[ ] LED BF da CU verde fixo = troca de dados PROFIBUS ativa
+    (BF vermelho: ver página BOP-2, item J, e item 6 abaixo)
+[ ] r0052              palavra de status (conferir)
+      Entrar em EXPERT → nº 00052 → ler o valor na 2ª linha
+      ou DIAGNOS → OK → ▼ ▼ ▼ STATUS → OK → ▲/▼ (status word 1)
+[ ] r0722              estado das DIs: DI0 = 1 quando o CLP libera
+      Entrar em EXPERT → nº 00722 → ler o valor na 2ª linha:
+      DI0 = 1 → valor ímpar (bit 0 ligado)
+[ ] IHM tela 02 Inversores: Comunicação verde e Pronto aceso
+[ ] Teste: Liga com 20 a 30 % de velocidade
+      acompanhar: ESC(3s) → tela de status (SP e velocidade real)
+[ ] Sentido de rotação correto?  ( ) sim   ( ) não
+    Se invertido: p1821 = 1, ou trocar duas fases com tudo desligado.
+      p1821: Entrar em EXPERT → nº 01821 → OK → ▲ até 1 → OK
+
+6. FALHAS COMUNS
+  F01910 ....... comunicação PROFIBUS caiu: cabo, resistor de fim de
+                 linha (On só nos dois equipamentos das pontas),
+                 endereço (p0918 / chaves DIP), telegrama (p0922)
+  STO ativo .... relé de segurança RS1 / emergência não rearmado
+  Outras ....... consultar r0945 (código da falha) e o manual
+  Ver falhas ... DIAGNOS → OK → ▼ FAULTS → OK → ▲/▼
+  Reset ........ botão Reset falhas na IHM, ou no BOP-2:
+                 DIAGNOS → OK → ACKN ALL → OK
+
+----------------------------------------------------------------------------
+AUPRO4000 – comissionamento G120 – rev. 04/12/2026
+============================================================================
+SINAMICS G120 (CU240E-2 DP + PM240-2) - COMISSIONAMENTO PELO BOP-2
+============================================================================
+INVERSOR: FY105    FUNÇÃO: ventilador M1
+ENDEREÇO PROFIBUS: 4    MOTOR: 0,5 cv
+----------------------------------------------------------------------------
+Faça na ordem, de cima para baixo, e marque [X] ao concluir cada linha.
+______ = valor da placa do motor (anote antes de digitar).
+Teclas e mensagens do visor: página "COMO USAR O BOP-2" (itens A-J).
+[SETUP] = assistente   [EXPERT] = menu PARAMETER, filtro EXPERT
+[EXTRAS] = menu EXTRAS
+============================================================================
+
+0. ANTES DE COMEÇAR
+[ ] Motor parado e emergência rearmada
+[ ] Dados da placa do motor à mão (V, A, kW, cos fi, rpm)
+[ ] Chaves DIP de endereço da CU todas em 0 (OFF)
+    (se não estiverem em 0, elas valem no lugar do p0918)
+[ ] Visor do BOP-2 sem símbolo de mão (AUTO)
+
+1. RESTAURAR FÁBRICA (OPCIONAL) - faça UMA das formas
+  Forma 1 [EXTRAS]:
+[ ] ESC(3s) → ESC → ▲ até EXTRAS → OK → visor DRVRESET
+[ ] OK → visor ESC / OK → OK → visor -BUSY-
+[ ] Aguardar -DONE- → OK → visor EXTRAS
+  Forma 2 [EXPERT] (Entrar em EXPERT: item A):
+[ ] p0010 = 30         prepara a restauração de fábrica
+      nº 00010 → OK → ▲/▼ até 30 → OK
+[ ] p0970 = 1          restaura os ajustes de fábrica
+      nº 00970 → OK → ▲ até 1 → OK → -BUSY-
+[ ] Aguardar terminar  (p0970 volta a 0)
+      visor volta a P970 com valor 0
+  Forma 3 [SETUP]: na tela RESET? do item 2A escolher YES.
+
+2. COMISSIONAMENTO RÁPIDO - faça 2A [SETUP] OU 2B [EXPERT]
+
+2A. [SETUP] PELO ASSISTENTE (cada passo: OK → valor → OK)
+[ ] ESC(3s) → ESC → ▼ ▼ ▼ ▼ até SETUP → OK → visor RESET
+[ ] RESET          OK → RESET? nO → ▲/▼ nO (ou YES = fábrica) → OK
+[ ] DRV APPL P96   OK → ▲/▼ até EXPERT → OK
+                   (se esta tela não aparecer, siga em frente)
+[ ] EUR/USA P100   OK → ▲/▼ até KW 60HZ → OK   (= p0100 = 2)
+[ ] LOAD TYP P205  OK → OK (manter o valor mostrado)
+[ ] INV VOLT P210  OK → tensão da rede do inversor → OK
+[ ] MOT TYPE P300  OK → ▲/▼ até INDUCT → OK
+[ ] MOT CODE P301  só se aparecer: OK → 0 → OK
+[ ] 87 HZ          não aparece com KW 60HZ (se aparecer: nO → OK)
+[ ] MOT VOLT P304  OK → ______ V → OK   (placa; ex.: 220)
+[ ] MOT CURR P305  OK → ______ A → OK   (placa)
+[ ] MOT POW  P307  OK → ______ kW → OK  (0,5 cv ≈ 0,37 kW)
+[ ] MOT FREQ P310  OK → 60 → OK
+[ ] MOT RPM  P311  OK → ______ rpm → OK (placa)
+[ ] MOT COOL P335  OK → ▲/▼ até SELF → OK
+[ ] TEC APPL P500  OK → ▲/▼ até PUMP FAN → OK
+[ ] CTRL MOD P1300 OK → ▲/▼ até VF QUAD → OK   (= p1300 = 2)
+[ ] MAc PAr  P15   OK → ▲/▼ até 7 (FB cdS) → OK (= p0015 = 7)
+[ ] MIN RPM  P1080 OK → 0 → OK
+[ ] MAX RPM  P1082 OK → ______ rpm → OK (= rotação nominal)
+[ ] RAMP UP  P1120 OK → 5 → OK   (5 s)
+[ ] RAMP DWN P1121 OK → 5 → OK   (5 s)
+[ ] OFF3 RP  P1135 OK → OK (manter o valor mostrado)
+[ ] MOT ID   P1900 OK → ▲/▼ até OFF → OK      (= p1900 = 0)
+[ ] FINISH         OK → ▲ até YES → OK → -BUSY- → -DONE-
+    Confira sempre o nº P... da 2ª linha; o nome pode variar com o
+    firmware (ex.: MIN HZ / MAX HZ). Tela não listada (ex.: AI SCALE):
+    OK → OK, mantendo o valor. Valores grandes: OK(5s), dígito a dígito.
+    O SETUP não pergunta cos fi (p0308). Para digitá-lo, faça em 2B
+    só p0010 = 1, p0308 e p3900 = 3. Depois siga para o item 3.
+
+2B. [EXPERT] PARÂMETRO POR PARÂMETRO
+[ ] Entrar em EXPERT
+      ESC(3s) → ESC → ▼ ▼ ▼ PARAMS → OK → ▼ EXPERT FILTER → OK
+    Se aparecer [00] ao lado do nº: OK mais uma vez (índice 00).
+[ ] p0010 = 1          entra no comissionamento rápido
+      nº 00010 → OK → ▲/▼ até 1 → OK
+[ ] p0015 = 7          macro fieldbus: com DI3 = 0 o comando vem
+                       da PROFIBUS
+      nº 00015 → OK → ▲/▼ até 7 → OK
+[ ] p0100 = 2          motor em kW / 60 Hz
+      nº 00100 → OK → ▲/▼ até 2 → OK
+[ ] p0304 = ______ V   tensão nominal (placa; ex.: 220)
+      nº 00304 → OK → OK(5s) dígitos → OK
+[ ] p0305 = ______ A   corrente nominal (placa)
+      nº 00305 → OK → OK(5s) dígitos → OK
+[ ] p0307 = ______ kW  potência nominal (placa; 0,5 cv ≈ 0,37 kW)
+      nº 00307 → OK → OK(5s) dígitos → OK
+[ ] p0308 = ______     cos fi (placa)
+      nº 00308 → OK → OK(5s) dígitos → OK
+[ ] p0310 = 60 Hz      frequência nominal
+      nº 00310 → OK → ▲/▼ até 60 → OK
+[ ] p0311 = ______ rpm rotação nominal (placa)
+      nº 00311 → OK → OK(5s) dígitos → OK
+[ ] p1080 = 0 rpm      velocidade mínima
+      nº 01080 → OK → ▲/▼ até 0 → OK
+[ ] p1082 = ______ rpm velocidade máxima = rotação nominal
+      nº 01082 → OK → OK(5s) dígitos → OK
+[ ] p1120 = 5 s        rampa de aceleração
+      nº 01120 → OK → ▲/▼ até 5 → OK
+[ ] p1121 = 5 s        rampa de desaceleração
+      nº 01121 → OK → ▲/▼ até 5 → OK
+[ ] p1300 = 2          V/f quadrático (bomba/ventilador)
+      nº 01300 → OK → ▲/▼ até 2 → OK
+[ ] p1900 = 0          sem identificação do motor
+      nº 01900 → OK → ▲/▼ até 0 → OK
+[ ] p3900 = 3          encerra o comissionamento rápido; aguardar
+      nº 03900 → OK → ▲/▼ até 3 → OK → -BUSY- (pode demorar)
+      pronto quando P3900 volta a mostrar 0
+
+3. COMUNICAÇÃO E PERMISSÃO - só [EXPERT] (o SETUP não faz)
+[ ] Entrar em EXPERT
+      ESC(3s) → ESC → ▼ ▼ ▼ PARAMS → OK → ▼ EXPERT FILTER → OK
+[ ] p0918 = 4          endereço PROFIBUS do FY105
+      nº 00918 → OK → ▲/▼ até 4 → OK  (vale após religar)
+[ ] p0922 = 1          telegrama padrão 1
+      nº 00922 → OK → ▲/▼ até 1 → OK
+[ ] p2000 = ______ rpm rotação de referência = mesmo valor do
+                       p1082 (100 % na IHM)
+      nº 02000 → OK → OK(5s) dígitos → OK
+[ ] p0844 = 722.0      DI0 = permissão OFF2 (intertravamentos de fio)
+      nº 00844 → OK → índice [00] → OK → fonte pisca →
+      OK(5s) 722 e bit 0 (ou ▲/▼) até ler r722.0 → OK
+[ ] p0845 = 2090.1     OFF2 também pela PROFIBUS
+      nº 00845 → OK → índice [00] → OK → fonte pisca →
+      OK(5s) 2090 e bit 1 (ou ▲/▼) até ler r2090.1 → OK
+    Índice [00] = conjunto de comando 0 (DI3 = 0, PROFIBUS).
+[ ] Conferir: P844 [00] mostra r722.0 e P845 [00] mostra r2090.1
+
+4. SALVAR E REINICIAR - [EXTRAS] ou [EXPERT]
+[ ] EXTRAS > RAM-ROM   (= p0971 = 1)
+      ESC(3s) → ESC → ▲ até EXTRAS → OK → DRVRESET → ▼ até
+      RAM-ROM → OK → ESC / OK → OK → -BUSY- → -DONE- → OK
+[ ] ou p0971 = 1       grava na memória permanente;
+                       aguardar voltar a 0
+      nº 00971 → OK → ▲ até 1 → OK → -BUSY- → P971 volta a 0
+[ ] Desligar e religar o inversor
+
+5. VERIFICAÇÃO
+[ ] Visor sem símbolo de mão (AUTO); se houver: tecla HAND/AUTO
+[ ] LED RDY da CU verde fixo
+[ ] LED BF da CU verde fixo = troca de dados PROFIBUS ativa
+    (BF vermelho: ver página BOP-2, item J, e item 6 abaixo)
+[ ] r0052              palavra de status (conferir)
+      Entrar em EXPERT → nº 00052 → ler o valor na 2ª linha
+      ou DIAGNOS → OK → ▼ ▼ ▼ STATUS → OK → ▲/▼ (status word 1)
+[ ] r0722              estado das DIs: DI0 = 1 quando o CLP libera
+      Entrar em EXPERT → nº 00722 → ler o valor na 2ª linha:
+      DI0 = 1 → valor ímpar (bit 0 ligado)
+[ ] IHM tela 02 Inversores: Comunicação verde e Pronto aceso
+[ ] Teste: Liga com 20 a 30 % de velocidade
+      acompanhar: ESC(3s) → tela de status (SP e velocidade real)
+[ ] Sentido de rotação correto?  ( ) sim   ( ) não
+    Se invertido: p1821 = 1, ou trocar duas fases com tudo desligado.
+      p1821: Entrar em EXPERT → nº 01821 → OK → ▲ até 1 → OK
+
+6. FALHAS COMUNS
+  F01910 ....... comunicação PROFIBUS caiu: cabo, resistor de fim de
+                 linha (On só nos dois equipamentos das pontas),
+                 endereço (p0918 / chaves DIP), telegrama (p0922)
+  STO ativo .... relé de segurança RS1 / emergência não rearmado
+  Outras ....... consultar r0945 (código da falha) e o manual
+  Ver falhas ... DIAGNOS → OK → ▼ FAULTS → OK → ▲/▼
+  Reset ........ botão Reset falhas na IHM, ou no BOP-2:
+                 DIAGNOS → OK → ACKN ALL → OK
+
+----------------------------------------------------------------------------
+AUPRO4000 – comissionamento G120 – rev. 04/12/2026

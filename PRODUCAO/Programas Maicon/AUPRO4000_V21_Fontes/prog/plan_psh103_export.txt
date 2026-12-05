@@ -1,0 +1,3 @@
+NOHMICOMPILE
+# 2026-12-05 PSH103: exportacao somente leitura do estado atual antes da correcao
+EXPORT C:\Users\MAICON~1.PAS\AppData\Local\Temp\claude\s\868013013027\scratchpad\psh103_antes

@@ -1,0 +1,147 @@
+﻿FUNCTION "FC_Mapa_Simulador" : Void
+TITLE = Mapa Modbus do Simmaq 3DX (DB MB_Simulador)
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.0
+//Preenche a cada ciclo o DB MB_Simulador com as variáveis de processo da bancada, nas unidades do mapa Modbus do
+//Simmaq 3DX (40001..40040 e 40063). O MES lê os bytes 0..15 (nível, vazão, pressão e temperatura).
+//Campos sem sinal na bancada ficam em 0. Área da planta virtual (40041..40062): não usada (não há MB_SERVER), fica 0.
+//Chamado no OB1 depois do FC7 (valores do ciclo atual).
+   VAR_TEMP 
+      palavra : Word;   // Montagem das palavras de bits
+      faixaLT105 : Real;   // Faixa do LT-105 (mm)
+   END_VAR
+
+   VAR CONSTANT 
+      VOLUME_TQ02_L : Real := 25.0;   // Volume do TQ-02 que o MES usa para converter % em litros (gateway: volumeTq02L)
+      FATOR_VAZAO_M3H : Real := 0.06;   // Vazão do VPT10 em L/min (D4) -> m³/h: L/min x 0,06 = m³/h (o MES converte de volta para L/min)
+      HZ_POR_PCT : Real := 0.6;   // Velocidade em % de p2000 -> Hz (p2000 = velocidade nominal, motor de 60 Hz)
+   END_VAR
+
+
+BEGIN
+	
+	
+	  // ===== 1. Instrumentos PROFIBUS PA (40001..40011) =====
+	  // Nível do TQ-02 em % de 25 L (o MES converte de volta para litros)
+	  "MB_Simulador".Nivel_TQ02_Pct := "DB_IHM".Status.PV_Nivel_L * 100.0 / #VOLUME_TQ02_L;
+	  // Vazão em m³/h (o VPT10 mede em L/min)
+	  "MB_Simulador".Vazao_FIT102_m3h := "DB_IHM".Status.PV_Vazao * #FATOR_VAZAO_M3H;
+	  "MB_Simulador".Pressao_TQ01_bar := "DB_IHM".Status.PV_Pressao;
+	  "MB_Simulador".Temp_TQ01_C := "DB_IHM".Status.PV_Temp_C;
+	  "MB_Simulador".Pos_FV102_Pct := "DB_IHM".Status.PV_Pos_Valvula_Pct;
+	  "MB_Simulador".Cmd_FV102_Pct := "DB_IHM".Status.MV_Valvula_Pct;
+	
+	  // ===== 2. Inversores e medidor de energia (40013..40017) =====
+	  "MB_Simulador".Freq_FY102_Hz := "DB_IHM".Status.FY102.Vel_Pct * #HZ_POR_PCT;
+	  "MB_Simulador".Freq_FY105_Hz := "DB_IHM".Status.FY105.Vel_Pct * #HZ_POR_PCT;
+	  "MB_Simulador".Potencia_P1_kW := "DB_IHM".Energia.kW;
+	
+	  // ===== 3. Palavra de estado (40019) =====
+	  // Bit 0 = menos significativo do registrador (escrita por fatia %Xn na Word)
+	  #palavra := 16#0000;
+	  #palavra.%X0 := "DB_IHM".Status.FY102.Operando;            // FY-102 em operação
+	  #palavra.%X1 := "DB_IHM".Alarme.FY102_Falha;               // FY-102 em falha
+	  #palavra.%X2 := "DB_IHM".Status.FY105.Operando;            // FY-105 em operação
+	  #palavra.%X3 := "DB_IHM".Alarme.FY105_Falha;               // FY-105 em falha
+	  #palavra.%X4 := "DB_IHM".Status.Inst_OK_Nivel;             // LIT-101 status bom
+	  #palavra.%X5 := "DB_IHM".Status.Inst_OK_Vazao;             // FIT-102 status bom
+	  #palavra.%X6 := "DB_IHM".Status.Inst_OK_Pressao;           // PIT-103 status bom
+	  #palavra.%X7 := "DB_IHM".Status.Inst_OK_Temp;              // TIT-104 status bom
+	  #palavra.%X8 := "DB_IHM".Status.Inst_OK_Valvula;           // FV-102 status bom
+	  #palavra.%X9 := "DB_IHM".Energia.Comunicacao_OK;           // P1 (PM5340) respondendo
+	  #palavra.%X10 := "Hab_PID_Nivel" OR "Hab_PID_Pressao" OR "Hab_PID_Vazao" OR "Hab_PID_Temp" OR "Hab_PID_Valvula";   // alguma malha em automático
+	  #palavra.%X11 := FALSE;                                    // planta virtual: não existe neste programa
+	  #palavra.%X12 := "DB_IHM".IOLink.LT105_OK;                 // LT-105 status bom
+	  #palavra.%X13 := "DB_IHM".IOLink.FTIT105_OK;               // FTIT-105 status bom
+	  #palavra.%X14 := "DB_IHM".IOLink.PTT105_OK;                // PTT-105 status bom
+	  #palavra.%X15 := FALSE;                                    // FV-105: sem retorno de status
+	  "MB_Simulador".Estado := #palavra;
+	
+	  // ===== 4. Contador de vida (40020): +1 por segundo =====
+	  IF "Clock_1Hz" AND NOT "Simulador_Clock_1Hz_Anterior" THEN
+	      "MB_Simulador".Vida := UINT_TO_WORD(WORD_TO_UINT("MB_Simulador".Vida) + 1);
+	  END_IF;
+	  "Simulador_Clock_1Hz_Anterior" := "Clock_1Hz";
+	
+	  // ===== 5. Saídas digitais (40021): bit n = saída n da folha 4 =====
+	  #palavra := 16#0000;
+	  #palavra.%X0 := "SD FY102";              // %Q0.0 bomba B1
+	  #palavra.%X1 := "SD TZ104";              // %Q0.1 resistor TZ104
+	  #palavra.%X2 := "SD VY01";               // %Q0.2 válvula VY01
+	  #palavra.%X3 := "SD FY105";              // %Q0.3 arrefecimento
+	  #palavra.%X4 := "SD VEL FIX FY102";      // %Q0.4 B1 a 60 Hz (não usada)
+	  #palavra.%X5 := "SD RESERVA Q0.5";       // %Q0.5..%Q1.1 reservas
+	  #palavra.%X6 := "SD RESERVA Q0.6";
+	  #palavra.%X7 := "SD RESERVA Q0.7";
+	  #palavra.%X8 := "SD RESERVA Q1.0";
+	  #palavra.%X9 := "SD RESERVA 1";
+	  "MB_Simulador".Saidas := #palavra;
+	
+	  // ===== 6. Acionamentos extras (40022) =====
+	  #palavra := 16#0000;
+	  #palavra.%X0 := "SD FY105";              // liga o ventilador M1
+	  #palavra.%X1 := FALSE;                   // HS-01: não existe; a FV-102 só segue a vazão (malha da válvula)
+	  #palavra.%X2 := "Hab_PID_Pressao";       // PIC-103 em automático
+	  #palavra.%X3 := "Hab_PID_Temp";          // TIC-104 em automático
+	  #palavra.%X4 := "Hab_PID_Valvula";       // FIC-102 em automático (FV-102 pela vazão)
+	  #palavra.%X5 := FALSE;                   // arrefecimento em automático: não existe neste programa
+	  // Coluna luminosa: mesmos segmentos que o FC5 manda à torre IO-Link (bit 0 vermelho, 1 amarelo, 2 verde)
+	  #palavra.%X8 := "IOL_TORRE_OUT0".%X2;    // verde
+	  #palavra.%X9 := "IOL_TORRE_OUT0".%X1;    // amarela
+	  #palavra.%X10 := "IOL_TORRE_OUT0".%X0;   // vermelha
+	  #palavra.%X11 := FALSE;                  // sirene: não existe na bancada
+	  "MB_Simulador".Extras := #palavra;
+	
+	  // ===== 7. Comandos analógicos (40023..40031) =====
+	  "MB_Simulador".Cmd_Resistor_Pct := "DB_IHM".Status.MV_Aquecedor_Pct;
+	  "MB_Simulador".Cmd_Bomba_Pct := "DB_IHM".Status.MV_Bomba_Pct;
+	  // FV-105: abre com o arrefecimento ligado, na abertura da IHM (como o FC1)
+	  IF "SD FY105" THEN
+	      "MB_Simulador".Cmd_FV105_Pct := LIMIT(MN := 0.0, IN := "DB_IHM".SP.FV105_Abertura_Pct, MX := 100.0);
+	  ELSE
+	      "MB_Simulador".Cmd_FV105_Pct := 0.0;
+	  END_IF;
+	  "MB_Simulador".Pos_FV105_Pct := "MB_Simulador".Cmd_FV105_Pct;   // sem retorno de posição: o próprio comando
+	  "MB_Simulador".Cmd_M1_Pct := "DB_IHM".Status.MV_Arrefecimento_Pct;
+	
+	  // ===== 8. Instrumentos IO-Link (40033..40039) =====
+	  // Nível do reservatório em % da faixa do LT-105
+	  #faixaLT105 := "DB_IHM".Param.LT105_Max_mm - "DB_IHM".Param.LT105_Min_mm;
+	  IF #faixaLT105 > 0.0 THEN
+	      "MB_Simulador".Nivel_Reservatorio_Pct := ("DB_IHM".IOLink.LT105_Nivel_mm - "DB_IHM".Param.LT105_Min_mm) * 100.0 / #faixaLT105;
+	  ELSE
+	      "MB_Simulador".Nivel_Reservatorio_Pct := 0.0;
+	  END_IF;
+	  // Vazão de retorno: L/h -> m³/h
+	  "MB_Simulador".Vazao_Retorno_m3h := "DB_IHM".IOLink.FTIT105_Vazao_Lh / 1000.0;
+	  // Temperatura de retorno do FTIT-105: o programa não lê esse sinal, fica 0
+	  "MB_Simulador".Temp_Retorno_C := 0.0;
+	  "MB_Simulador".Pressao_PTT105_bar := "DB_IHM".IOLink.PTT105_Pressao_bar;
+	
+	  // ===== 9. Entradas digitais de processo (40063): 1 = condição ativa =====
+	  #palavra := 16#0000;
+	  #palavra.%X0 := NOT "ED LSL101";                              // %I0.4 LSL-101 TQ-02 sem água (chave NA: 1 = há água)
+	  #palavra.%X1 := "DB_IHM".Alarme.LSH101_Nivel_Alto_TQ02;       // %I0.5 LSH-101
+	  #palavra.%X2 := "DB_IHM".Alarme.PSH103_Pressao_Alta_TQ01;     // %I0.6 PSH-103
+	  #palavra.%X3 := "DB_IHM".Alarme.TSH104_Temp_Alta_TQ01;        // %I0.7 TSH-104
+	  #palavra.%X4 := "DB_IHM".Alarme.LSL104_Nivel_Baixo_TQ01;      // %I1.0 LSL-104
+	  #palavra.%X5 := "DB_IHM".Alarme.LSL105_Nivel_Baixo_TQ00;      // %I1.1 LSL do reservatório
+	  #palavra.%X6 := "DB_IHM".Status.FY102.Falha_Contato;          // %I1.2 falha B1 (contato do inversor)
+	  #palavra.%X7 := "DB_IHM".Status.FY105.Falha_Contato;          // %I1.3 falha M1 (contato do inversor)
+	  #palavra.%X8 := "DB_IHM".Alarme.FSL102_Contraseco;            // %I1.5 contraseco FSL-102
+	  // Chaves do painel pelo endereço da entrada (bits 9..12 = %I0.0..%I0.3). Atenção: no Simmaq %I0.1 é M1 e
+	  // %I0.3 é VY01; neste programa %I0.1 = S2 aquecedor, %I0.2 = S3 dreno, %I0.3 = S4 arrefecimento.
+	  #palavra.%X9 := "ED CM LG FY102";        // %I0.0
+	  #palavra.%X10 := "ED CM LG TZ104";       // %I0.1
+	  #palavra.%X11 := "ED CM LG VY01";        // %I0.2
+	  #palavra.%X12 := "ED CM LG ARREF FY105"; // %I0.3
+	  #palavra.%X13 := "DB_IHM".Alarme.Emergencia;                  // %I1.4 emergência apertada
+	  "MB_Simulador".Entradas := #palavra;
+	
+	  // A assinatura (40064..40066) e a área da planta virtual (40041..40062) não são escritas.
+	
+	
+END_FUNCTION
+

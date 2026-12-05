@@ -1,0 +1,500 @@
+FUNCTION "FC_Comunicacao_BluePlant" : Void
+TITLE = Comunicação com o supervisório BluePlant
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.0
+//Troca de dados com o supervisório BluePlant pelo DB_BluePlant (DB30, sem acesso otimizado).
+//Chamado no OB1 ANTES do FC6: os comandos do BluePlant entram nos mesmos bits de DB_IHM.Cmd que a IHM usa,
+//então passam pelos mesmos intertravamentos, pelo corte em emergência e pela regra de uma malha só na bomba.
+//Regras:
+//  - Vida: o CLP soma 1 em Leitura.VidaClp a cada 100 ms. O BluePlant soma 1 em Escrita.VidaBP a cada 1 s;
+//    parado por 5 s = BluePlant fora (BP_Comunicacao_OK = 0): pulsos e setpoints dele são descartados, nada é desligado.
+//  - Comandos em pulso: Liga -> bit := 1, Desliga -> bit := 0 em DB_IHM.Cmd. Liga e Desliga juntos: vale o Desliga.
+//    Depois de tratado, o CLP volta o pulso a 0. IHM e BluePlant escrevem os mesmos bits: vale o último comando.
+//  - "Somente local" (DB_IHM.Cmd.Somente_Local, a IHM liga): o BluePlant só lê.
+//  - Setpoints: valor novo do BluePlant é conferido na faixa; dentro vai para DB_IHM.SP, fora é recusado.
+//    Em todo ciclo o CLP reescreve na área de escrita o valor em vigor (o BluePlant lê de volta o valor aceito).
+//  - Área de leitura: cópia dos valores do ciclo anterior (o FC12 roda antes dos outros blocos).
+   VAR_TEMP
+      borda100ms : Bool;   // 1 = passaram 100 ms (borda de subida do Clock_10Hz)
+      bpOK : Bool;   // 1 = vida do BluePlant andando
+      bpPodeComandar : Bool;   // 1 = BluePlant com vida e sem "Somente local"
+      pulsoRecebido : Bool;   // 1 = algum pulso de comando chegou do BluePlant
+      spNovo : Real;   // Setpoint lido da área de escrita
+      spMudou : Bool;   // 1 = o BluePlant escreveu um setpoint novo
+   END_VAR
+
+   VAR CONSTANT
+      ASSINATURA : Word := 16#4250;   // "BP": o BluePlant confere que está no DB certo
+      VERSAO_LAYOUT : Int := 1;   // Sobe a cada mudança de layout do DB_BluePlant
+      TEMPO_VIDA_BP_MS : DInt := 5000;   // VidaBP parado por mais que isso = BluePlant fora
+      NIVEL_MIN : Real := 0.0;   // Faixa do setpoint de nível (L)
+      NIVEL_MAX : Real := 22.0;
+      PRESSAO_MIN : Real := 0.0;   // Faixa do setpoint de pressão (bar). PSH-103 atua em 3,8 bar
+      PRESSAO_MAX : Real := 3.5;
+      VAZAO_MIN : Real := 0.0;   // Faixa PROVISÓRIA do setpoint de vazão (unidade do VPT10, a conferir: dúvida D4)
+      VAZAO_MAX : Real := 6000.0;
+      TEMP_MIN : Real := 0.0;   // Faixa do setpoint de temperatura (°C). TSH-104 atua em 70 °C
+      TEMP_MAX : Real := 68.0;
+      PCT_MIN : Real := 0.0;   // Faixa dos valores em % (manual da bomba, aquecedor, válvulas, ventilador)
+      PCT_MAX : Real := 100.0;
+   END_VAR
+
+
+BEGIN
+
+	 // ===== 1. Primeiro ciclo depois de ligar o CLP =====
+	 // A área de escrita começa com os setpoints em vigor (o BluePlant não começa com zeros)
+	 // e o BluePlant só é considerado OK depois que a vida dele andar.
+	 IF "FirstScan" THEN
+	     "DB_BluePlant".Escrita.SP_Nivel_L := "DB_IHM".SP.Nivel_L;
+	     "DB_BluePlant".Escrita.SP_Pressao := "DB_IHM".SP.Pressao;
+	     "DB_BluePlant".Escrita.SP_Vazao := "DB_IHM".SP.Vazao;
+	     "DB_BluePlant".Escrita.SP_Temp_C := "DB_IHM".SP.Temp_C;
+	     "DB_BluePlant".Escrita.SP_Bomba_Man := "DB_IHM".SP.Bomba_Man_Pct;
+	     "DB_BluePlant".Escrita.SP_Aquecedor_Man := "DB_IHM".SP.Aquecedor_Man_Pct;
+	     "DB_BluePlant".Escrita.SP_Valvula_Man := "DB_IHM".SP.Valvula_Man_Pct;
+	     "DB_BluePlant".Escrita.SP_Arrefecimento := "DB_IHM".SP.Arrefecimento_Pct;
+	     "DB_BluePlant".Escrita.SP_FV105_Abertura := "DB_IHM".SP.FV105_Abertura_Pct;
+	     "DB_BluePlant".Interno.SP_Nivel_L_Ultimo := "DB_IHM".SP.Nivel_L;
+	     "DB_BluePlant".Interno.SP_Pressao_Ultimo := "DB_IHM".SP.Pressao;
+	     "DB_BluePlant".Interno.SP_Vazao_Ultimo := "DB_IHM".SP.Vazao;
+	     "DB_BluePlant".Interno.SP_Temp_C_Ultimo := "DB_IHM".SP.Temp_C;
+	     "DB_BluePlant".Interno.SP_Bomba_Man_Ultimo := "DB_IHM".SP.Bomba_Man_Pct;
+	     "DB_BluePlant".Interno.SP_Aquecedor_Man_Ultimo := "DB_IHM".SP.Aquecedor_Man_Pct;
+	     "DB_BluePlant".Interno.SP_Valvula_Man_Ultimo := "DB_IHM".SP.Valvula_Man_Pct;
+	     "DB_BluePlant".Interno.SP_Arrefecimento_Ultimo := "DB_IHM".SP.Arrefecimento_Pct;
+	     "DB_BluePlant".Interno.SP_FV105_Abertura_Ultimo := "DB_IHM".SP.FV105_Abertura_Pct;
+	     "DB_BluePlant".Interno.VidaBP_Anterior := "DB_BluePlant".Escrita.VidaBP;
+	     "DB_BluePlant".Interno.Tempo_Sem_Vida_BP_ms := #TEMPO_VIDA_BP_MS;
+	 END_IF;
+
+	 // ===== 2. Cabeçalho e vida do CLP =====
+	 "DB_BluePlant".Leitura.Assinatura := #ASSINATURA;
+	 "DB_BluePlant".Leitura.Versao := #VERSAO_LAYOUT;
+	 // Borda de subida do Clock_10Hz (%M0.0) = passaram 100 ms
+	 #borda100ms := "Clock_10Hz" AND NOT "DB_BluePlant".Interno.Clock_10Hz_Anterior;
+	 "DB_BluePlant".Interno.Clock_10Hz_Anterior := "Clock_10Hz";
+	 // Vida do CLP: +1 a cada 100 ms (depois de 65535 volta a 0)
+	 IF #borda100ms THEN
+	     "DB_BluePlant".Leitura.VidaClp := UINT_TO_WORD(WORD_TO_UINT("DB_BluePlant".Leitura.VidaClp) + 1);
+	 END_IF;
+
+	 // ===== 3. Watchdog: vida do BluePlant =====
+	 // VidaBP mudou: BluePlant vivo, zera o tempo. Parado: conta o tempo a cada 100 ms.
+	 IF "DB_BluePlant".Escrita.VidaBP <> "DB_BluePlant".Interno.VidaBP_Anterior THEN
+	     "DB_BluePlant".Interno.VidaBP_Anterior := "DB_BluePlant".Escrita.VidaBP;
+	     "DB_BluePlant".Interno.Tempo_Sem_Vida_BP_ms := 0;
+	 ELSIF #borda100ms AND "DB_BluePlant".Interno.Tempo_Sem_Vida_BP_ms < #TEMPO_VIDA_BP_MS THEN
+	     "DB_BluePlant".Interno.Tempo_Sem_Vida_BP_ms := "DB_BluePlant".Interno.Tempo_Sem_Vida_BP_ms + 100;
+	 END_IF;
+	 #bpOK := "DB_BluePlant".Interno.Tempo_Sem_Vida_BP_ms < #TEMPO_VIDA_BP_MS;
+
+	 // O BluePlant só comanda com vida e sem "Somente local" ligado na IHM
+	 #bpPodeComandar := #bpOK AND NOT "DB_IHM".Cmd.Somente_Local;
+
+	 // ===== 4. Comandos do BluePlant (pulsos) =====
+	 // Chegou algum pulso?
+	 #pulsoRecebido := "DB_BluePlant".Escrita.Liga_Bomba_FY102 OR "DB_BluePlant".Escrita.Desliga_Bomba_FY102
+	                   OR "DB_BluePlant".Escrita.Liga_Arrefecimento OR "DB_BluePlant".Escrita.Desliga_Arrefecimento
+	                   OR "DB_BluePlant".Escrita.Liga_Aquecedor OR "DB_BluePlant".Escrita.Desliga_Aquecedor
+	                   OR "DB_BluePlant".Escrita.Abre_Dreno_VY01 OR "DB_BluePlant".Escrita.Fecha_Dreno_VY01
+	                   OR "DB_BluePlant".Escrita.Liga_Valvula_FV102_Man OR "DB_BluePlant".Escrita.Desliga_Valvula_FV102_Man
+	                   OR "DB_BluePlant".Escrita.Reset_Falhas
+	                   OR "DB_BluePlant".Escrita.Liga_PID_Nivel OR "DB_BluePlant".Escrita.Desliga_PID_Nivel
+	                   OR "DB_BluePlant".Escrita.Liga_PID_Pressao OR "DB_BluePlant".Escrita.Desliga_PID_Pressao
+	                   OR "DB_BluePlant".Escrita.Liga_PID_Vazao OR "DB_BluePlant".Escrita.Desliga_PID_Vazao
+	                   OR "DB_BluePlant".Escrita.Liga_PID_Temp OR "DB_BluePlant".Escrita.Desliga_PID_Temp
+	                   OR "DB_BluePlant".Escrita.Liga_PID_Valvula OR "DB_BluePlant".Escrita.Desliga_PID_Valvula
+	                   OR "DB_BluePlant".Escrita.Modo_Automatico OR "DB_BluePlant".Escrita.Modo_Manual
+	                   OR "DB_BluePlant".Escrita.Iniciar_Retomar OR "DB_BluePlant".Escrita.Parar_Apos_Batelada
+	                   OR "DB_BluePlant".Escrita.Abortar_OP OR "DB_BluePlant".Escrita.Confirma_Devolver;
+
+	 IF #pulsoRecebido THEN
+	     IF #bpPodeComandar THEN
+	         // 4.1 Executa: Liga primeiro, Desliga depois (com os dois juntos vale o Desliga)
+	         // Bomba B1 (FY102) em manual
+	         IF "DB_BluePlant".Escrita.Liga_Bomba_FY102 THEN
+	             "DB_IHM".Cmd.Liga_Bomba_FY102 := TRUE;
+	         END_IF;
+	         IF "DB_BluePlant".Escrita.Desliga_Bomba_FY102 THEN
+	             "DB_IHM".Cmd.Liga_Bomba_FY102 := FALSE;
+	         END_IF;
+	         // Arrefecimento (ventilador M1 / FY105 + FV105)
+	         IF "DB_BluePlant".Escrita.Liga_Arrefecimento THEN
+	             "DB_IHM".Cmd.Liga_Arrefecimento := TRUE;
+	         END_IF;
+	         IF "DB_BluePlant".Escrita.Desliga_Arrefecimento THEN
+	             "DB_IHM".Cmd.Liga_Arrefecimento := FALSE;
+	         END_IF;
+	         // Aquecedor TZ104 em manual
+	         IF "DB_BluePlant".Escrita.Liga_Aquecedor THEN
+	             "DB_IHM".Cmd.Liga_Aquecedor := TRUE;
+	         END_IF;
+	         IF "DB_BluePlant".Escrita.Desliga_Aquecedor THEN
+	             "DB_IHM".Cmd.Liga_Aquecedor := FALSE;
+	         END_IF;
+	         // Dreno VY01
+	         IF "DB_BluePlant".Escrita.Abre_Dreno_VY01 THEN
+	             "DB_IHM".Cmd.Abre_Dreno_VY01 := TRUE;
+	         END_IF;
+	         IF "DB_BluePlant".Escrita.Fecha_Dreno_VY01 THEN
+	             "DB_IHM".Cmd.Abre_Dreno_VY01 := FALSE;
+	         END_IF;
+	         // Válvula FV102 em manual
+	         IF "DB_BluePlant".Escrita.Liga_Valvula_FV102_Man THEN
+	             "DB_IHM".Cmd.Valvula_FV102_Man := TRUE;
+	         END_IF;
+	         IF "DB_BluePlant".Escrita.Desliga_Valvula_FV102_Man THEN
+	             "DB_IHM".Cmd.Valvula_FV102_Man := FALSE;
+	         END_IF;
+	         // Reset das falhas dos inversores (o FC10 zera depois de usar)
+	         IF "DB_BluePlant".Escrita.Reset_Falhas THEN
+	             "DB_IHM".Cmd.Reset_Falhas := TRUE;
+	         END_IF;
+	         // Malhas PID
+	         IF "DB_BluePlant".Escrita.Liga_PID_Nivel THEN
+	             "DB_IHM".Cmd.PID_Nivel := TRUE;
+	         END_IF;
+	         IF "DB_BluePlant".Escrita.Desliga_PID_Nivel THEN
+	             "DB_IHM".Cmd.PID_Nivel := FALSE;
+	         END_IF;
+	         IF "DB_BluePlant".Escrita.Liga_PID_Pressao THEN
+	             "DB_IHM".Cmd.PID_Pressao := TRUE;
+	         END_IF;
+	         IF "DB_BluePlant".Escrita.Desliga_PID_Pressao THEN
+	             "DB_IHM".Cmd.PID_Pressao := FALSE;
+	         END_IF;
+	         IF "DB_BluePlant".Escrita.Liga_PID_Vazao THEN
+	             "DB_IHM".Cmd.PID_Vazao := TRUE;
+	         END_IF;
+	         IF "DB_BluePlant".Escrita.Desliga_PID_Vazao THEN
+	             "DB_IHM".Cmd.PID_Vazao := FALSE;
+	         END_IF;
+	         IF "DB_BluePlant".Escrita.Liga_PID_Temp THEN
+	             "DB_IHM".Cmd.PID_Temp := TRUE;
+	         END_IF;
+	         IF "DB_BluePlant".Escrita.Desliga_PID_Temp THEN
+	             "DB_IHM".Cmd.PID_Temp := FALSE;
+	         END_IF;
+	         IF "DB_BluePlant".Escrita.Liga_PID_Valvula THEN
+	             "DB_IHM".Cmd.PID_Valvula := TRUE;
+	         END_IF;
+	         IF "DB_BluePlant".Escrita.Desliga_PID_Valvula THEN
+	             "DB_IHM".Cmd.PID_Valvula := FALSE;
+	         END_IF;
+	         // Modo automático, iniciar/retomar, parar após a batelada, abortar e confirmar devolução:
+	         // preenchido quando a sequência da OP for implementada (DB_OP). Por enquanto o pulso só é descartado.
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := FALSE;
+	     ELSIF #bpOK THEN
+	         // BluePlant vivo, mas a IHM está em "Somente local": comando ignorado
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := TRUE;
+	     END_IF;
+	     // Sem vida do BluePlant os pulsos são só descartados (nada é desligado).
+
+	     // 4.2 Volta todos os pulsos a 0: comando tratado
+	     "DB_BluePlant".Escrita.Liga_Bomba_FY102 := FALSE;
+	     "DB_BluePlant".Escrita.Desliga_Bomba_FY102 := FALSE;
+	     "DB_BluePlant".Escrita.Liga_Arrefecimento := FALSE;
+	     "DB_BluePlant".Escrita.Desliga_Arrefecimento := FALSE;
+	     "DB_BluePlant".Escrita.Liga_Aquecedor := FALSE;
+	     "DB_BluePlant".Escrita.Desliga_Aquecedor := FALSE;
+	     "DB_BluePlant".Escrita.Abre_Dreno_VY01 := FALSE;
+	     "DB_BluePlant".Escrita.Fecha_Dreno_VY01 := FALSE;
+	     "DB_BluePlant".Escrita.Liga_Valvula_FV102_Man := FALSE;
+	     "DB_BluePlant".Escrita.Desliga_Valvula_FV102_Man := FALSE;
+	     "DB_BluePlant".Escrita.Reset_Falhas := FALSE;
+	     "DB_BluePlant".Escrita.Liga_PID_Nivel := FALSE;
+	     "DB_BluePlant".Escrita.Desliga_PID_Nivel := FALSE;
+	     "DB_BluePlant".Escrita.Liga_PID_Pressao := FALSE;
+	     "DB_BluePlant".Escrita.Desliga_PID_Pressao := FALSE;
+	     "DB_BluePlant".Escrita.Liga_PID_Vazao := FALSE;
+	     "DB_BluePlant".Escrita.Desliga_PID_Vazao := FALSE;
+	     "DB_BluePlant".Escrita.Liga_PID_Temp := FALSE;
+	     "DB_BluePlant".Escrita.Desliga_PID_Temp := FALSE;
+	     "DB_BluePlant".Escrita.Liga_PID_Valvula := FALSE;
+	     "DB_BluePlant".Escrita.Desliga_PID_Valvula := FALSE;
+	     "DB_BluePlant".Escrita.Modo_Automatico := FALSE;
+	     "DB_BluePlant".Escrita.Modo_Manual := FALSE;
+	     "DB_BluePlant".Escrita.Iniciar_Retomar := FALSE;
+	     "DB_BluePlant".Escrita.Parar_Apos_Batelada := FALSE;
+	     "DB_BluePlant".Escrita.Abortar_OP := FALSE;
+	     "DB_BluePlant".Escrita.Confirma_Devolver := FALSE;
+	 END_IF;
+
+	 // ===== 5. Setpoints do BluePlant =====
+	 // Para cada setpoint: mudou em relação ao que o CLP deixou lá no ciclo anterior? Então o BluePlant escreveu.
+	 // Valor novo: confere quem pode comandar e a faixa (NaN também conta como fora: NOT (x >= min AND x <= max)).
+	 // No fim, a área de escrita recebe sempre o valor em vigor de DB_IHM.SP (aceito, ou mudado na IHM).
+
+	 // 5.1 Nível (L)
+	 #spNovo := "DB_BluePlant".Escrita.SP_Nivel_L;
+	 #spMudou := #spNovo <> "DB_BluePlant".Interno.SP_Nivel_L_Ultimo;
+	 IF #spMudou THEN
+	     IF NOT #bpPodeComandar THEN
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := #bpOK;
+	     ELSIF NOT (#spNovo >= #NIVEL_MIN AND #spNovo <= #NIVEL_MAX) THEN
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := TRUE;
+	     ELSE
+	         "DB_IHM".SP.Nivel_L := #spNovo;
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := FALSE;
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := FALSE;
+	     END_IF;
+	 END_IF;
+	 "DB_BluePlant".Escrita.SP_Nivel_L := "DB_IHM".SP.Nivel_L;
+	 "DB_BluePlant".Interno.SP_Nivel_L_Ultimo := "DB_IHM".SP.Nivel_L;
+
+	 // 5.2 Pressão (bar)
+	 #spNovo := "DB_BluePlant".Escrita.SP_Pressao;
+	 #spMudou := #spNovo <> "DB_BluePlant".Interno.SP_Pressao_Ultimo;
+	 IF #spMudou THEN
+	     IF NOT #bpPodeComandar THEN
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := #bpOK;
+	     ELSIF NOT (#spNovo >= #PRESSAO_MIN AND #spNovo <= #PRESSAO_MAX) THEN
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := TRUE;
+	     ELSE
+	         "DB_IHM".SP.Pressao := #spNovo;
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := FALSE;
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := FALSE;
+	     END_IF;
+	 END_IF;
+	 "DB_BluePlant".Escrita.SP_Pressao := "DB_IHM".SP.Pressao;
+	 "DB_BluePlant".Interno.SP_Pressao_Ultimo := "DB_IHM".SP.Pressao;
+
+	 // 5.3 Vazão (unidade do VPT10)
+	 #spNovo := "DB_BluePlant".Escrita.SP_Vazao;
+	 #spMudou := #spNovo <> "DB_BluePlant".Interno.SP_Vazao_Ultimo;
+	 IF #spMudou THEN
+	     IF NOT #bpPodeComandar THEN
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := #bpOK;
+	     ELSIF NOT (#spNovo >= #VAZAO_MIN AND #spNovo <= #VAZAO_MAX) THEN
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := TRUE;
+	     ELSE
+	         "DB_IHM".SP.Vazao := #spNovo;
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := FALSE;
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := FALSE;
+	     END_IF;
+	 END_IF;
+	 "DB_BluePlant".Escrita.SP_Vazao := "DB_IHM".SP.Vazao;
+	 "DB_BluePlant".Interno.SP_Vazao_Ultimo := "DB_IHM".SP.Vazao;
+
+	 // 5.4 Temperatura (°C)
+	 #spNovo := "DB_BluePlant".Escrita.SP_Temp_C;
+	 #spMudou := #spNovo <> "DB_BluePlant".Interno.SP_Temp_C_Ultimo;
+	 IF #spMudou THEN
+	     IF NOT #bpPodeComandar THEN
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := #bpOK;
+	     ELSIF NOT (#spNovo >= #TEMP_MIN AND #spNovo <= #TEMP_MAX) THEN
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := TRUE;
+	     ELSE
+	         "DB_IHM".SP.Temp_C := #spNovo;
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := FALSE;
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := FALSE;
+	     END_IF;
+	 END_IF;
+	 "DB_BluePlant".Escrita.SP_Temp_C := "DB_IHM".SP.Temp_C;
+	 "DB_BluePlant".Interno.SP_Temp_C_Ultimo := "DB_IHM".SP.Temp_C;
+
+	 // 5.5 Velocidade da bomba em manual (%)
+	 #spNovo := "DB_BluePlant".Escrita.SP_Bomba_Man;
+	 #spMudou := #spNovo <> "DB_BluePlant".Interno.SP_Bomba_Man_Ultimo;
+	 IF #spMudou THEN
+	     IF NOT #bpPodeComandar THEN
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := #bpOK;
+	     ELSIF NOT (#spNovo >= #PCT_MIN AND #spNovo <= #PCT_MAX) THEN
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := TRUE;
+	     ELSE
+	         "DB_IHM".SP.Bomba_Man_Pct := #spNovo;
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := FALSE;
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := FALSE;
+	     END_IF;
+	 END_IF;
+	 "DB_BluePlant".Escrita.SP_Bomba_Man := "DB_IHM".SP.Bomba_Man_Pct;
+	 "DB_BluePlant".Interno.SP_Bomba_Man_Ultimo := "DB_IHM".SP.Bomba_Man_Pct;
+
+	 // 5.6 Potência do aquecedor em manual (%)
+	 #spNovo := "DB_BluePlant".Escrita.SP_Aquecedor_Man;
+	 #spMudou := #spNovo <> "DB_BluePlant".Interno.SP_Aquecedor_Man_Ultimo;
+	 IF #spMudou THEN
+	     IF NOT #bpPodeComandar THEN
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := #bpOK;
+	     ELSIF NOT (#spNovo >= #PCT_MIN AND #spNovo <= #PCT_MAX) THEN
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := TRUE;
+	     ELSE
+	         "DB_IHM".SP.Aquecedor_Man_Pct := #spNovo;
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := FALSE;
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := FALSE;
+	     END_IF;
+	 END_IF;
+	 "DB_BluePlant".Escrita.SP_Aquecedor_Man := "DB_IHM".SP.Aquecedor_Man_Pct;
+	 "DB_BluePlant".Interno.SP_Aquecedor_Man_Ultimo := "DB_IHM".SP.Aquecedor_Man_Pct;
+
+	 // 5.7 Abertura da válvula FV102 em manual (%)
+	 #spNovo := "DB_BluePlant".Escrita.SP_Valvula_Man;
+	 #spMudou := #spNovo <> "DB_BluePlant".Interno.SP_Valvula_Man_Ultimo;
+	 IF #spMudou THEN
+	     IF NOT #bpPodeComandar THEN
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := #bpOK;
+	     ELSIF NOT (#spNovo >= #PCT_MIN AND #spNovo <= #PCT_MAX) THEN
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := TRUE;
+	     ELSE
+	         "DB_IHM".SP.Valvula_Man_Pct := #spNovo;
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := FALSE;
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := FALSE;
+	     END_IF;
+	 END_IF;
+	 "DB_BluePlant".Escrita.SP_Valvula_Man := "DB_IHM".SP.Valvula_Man_Pct;
+	 "DB_BluePlant".Interno.SP_Valvula_Man_Ultimo := "DB_IHM".SP.Valvula_Man_Pct;
+
+	 // 5.8 Velocidade do ventilador no arrefecimento (%)
+	 #spNovo := "DB_BluePlant".Escrita.SP_Arrefecimento;
+	 #spMudou := #spNovo <> "DB_BluePlant".Interno.SP_Arrefecimento_Ultimo;
+	 IF #spMudou THEN
+	     IF NOT #bpPodeComandar THEN
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := #bpOK;
+	     ELSIF NOT (#spNovo >= #PCT_MIN AND #spNovo <= #PCT_MAX) THEN
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := TRUE;
+	     ELSE
+	         "DB_IHM".SP.Arrefecimento_Pct := #spNovo;
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := FALSE;
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := FALSE;
+	     END_IF;
+	 END_IF;
+	 "DB_BluePlant".Escrita.SP_Arrefecimento := "DB_IHM".SP.Arrefecimento_Pct;
+	 "DB_BluePlant".Interno.SP_Arrefecimento_Ultimo := "DB_IHM".SP.Arrefecimento_Pct;
+
+	 // 5.9 Abertura da válvula FV105 no arrefecimento (%)
+	 #spNovo := "DB_BluePlant".Escrita.SP_FV105_Abertura;
+	 #spMudou := #spNovo <> "DB_BluePlant".Interno.SP_FV105_Abertura_Ultimo;
+	 IF #spMudou THEN
+	     IF NOT #bpPodeComandar THEN
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := #bpOK;
+	     ELSIF NOT (#spNovo >= #PCT_MIN AND #spNovo <= #PCT_MAX) THEN
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := TRUE;
+	     ELSE
+	         "DB_IHM".SP.FV105_Abertura_Pct := #spNovo;
+	         "DB_BluePlant".Leitura.Retorno_SP_Fora_Da_Faixa := FALSE;
+	         "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Local := FALSE;
+	     END_IF;
+	 END_IF;
+	 "DB_BluePlant".Escrita.SP_FV105_Abertura := "DB_IHM".SP.FV105_Abertura_Pct;
+	 "DB_BluePlant".Interno.SP_FV105_Abertura_Ultimo := "DB_IHM".SP.FV105_Abertura_Pct;
+
+	 // ===== 6. Área de leitura: estados =====
+	 "DB_BluePlant".Leitura.Emergencia_OK := "DB_IHM".Status.Emergencia_OK;
+	 "DB_BluePlant".Leitura.Permissao_Bomba := "DB_IHM".Status.Permissao_Bomba;
+	 "DB_BluePlant".Leitura.Permissao_Aquecedor := "DB_IHM".Status.Permissao_Aquecedor;
+	 "DB_BluePlant".Leitura.Bomba_FY102_Ligada := "DB_IHM".Status.Bomba_FY102_Ligada;
+	 "DB_BluePlant".Leitura.Arrefecimento_Ligado := "DB_IHM".Status.Arrefecimento_Ligado;
+	 "DB_BluePlant".Leitura.Aquecedor_Ligado := "DB_IHM".Status.Aquecedor_Ligado;
+	 "DB_BluePlant".Leitura.Dreno_VY01_Aberto := "DB_IHM".Status.Dreno_VY01_Aberto;
+	 "DB_BluePlant".Leitura.Valvula_FV102_Ativa := "DB_IHM".Status.Valvula_FV102_Ativa;
+	 "DB_BluePlant".Leitura.Modo_Auto_Bomba := "DB_IHM".Status.Modo_Auto_Bomba;
+	 "DB_BluePlant".Leitura.PID_Nivel_Ativo := "DB_IHM".Status.PID_Nivel_Ativo;
+	 "DB_BluePlant".Leitura.PID_Pressao_Ativo := "DB_IHM".Status.PID_Pressao_Ativo;
+	 "DB_BluePlant".Leitura.PID_Vazao_Ativo := "DB_IHM".Status.PID_Vazao_Ativo;
+	 "DB_BluePlant".Leitura.PID_Temp_Ativo := "DB_IHM".Status.PID_Temp_Ativo;
+	 "DB_BluePlant".Leitura.PID_Valvula_Ativo := "DB_IHM".Status.PID_Valvula_Ativo;
+	 // Inversores
+	 "DB_BluePlant".Leitura.FY102_Pronto := "DB_IHM".Status.FY102.Pronto;
+	 "DB_BluePlant".Leitura.FY102_Operando := "DB_IHM".Status.FY102.Operando;
+	 "DB_BluePlant".Leitura.FY102_Falha := "DB_IHM".Status.FY102.Falha;
+	 "DB_BluePlant".Leitura.FY102_Alarme := "DB_IHM".Status.FY102.Alarme;
+	 "DB_BluePlant".Leitura.FY102_Comunicacao_OK := "DB_IHM".Status.FY102.Comunicacao_OK;
+	 "DB_BluePlant".Leitura.FY102_Falha_Contato := "DB_IHM".Status.FY102.Falha_Contato;
+	 "DB_BluePlant".Leitura.FY105_Pronto := "DB_IHM".Status.FY105.Pronto;
+	 "DB_BluePlant".Leitura.FY105_Operando := "DB_IHM".Status.FY105.Operando;
+	 "DB_BluePlant".Leitura.FY105_Falha := "DB_IHM".Status.FY105.Falha;
+	 "DB_BluePlant".Leitura.FY105_Alarme := "DB_IHM".Status.FY105.Alarme;
+	 "DB_BluePlant".Leitura.FY105_Comunicacao_OK := "DB_IHM".Status.FY105.Comunicacao_OK;
+	 "DB_BluePlant".Leitura.FY105_Falha_Contato := "DB_IHM".Status.FY105.Falha_Contato;
+	 // Instrumentos
+	 "DB_BluePlant".Leitura.Inst_OK_Nivel := "DB_IHM".Status.Inst_OK_Nivel;
+	 "DB_BluePlant".Leitura.Inst_OK_Pressao := "DB_IHM".Status.Inst_OK_Pressao;
+	 "DB_BluePlant".Leitura.Inst_OK_Vazao := "DB_IHM".Status.Inst_OK_Vazao;
+	 "DB_BluePlant".Leitura.Inst_OK_Temp := "DB_IHM".Status.Inst_OK_Temp;
+	 "DB_BluePlant".Leitura.Inst_OK_Valvula := "DB_IHM".Status.Inst_OK_Valvula;
+	 "DB_BluePlant".Leitura.LT105_OK := "DB_IHM".IOLink.LT105_OK;
+	 "DB_BluePlant".Leitura.FTIT105_OK := "DB_IHM".IOLink.FTIT105_OK;
+	 "DB_BluePlant".Leitura.PTT105_OK := "DB_IHM".IOLink.PTT105_OK;
+	 "DB_BluePlant".Leitura.TT105_OK := "DB_IHM".IOLink.TT105_OK;
+	 "DB_BluePlant".Leitura.PM5340_Comunicacao_OK := "DB_IHM".Energia.Comunicacao_OK;
+	 // Seletoras esperando rearme e chave LSL101 do TQ-02
+	 "DB_BluePlant".Leitura.Rearme_S1 := "DB_IHM".Status.Rearme_S1_Bomba;
+	 "DB_BluePlant".Leitura.Rearme_S2 := "DB_IHM".Status.Rearme_S2_Aquecedor;
+	 "DB_BluePlant".Leitura.Rearme_S3 := "DB_IHM".Status.Rearme_S3_Dreno;
+	 "DB_BluePlant".Leitura.Rearme_S4 := "DB_IHM".Status.Rearme_S4_Arrefecimento;
+	 "DB_BluePlant".Leitura.LSL101_TQ02 := "ED LSL101";
+	 // Comunicação com o BluePlant e "Somente local"
+	 "DB_BluePlant".Leitura.BP_Comunicacao_OK := #bpOK;
+	 "DB_BluePlant".Leitura.Somente_Local := "DB_IHM".Cmd.Somente_Local;
+	 // Alarmes (mesmas palavras da IHM)
+	 "DB_BluePlant".Leitura.Alarmes_W1 := "DB_IHM".Alarmes_W1;
+	 "DB_BluePlant".Leitura.Alarmes_W2 := "DB_IHM".Alarmes_W2;
+
+	 // ===== 7. Área de leitura: processo, energia e setpoints em uso =====
+	 "DB_BluePlant".Leitura.PV_Nivel_TQ02 := "DB_IHM".Status.PV_Nivel_L;
+	 "DB_BluePlant".Leitura.PV_Pressao_TQ01 := "DB_IHM".Status.PV_Pressao;
+	 "DB_BluePlant".Leitura.PV_Vazao := "DB_IHM".Status.PV_Vazao;
+	 "DB_BluePlant".Leitura.PV_Temp_TQ01 := "DB_IHM".Status.PV_Temp_C;
+	 "DB_BluePlant".Leitura.PV_Pos_Valvula := "DB_IHM".Status.PV_Pos_Valvula_Pct;
+	 "DB_BluePlant".Leitura.MV_Bomba := "DB_IHM".Status.MV_Bomba_Pct;
+	 "DB_BluePlant".Leitura.MV_Aquecedor := "DB_IHM".Status.MV_Aquecedor_Pct;
+	 "DB_BluePlant".Leitura.MV_Valvula := "DB_IHM".Status.MV_Valvula_Pct;
+	 "DB_BluePlant".Leitura.MV_Arrefecimento := "DB_IHM".Status.MV_Arrefecimento_Pct;
+	 "DB_BluePlant".Leitura.FY102_Vel := "DB_IHM".Status.FY102.Vel_Pct;
+	 "DB_BluePlant".Leitura.FY105_Vel := "DB_IHM".Status.FY105.Vel_Pct;
+	 // Instrumentos IO-Link
+	 "DB_BluePlant".Leitura.LT105_Nivel := "DB_IHM".IOLink.LT105_Nivel_mm;
+	 "DB_BluePlant".Leitura.FTIT105_Vazao := "DB_IHM".IOLink.FTIT105_Vazao_Lh;
+	 "DB_BluePlant".Leitura.PTT105_Pressao := "DB_IHM".IOLink.PTT105_Pressao_bar;
+	 // Temperaturas pelo sinal físico: canal 2 (TT105b) = água do TQ-02, canal 1 (TT105a) = reservatório.
+	 // No P&ID e no contrato do MES os nomes estão trocados (TE-105a = TQ-02): dúvida D3.
+	 "DB_BluePlant".Leitura.TE_TQ02 := "DB_IHM".IOLink.TT105b_Temp_C;
+	 "DB_BluePlant".Leitura.TE_Reservatorio := "DB_IHM".IOLink.TT105a_Temp_C;
+	 // Medidor de energia PM5340
+	 "DB_BluePlant".Leitura.Energia_V := "DB_IHM".Energia.V;
+	 "DB_BluePlant".Leitura.Energia_A := "DB_IHM".Energia.A;
+	 "DB_BluePlant".Leitura.Energia_kW := "DB_IHM".Energia.kW;
+	 "DB_BluePlant".Leitura.Energia_kVAR := "DB_IHM".Energia.kVAR;
+	 "DB_BluePlant".Leitura.Energia_kVA := "DB_IHM".Energia.kVA;
+	 "DB_BluePlant".Leitura.Energia_FP := "DB_IHM".Energia.FP;
+	 "DB_BluePlant".Leitura.Energia_Hz := "DB_IHM".Energia.Hz;
+	 "DB_BluePlant".Leitura.Energia_kWh := "DB_IHM".Energia.kWh;
+	 // Setpoints que as malhas usam agora (escritos pelo FC6)
+	 "DB_BluePlant".Leitura.SP_Ativo_Nivel := "SP_Nivel";
+	 "DB_BluePlant".Leitura.SP_Ativo_Pressao := "SP_Pressao";
+	 "DB_BluePlant".Leitura.SP_Ativo_Vazao := "SP_Vazao";
+	 "DB_BluePlant".Leitura.SP_Ativo_Temp := "SP_Temp";
+
+	 // ===== 8. Área de leitura: produção (OP) e MES =====
+	 // Alarme e estado: os mesmos publicados no DB MES pelo FC11 (valores do ciclo anterior).
+	 "DB_BluePlant".Leitura.Alarme_MES := "MES".Alarme;
+	 "DB_BluePlant".Leitura.OP_Estado := "MES".Estado;
+	 // O resto é preenchido quando a sequência da OP (FB3 / DB_OP) for implementada. Por enquanto fica em 0.
+	 "DB_BluePlant".Leitura.Modo_Automatico := FALSE;
+	 "DB_BluePlant".Leitura.Producao_Habilitada := FALSE;
+	 "DB_BluePlant".Leitura.Pedido_Disponivel := FALSE;
+	 "DB_BluePlant".Leitura.MES_Comunicacao_OK := FALSE;
+	 "DB_BluePlant".Leitura.Aguarda_Confirmacao_Devolver := FALSE;
+	 "DB_BluePlant".Leitura.OP_Pausada := FALSE;
+	 "DB_BluePlant".Leitura.Retorno_Cmd_Recusado_Auto := FALSE;
+	 "DB_BluePlant".Leitura.OP_Numero := 0;
+	 "DB_BluePlant".Leitura.OP_Etapa := 0;
+	 "DB_BluePlant".Leitura.OP_Rodada := 0;
+	 "DB_BluePlant".Leitura.OP_Rodadas := 0;
+	 "DB_BluePlant".Leitura.OP_SpVolume := 0.0;
+	 "DB_BluePlant".Leitura.OP_SpTemperatura := 0.0;
+	 "DB_BluePlant".Leitura.OP_SpVazao := 0.0;
+	 "DB_BluePlant".Leitura.OP_SpPressao := 0.0;
+	 "DB_BluePlant".Leitura.OP_Tempo_Etapa := 0;
+	 "DB_BluePlant".Leitura.OP_Tempo_Total := 0;
+	 "DB_BluePlant".Leitura.Ultima_OP := 0;
+	 "DB_BluePlant".Leitura.Ultima_ResultadoOp := 0;
+	 "DB_BluePlant".Leitura.Ultimo_Resultado_Pedido := 0;
+	 "DB_BluePlant".Leitura.Pedido_Disponivel_Op := 0;
+	 "DB_BluePlant".Leitura.Motivo_Parada := 0;
+
+END_FUNCTION
+

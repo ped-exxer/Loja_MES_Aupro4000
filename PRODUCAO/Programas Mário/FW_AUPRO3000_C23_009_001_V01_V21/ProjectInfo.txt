@@ -1,0 +1,32 @@
+TiaPortal:
+  MinimumRequired:
+  - Version: V21.0
+  - TechnicalVersion: 21.00.00.00
+  LastUsed:
+  - Version: V21 Update 3
+  - TechnicalVersion: 21.00.03.00
+
+UsedProducts:
+- Name: STEP 7 Basic
+  Version: V21
+  TechnicalVersion: 21.00.00.00
+- Name: Totally Integrated Automation Portal
+  Version: V21
+  TechnicalVersion: 21.00.00.00
+- Name: WinCC Basic
+  Version: V21
+  TechnicalVersion: 21.00.00.00
+
+UsedSupportPackages:
+- Name: PID Control
+  Version: V14
+  TechnicalVersion: 14.00.00.00
+- Name: vipi0fb1.gsd
+  Version: 1.0
+  TechnicalVersion: 11.0.0.0.0
+- Name: vipi0fb3.gsd
+  Version: 1.0
+  TechnicalVersion: 11.0.0.0.0
+- Name: vipi10f6.gsd
+  Version: 1.0
+  TechnicalVersion: 11.0.0.0.0

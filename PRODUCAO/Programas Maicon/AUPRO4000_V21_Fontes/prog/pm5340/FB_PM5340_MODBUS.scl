@@ -1,0 +1,303 @@
+// =====================================================================================
+//  Leitura do medidor Schneider PowerLogic PM5340 via Modbus TCP - CLP S7-1200 (FW V4.7)
+//  Fonte para importar no TIA Portal V21 (Fontes externas > Gerar blocos a partir da fonte).
+//
+//  Blocos desta fonte (a ordem importa: as FCs vêm antes do FB que as usa):
+//    1) FC_PM5340_Palavras_Real  - junta 2 registradores (palavra alta primeiro) em REAL
+//    2) FC_PM5340_Decodifica_FP  - decodifica o fator de potência no formato "4Q FP PF"
+//    3) FB_PM5340_MODBUS         - máquina de estados que lê o medidor com MB_CLIENT
+//
+//  Mapa de registradores: "PM51xx_PM53xx_PMC Register List_v2011_v2021_R01.xls"
+//  (Schneider, FAQ FA234017 - https://www.se.com/us/en/faqs/FA234017/).
+//  Ver PM5340_LEIA-ME.md para a tabela completa e os passos de teste.
+// =====================================================================================
+
+
+FUNCTION "FC_PM5340_Palavras_Real" : Void
+TITLE = 'Duas palavras Modbus -> REAL (IEEE 754)'
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Bancada
+FAMILY : PM5340
+VERSION : 0.1
+// O PM5340 envia cada FLOAT32 em 2 registradores: primeiro a palavra ALTA, depois a BAIXA
+// (ordem "big-endian", a mesma do S7). O valor "não disponível" do medidor é 16#FFC0_0000 (NaN).
+// Qualquer NaN/infinito vira 0.0 e Valido = FALSE, para não propagar NaN nas contas do CLP.
+   VAR_INPUT
+      Alta : Word;     // registrador N   (palavra mais significativa)
+      Baixa : Word;    // registrador N+1 (palavra menos significativa)
+   END_VAR
+
+   VAR_OUTPUT
+      Valor : Real;    // valor convertido
+      Valido : Bool;   // FALSE = medidor informou "não disponível" (N/A)
+   END_VAR
+
+   VAR_TEMP
+      Bruto : DWord;   // as 2 palavras juntas, como 32 bits
+   END_VAR
+
+
+BEGIN
+	// Junta as palavras: alta nos bits 31..16, baixa nos bits 15..0
+	#Bruto := SHL(IN := WORD_TO_DWORD(#Alta), N := 16) OR WORD_TO_DWORD(#Baixa);
+
+	// Expoente com todos os bits em 1 = NaN ou infinito (inclui o N/A 16#FFC0_0000)
+	IF (#Bruto AND 16#7F80_0000) = 16#7F80_0000 THEN
+	    #Valor := 0.0;
+	    #Valido := FALSE;
+	ELSE
+	    // No S7-1200/1500, DWORD_TO_REAL copia o padrão de bits sem alterar (não é conversão numérica)
+	    #Valor := DWORD_TO_REAL(#Bruto);
+	    #Valido := TRUE;
+	END_IF;
+END_FUNCTION
+
+
+FUNCTION "FC_PM5340_Decodifica_FP" : Void
+TITLE = 'Decodifica o fator de potência 4Q FP PF do PM5300'
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Bancada
+FAMILY : PM5340
+VERSION : 0.1
+// No PM5300 o fator de potência vem codificado (tipo "4Q FP PF", faixa -2..+2):
+//   Q1:  0 < x <  1  -> indutivo (atrasado),  FP = x
+//   Q4:  1 < x <  2  -> capacitivo (adiantado), FP = 2 - x
+//   Q3: -1 < x <  0  -> indutivo,  FP = x            (sinal negativo = potência ativa invertida)
+//   Q2: -2 < x < -1  -> capacitivo, FP = -2 - x
+//   |x| = 1          -> fator unitário, FP = x
+// Fonte: aba "Data Types" da lista de registradores Schneider (FA234017).
+   VAR_INPUT
+      Registro : Real;   // valor lido do registrador (já convertido para REAL)
+   END_VAR
+
+   VAR_OUTPUT
+      FP : Real;          // fator de potência real, de -1 a +1
+      Capacitivo : Bool;  // TRUE = carga capacitiva (FP adiantado)
+   END_VAR
+
+
+BEGIN
+	IF #Registro > 1.0 THEN
+	    #FP := 2.0 - #Registro;        // quadrante 4
+	    #Capacitivo := TRUE;
+	ELSIF #Registro < -1.0 THEN
+	    #FP := -2.0 - #Registro;       // quadrante 2
+	    #Capacitivo := TRUE;
+	ELSE
+	    #FP := #Registro;              // quadrantes 1 e 3, ou unitário
+	    #Capacitivo := FALSE;
+	END_IF;
+END_FUNCTION
+
+
+FUNCTION_BLOCK "FB_PM5340_MODBUS"
+TITLE = 'Leitura do PM5340 via Modbus TCP (MB_CLIENT)'
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Bancada
+FAMILY : PM5340
+VERSION : 0.1
+// Lê o medidor em 3 pedidos Modbus (função 03, holding registers), um de cada vez:
+//   Passo 10: registradores 3000..3093 (94 regs) - correntes, tensões, potências, FP
+//   Passo 20: registradores 3110..3111 (2 regs)  - frequência
+//   Passo 30: registradores 2700..2701 (2 regs)  - energia ativa entregue (kWh, FLOAT32)
+// Entre um ciclo de leitura e o próximo espera Periodo_ms (passo 0).
+//
+// Endereçamento (MB_MODE = 0): MB_DATA_ADDR = 40000 + número do registrador Schneider.
+//   A lista Schneider numera os registradores a partir de 1; o endereço Modbus que vai no
+//   telegrama é N - 1. No MB_CLIENT, 40001 corresponde ao endereço 0, logo
+//   40000 + 3000 = 43000 -> endereço 2999 no telegrama -> registrador Schneider 3000.
+//   (Equivalente: MB_MODE = 103 com MB_DATA_ADDR = 2999.)
+   VAR_INPUT
+      Habilita : Bool := TRUE;              // TRUE = lê o medidor; FALSE = fecha a conexão
+      Periodo_ms : DInt := 1000;            // intervalo entre ciclos de leitura, em ms
+      Interface_HW : HW_ANY := 64;          // ID de hardware da porta PROFINET da CPU ("Local~PROFINET_interface_1"; conferir em Constantes do sistema)
+      ID_Conexao : CONN_OUC := 1;           // ID da conexão TCP; único na CPU (não repetir em outro MB_CLIENT/TSEND_C)
+      IP_Medidor : Array[1..4] of Byte := [16#0A, 16#00, 16#64, 16#16];   // 10.0.100.22
+      Porta : UInt := 502;                  // porta Modbus TCP do medidor
+   END_VAR
+
+   VAR_OUTPUT
+      I1_A : Real;              // corrente fase A (reg. 3000) [A]
+      I_Med_A : Real;           // corrente média (reg. 3010) [A]
+      V_AN_V : Real;            // tensão fase A-neutro (reg. 3028) [V]
+      V_LN_Med_V : Real;        // tensão fase-neutro média (reg. 3036) [V]
+      V_LL_Med_V : Real;        // tensão fase-fase média (reg. 3026) [V] (0 em ligação monofásica F-N)
+      P_kW : Real;              // potência ativa total (reg. 3060) [kW]
+      Q_kVAR : Real;            // potência reativa total (reg. 3068) [kVAR]
+      S_kVA : Real;             // potência aparente total (reg. 3076) [kVA]
+      FP : Real;                // fator de potência total já decodificado (reg. 3084), -1..+1
+      FP_Capacitivo : Bool;     // TRUE = FP adiantado (carga capacitiva)
+      Freq_Hz : Real;           // frequência (reg. 3110) [Hz]
+      Energia_kWh : Real;       // energia ativa entregue (reg. 2700) [kWh]
+      Comunicacao_OK : Bool;    // TRUE = último ciclo de leitura completo sem erro
+      Erro : Bool;              // TRUE = último ciclo terminou com erro (os valores ficam com a última leitura boa)
+      Status : Word;            // STATUS do MB_CLIENT no último erro (16#0000 = OK; 16#FFFF = tempo esgotado no FB)
+   END_VAR
+
+   VAR
+      ClienteModbus : MB_CLIENT;            // instância múltipla do MB_CLIENT
+      Conexao : TCON_IP_v4;                 // parâmetros da conexão TCP (usado em CONNECT)
+      Buffer : Array[0..99] of Word;        // área de recepção (MB_DATA_PTR)
+      TempoCiclo : TON_TIME;                // espera entre ciclos de leitura
+      Watchdog : TON_TIME;                  // limite de tempo de cada passo
+      Passo : Int;                          // passo atual da máquina de estados
+      PassoAnterior : Int;                  // para reiniciar o watchdog quando o passo muda
+      Req : Bool;                           // REQ do MB_CLIENT
+      Desconectar : Bool;                   // DISCONNECT do MB_CLIENT
+      Endereco : UDInt;                     // MB_DATA_ADDR do pedido atual
+      Quantidade : UInt;                    // MB_DATA_LEN do pedido atual
+   END_VAR
+
+   VAR_TEMP
+      RegistroFP : Real;                    // FP ainda codificado (4Q FP PF)
+      Ok : Bool;                            // retorno "Valido" da conversão (não usado nas saídas)
+   END_VAR
+
+   VAR CONSTANT
+      // Passos da máquina de estados (nos CASE usam-se os números 0/10/20/30, iguais a estes)
+      PASSO_ESPERA : Int := 0;
+      PASSO_MEDIDAS : Int := 10;
+      PASSO_FREQUENCIA : Int := 20;
+      PASSO_ENERGIA : Int := 30;
+      // Endereços (MB_MODE 0: 40000 + registrador Schneider) e quantidades
+      ADDR_MEDIDAS : UDInt := 43000;        // reg. 3000
+      LEN_MEDIDAS : UInt := 94;             // 3000..3093
+      ADDR_FREQUENCIA : UDInt := 43110;     // reg. 3110
+      LEN_FREQUENCIA : UInt := 2;           // 3110..3111
+      ADDR_ENERGIA : UDInt := 42700;        // reg. 2700
+      LEN_ENERGIA : UInt := 2;              // 2700..2701
+      TEMPO_LIMITE : Time := T#10S;         // se um passo demorar mais que isto, gera erro
+      STATUS_TEMPO_ESGOTADO : Word := 16#FFFF;
+   END_VAR
+
+
+BEGIN
+	// ---------------------------------------------------------------------------------
+	// 1) Parâmetros fixos da conexão e do MB_CLIENT
+	//    (só são alterados com o bloco parado, para não mexer numa conexão em uso)
+	// ---------------------------------------------------------------------------------
+	IF #Passo = #PASSO_ESPERA AND NOT #ClienteModbus.BUSY THEN
+	    #Conexao.InterfaceId := #Interface_HW;
+	    #Conexao.ID := #ID_Conexao;
+	    #Conexao.ConnectionType := 16#0B;       // 16#0B = TCP
+	    #Conexao.ActiveEstablished := TRUE;     // o CLP é quem abre a conexão (cliente)
+	    #Conexao.RemoteAddress.ADDR := #IP_Medidor;
+	    #Conexao.RemotePort := #Porta;
+	    #Conexao.LocalPort := 0;                // porta local livre, escolhida pela CPU
+
+	    // Unit ID 255: endereço fixo do PM5340 ligado direto na Ethernet (não muda)
+	    #ClienteModbus.MB_UNIT_ID := 16#FF;
+	    // Tempo de espera da resposta, em segundos (padrão do MB_CLIENT = 2.0)
+	    #ClienteModbus.RCV_TIMEOUT := 2.0;
+	END_IF;
+
+	// ---------------------------------------------------------------------------------
+	// 2) Habilitação e temporizadores
+	// ---------------------------------------------------------------------------------
+	IF NOT #Habilita THEN
+	    #Passo := #PASSO_ESPERA;
+	    #Comunicacao_OK := FALSE;
+	END_IF;
+	#Desconectar := NOT #Habilita;
+
+	// Espera entre ciclos: conta só no passo 0
+	#TempoCiclo(IN := #Habilita AND (#Passo = #PASSO_ESPERA),
+	            PT := DINT_TO_TIME(#Periodo_ms));
+
+	// Watchdog: reinicia sempre que o passo muda (IN fica FALSE por um ciclo)
+	#Watchdog(IN := (#Passo <> #PASSO_ESPERA) AND (#Passo = #PassoAnterior),
+	          PT := #TEMPO_LIMITE);
+	#PassoAnterior := #Passo;
+
+	// ---------------------------------------------------------------------------------
+	// 3) Monta o pedido do passo atual
+	// ---------------------------------------------------------------------------------
+	CASE #Passo OF
+	    10: // PASSO_MEDIDAS
+	        #Endereco := #ADDR_MEDIDAS;
+	        #Quantidade := #LEN_MEDIDAS;
+	        #Req := TRUE;
+	    20: // PASSO_FREQUENCIA
+	        #Endereco := #ADDR_FREQUENCIA;
+	        #Quantidade := #LEN_FREQUENCIA;
+	        #Req := TRUE;
+	    30: // PASSO_ENERGIA
+	        #Endereco := #ADDR_ENERGIA;
+	        #Quantidade := #LEN_ENERGIA;
+	        #Req := TRUE;
+	    ELSE
+	        #Req := FALSE;
+	END_CASE;
+
+	// ---------------------------------------------------------------------------------
+	// 4) Chamada do MB_CLIENT - deve ser chamado em TODO ciclo, sem condição
+	// ---------------------------------------------------------------------------------
+	#ClienteModbus(REQ := #Req,
+	               DISCONNECT := #Desconectar,
+	               MB_MODE := 0,                  // 0 = leitura (função 03 para endereços 4xxxx)
+	               MB_DATA_ADDR := #Endereco,
+	               MB_DATA_LEN := #Quantidade,
+	               MB_DATA_PTR := #Buffer,
+	               CONNECT := #Conexao);
+
+	// ---------------------------------------------------------------------------------
+	// 5) Trata a resposta e avança a máquina de estados
+	// ---------------------------------------------------------------------------------
+	IF #Passo <> #PASSO_ESPERA AND #ClienteModbus.ERROR THEN
+	    // Erro do MB_CLIENT (conexão, tempo de resposta, exceção Modbus...)
+	    #Status := #ClienteModbus.STATUS;
+	    #Erro := TRUE;
+	    #Comunicacao_OK := FALSE;
+	    #Passo := #PASSO_ESPERA;                  // tenta de novo no próximo período
+
+	ELSIF #Passo <> #PASSO_ESPERA AND #Watchdog.Q THEN
+	    // Passo travado (por exemplo, sem resposta e sem erro)
+	    #Status := #STATUS_TEMPO_ESGOTADO;
+	    #Erro := TRUE;
+	    #Comunicacao_OK := FALSE;
+	    #Passo := #PASSO_ESPERA;
+
+	ELSE
+	    CASE #Passo OF
+	        0:  // PASSO_ESPERA
+	            IF #TempoCiclo.Q THEN
+	                #Passo := #PASSO_MEDIDAS;
+	            END_IF;
+
+	        10: // PASSO_MEDIDAS
+	            IF #ClienteModbus.DONE THEN
+	                // Índice no Buffer = registrador Schneider - 3000
+	                "FC_PM5340_Palavras_Real"(Alta := #Buffer[0], Baixa := #Buffer[1], Valor => #I1_A, Valido => #Ok);         // 3000 Current A
+	                "FC_PM5340_Palavras_Real"(Alta := #Buffer[10], Baixa := #Buffer[11], Valor => #I_Med_A, Valido => #Ok);     // 3010 Current Avg
+	                "FC_PM5340_Palavras_Real"(Alta := #Buffer[26], Baixa := #Buffer[27], Valor => #V_LL_Med_V, Valido => #Ok);  // 3026 Voltage L-L Avg
+	                "FC_PM5340_Palavras_Real"(Alta := #Buffer[28], Baixa := #Buffer[29], Valor => #V_AN_V, Valido => #Ok);      // 3028 Voltage A-N
+	                "FC_PM5340_Palavras_Real"(Alta := #Buffer[36], Baixa := #Buffer[37], Valor => #V_LN_Med_V, Valido => #Ok);  // 3036 Voltage L-N Avg
+	                "FC_PM5340_Palavras_Real"(Alta := #Buffer[60], Baixa := #Buffer[61], Valor => #P_kW, Valido => #Ok);        // 3060 Active Power Total
+	                "FC_PM5340_Palavras_Real"(Alta := #Buffer[68], Baixa := #Buffer[69], Valor => #Q_kVAR, Valido => #Ok);      // 3068 Reactive Power Total
+	                "FC_PM5340_Palavras_Real"(Alta := #Buffer[76], Baixa := #Buffer[77], Valor => #S_kVA, Valido => #Ok);       // 3076 Apparent Power Total
+	                "FC_PM5340_Palavras_Real"(Alta := #Buffer[84], Baixa := #Buffer[85], Valor => #RegistroFP, Valido => #Ok);  // 3084 Power Factor Total (codificado)
+	                "FC_PM5340_Decodifica_FP"(Registro := #RegistroFP, FP => #FP, Capacitivo => #FP_Capacitivo);
+	                #Passo := #PASSO_FREQUENCIA;
+	            END_IF;
+
+	        20: // PASSO_FREQUENCIA
+	            IF #ClienteModbus.DONE THEN
+	                "FC_PM5340_Palavras_Real"(Alta := #Buffer[0], Baixa := #Buffer[1], Valor => #Freq_Hz, Valido => #Ok);       // 3110 Frequency
+	                #Passo := #PASSO_ENERGIA;
+	            END_IF;
+
+	        30: // PASSO_ENERGIA
+	            IF #ClienteModbus.DONE THEN
+	                "FC_PM5340_Palavras_Real"(Alta := #Buffer[0], Baixa := #Buffer[1], Valor => #Energia_kWh, Valido => #Ok);   // 2700 Active Energy Delivered
+	                // Ciclo completo sem erro
+	                #Status := 16#0000;
+	                #Erro := FALSE;
+	                #Comunicacao_OK := TRUE;
+	                #Passo := #PASSO_ESPERA;
+	            END_IF;
+
+	        ELSE
+	            #Passo := #PASSO_ESPERA;          // passo desconhecido: volta ao início
+	    END_CASE;
+	END_IF;
+END_FUNCTION_BLOCK

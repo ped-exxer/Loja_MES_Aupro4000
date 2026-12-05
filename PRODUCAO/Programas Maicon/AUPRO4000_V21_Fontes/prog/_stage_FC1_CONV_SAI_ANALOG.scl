@@ -1,0 +1,72 @@
+﻿FUNCTION "FC CONV SAI ANALOG" : Void
+TITLE = Referências de velocidade e saídas analógicas
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.0
+//Calcula as referências em % e escreve as saídas analógicas.
+//  FY102 (bomba B1) e FY105 (ventilador M1): referência em % para o telegrama (SP_FY102_PCT / SP_FY105_PCT), enviada pelo FC INVERSORES.
+//  Aquecedor TY104 (tiristor): %QW64 (AQ0), 0..27648 = 0..100 %.
+//  %QW66 (AQ1, ligada à AI0 do FY102) não é mais usada: a velocidade vai pelo PROFIBUS. Fica em 0.
+//  Válvula de arrefecimento FV105: saída AO1 do conversor IO-Link 4..20 mA (-A2 X0.8).
+   VAR_TEMP
+      pot : Real;   // Potência do aquecedor (%)
+      abertura : Real;   // Abertura da FV105 (%)
+   END_VAR
+
+
+BEGIN
+	REGION 1. Velocidade da bomba B1 (FY102), em %
+	    IF "Hab_PID_Nivel" OR "Hab_PID_Pressao" OR "Hab_PID_Vazao" THEN
+	        "SP_FY102_PCT" := "POT_BOMBA";                        // automático: saída da malha (OB30)
+	    ELSIF "SD FY102" THEN
+	        "SP_FY102_PCT" := "DB_IHM".SP.Bomba_Man_Pct;          // manual ou malha da válvula
+	    ELSE
+	        "SP_FY102_PCT" := 0.0;
+	    END_IF;
+	    "SP_FY102_PCT" := LIMIT(MN := 0.0, IN := "SP_FY102_PCT", MX := 100.0);
+	    "DB_IHM".Status.MV_Bomba_Pct := "SP_FY102_PCT";
+
+	    // AQ1 (%QW66 -> AI0 do FY102): não usada, a velocidade vai pelo telegrama.
+	    "SA FY102" := 0;
+	END_REGION
+
+	REGION 2. Velocidade do ventilador M1 (FY105), em %
+	    IF "SD FY105" THEN
+	        "SP_FY105_PCT" := LIMIT(MN := 0.0, IN := "DB_IHM".SP.Arrefecimento_Pct, MX := 100.0);
+	    ELSE
+	        "SP_FY105_PCT" := 0.0;
+	    END_IF;
+	    "DB_IHM".Status.MV_Arrefecimento_Pct := "SP_FY105_PCT";
+
+	    // AO2 do conversor IO-Link (-> AI0 do FY105) não é usada: a velocidade vai pelo telegrama.
+	    "IOL_AO2_FY105" := 16#0000;
+	END_REGION
+
+	REGION 3. Potência do aquecedor TY104 (%QW64, 0..27648 = 0..100 %)
+	    IF NOT "SD TZ104" THEN
+	        #pot := 0.0;
+	    ELSIF "Hab_PID_Temp" THEN
+	        #pot := "POT_AQUECEDOR";                              // automático: saída da malha (OB30)
+	    ELSE
+	        #pot := "DB_IHM".SP.Aquecedor_Man_Pct;                // manual
+	    END_IF;
+	    #pot := LIMIT(MN := 0.0, IN := #pot, MX := 100.0);
+	    "SA TZ104" := REAL_TO_INT(#pot * 27648.0 / 100.0);
+	    "DB_IHM".Status.MV_Aquecedor_Pct := #pot;
+	END_REGION
+
+	REGION 4. Válvula de arrefecimento FV105 (IO-Link -A2 X0.8, AO1 4..20 mA)
+	    // TODO: a escala bruta depende da IODD do conversor (DB_IHM.Param.FV105_Raw_0 / FV105_Raw_100).
+	    // Com os dois em 0 (valor inicial) a FV105 não recebe comando.
+	    IF "SD FY105" THEN
+	        #abertura := LIMIT(MN := 0.0, IN := "DB_IHM".SP.FV105_Abertura_Pct, MX := 100.0);
+	    ELSE
+	        #abertura := 0.0;
+	    END_IF;
+	    "IOL_AO1_FV105" := INT_TO_WORD("DB_IHM".Param.FV105_Raw_0
+	                       + REAL_TO_INT(#abertura * INT_TO_REAL("DB_IHM".Param.FV105_Raw_100 - "DB_IHM".Param.FV105_Raw_0) / 100.0));
+	END_REGION
+
+END_FUNCTION
+

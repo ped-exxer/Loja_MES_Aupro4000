@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet type='text/xsl' href='ConversionLogFile.xsl'?>
+<LogFile projectName="instumentação 4 a 20_V15_V17" typeText="Type" messageText="Message" timeText="Time">
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Information" Timestamp="5/4/2023 1:22:09 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Upgrade started" />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:14 PM" Debug="false">
+    <Text>Reorganization succeed!</Text>
+  </Details>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Information" Timestamp="5/4/2023 1:22:15 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="CheckRepair lost+found objects" />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:16 PM" Debug="false">
+    <Text>No error is detected.</Text>
+  </Details>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Information" Timestamp="5/4/2023 1:22:16 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="CheckRepair missing bidirectional links" />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:17 PM" Debug="false">
+    <Text>No error is detected.</Text>
+  </Details>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Information" Timestamp="5/4/2023 1:22:19 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="CheckRepair clear segment flags" />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:19 PM" Debug="false">
+    <Text>No error is detected.</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:51 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_CompactConfig[UDT1134]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:51 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_Scaling[UDT1135]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:51 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_CycleTime[UDT1137]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:51 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_CompactControlParams[UDT1138]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:51 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_CompactSelfTune[UDT1139]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:52 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_GradientEstimation[UDT1508]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:52 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_GradientParams[UDT1511]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:52 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_StandardDeviation[UDT1509]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:52 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_Compact_SUT[UDT1142]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:52 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_Compact_TIR[UDT1143]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:52 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_CompactControl[UDT1144]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:52 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_CompactRetain[UDT1145]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:52 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_TempBasicOutputData[UDT1521]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:52 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_TempPwmData[UDT1520]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:52 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_TempConfig[UDT1528]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:52 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_TempOutput[UDT1529]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:53 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_TempSpecConfigData[UDT1522]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:53 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_TempCascade[UDT1532]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:53 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_TempControlParamsHeatCool[UDT1524]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:53 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_TempControlParams[UDT1523]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:53 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_TempSelfTune[UDT1533]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:53 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_Temp_SUT[UDT1538]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:53 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_Temp_TIR[UDT1539]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:53 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_TempControl[UDT1540]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:53 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_TempRetain[UDT1541]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:54 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_TEMPERATURA[DB6]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:54 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_NIVEL[DB7]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:54 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_VAZAO[DB8]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:54 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_PRESSAO[DB10]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:55 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_VAZÃO[DB5]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:55 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_Temp[FB1132]</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:22:55 PM" Debug="false">
+    <Text>Not invalidating fingerprints for protected object: PID_Compact[FB1130]</Text>
+  </Details>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Warning" Timestamp="5/4/2023 1:22:57 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Project element: '\PLC_1\ProgramBlocksFolder\Main' - Checksum inconsistency for 'General; Event'." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Warning" Timestamp="5/4/2023 1:22:58 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Project element: '\PLC_1\ProgramBlocksFolder\FC ACIONAMENTOS' - Checksum inconsistency for 'General'." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Warning" Timestamp="5/4/2023 1:22:59 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Project element: '\PLC_1\ProgramBlocksFolder\Cyclic interrupt' - Checksum inconsistency for 'General; Event'." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Warning" Timestamp="5/4/2023 1:22:59 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Project element: '\PLC_1\ProgramBlocksFolder\FC CMD PROC' - Checksum inconsistency for 'Code; General'." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Warning" Timestamp="5/4/2023 1:22:59 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Project element: '\PLC_1\ProgramBlocksFolder\FC CONV ENT' - Checksum inconsistency for 'General'." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Warning" Timestamp="5/4/2023 1:23:00 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Project element: '\PLC_1\ProgramBlocksFolder\FC CONV SAI ANALOG' - Checksum inconsistency for 'General'." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Warning" Timestamp="5/4/2023 1:23:00 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Project element: '\PLC_1\ProgramBlocksFolder\DB AUX GERAL' - Checksum inconsistency for 'General'." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Warning" Timestamp="5/4/2023 1:23:00 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Project element: '\PLC_1\ProgramBlocksFolder\DB COMANDOS IHM' - Checksum inconsistency for 'General'." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Warning" Timestamp="5/4/2023 1:23:00 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Project element: '\PLC_1\ProgramBlocksFolder\DB ESPELHAMENTOS' - Checksum inconsistency for 'General'." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Warning" Timestamp="5/4/2023 1:23:00 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Project element: '\PLC_1\ProgramBlocksFolder\DB PARAMETROS' - Checksum inconsistency for 'General'." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Warning" Timestamp="5/4/2023 1:23:01 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Project element: '\PLC_1\ProgramBlocksFolder\DB PULSO' - Checksum inconsistency for 'General'." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Warning" Timestamp="5/4/2023 1:23:01 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Project element: '\PLC_1\TechnologicalParamFolder\PID_TEMPERATURA' - Checksum inconsistency for 'General'." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Warning" Timestamp="5/4/2023 1:23:01 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Project element: '\PLC_1\TechnologicalParamFolder\PID_NIVEL' - Checksum inconsistency for 'General'." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Warning" Timestamp="5/4/2023 1:23:01 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Project element: '\PLC_1\TechnologicalParamFolder\PID_VAZAO' - Checksum inconsistency for 'General'." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Warning" Timestamp="5/4/2023 1:23:01 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Project element: '\PLC_1\TechnologicalParamFolder\PID_PRESSAO' - Checksum inconsistency for 'General'." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Warning" Timestamp="5/4/2023 1:23:02 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Project element: '\PLC_1\TechnologicalParamFolder\PID_VAZÃO' - Checksum inconsistency for 'General'." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Information" Timestamp="5/4/2023 1:23:05 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="The cross-reference information is being converted." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Information" Timestamp="5/4/2023 1:23:06 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="The cross-reference information was created successfully." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Information" Timestamp="5/4/2023 1:23:06 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="Conversion of the cross-reference information is finished." />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:23:07 PM" Debug="false">
+    <Text>Package container 'Siemens.Simatic.Lang.S7BSW.V15.0.0.0.NonMandatory' was deleted</Text>
+  </Details>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:23:07 PM" Debug="false">
+    <Text>Product version 'Siemens.Simatic.STEP7.Basic:15.00.00.00' was deleted</Text>
+  </Details>
+  <MessageCell ServiceId="Automation-ObjectFrame-Feedbacks" MessageId="ConversionInfoTabProjectSucceeded" MessageClass="Success" Timestamp="5/4/2023 1:23:08 PM">
+    <Number ServiceNumber="80" MessageNumber="34" />
+    <Text FeedbackText="Project 'U:\Documentação Equipamentos\Programas\Instrumentação\25242_BANCO ENSAIOS INSTR. CONTR. PROC 4..20MA SIEMENS\instumentação 4 a 20_V15\System\PEData.plf' was successfully upgraded and saved as project 'U:\Documentação Equipamentos\Programas\Instrumentação\25242_BANCO ENSAIOS INSTR. CONTR. PROC 4..20MA SIEMENS\instumentação 4 a 20_V15_V17\System\PEData.plf'." />
+    <Help HelpId="-1" HelpFile="" />
+  </MessageCell>
+  <MessageCell ServiceId="80" MessageId="30" MessageClass="Information" Timestamp="5/4/2023 1:23:09 PM">
+    <Number ServiceNumber="80" MessageNumber="30" />
+    <Text FeedbackText="FinalCheckRemainingErrors" />
+    <Help HelpId="-1" />
+  </MessageCell>
+  <Details ServiceId="80" MessageId="30" Timestamp="5/4/2023 1:23:10 PM" Debug="false">
+    <Text>No error is detected.</Text>
+  </Details>
+</LogFile>

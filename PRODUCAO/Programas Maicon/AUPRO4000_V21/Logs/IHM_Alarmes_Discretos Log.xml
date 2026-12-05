@@ -1,0 +1,10 @@
+<?xml version="1.0" standalone="no"?>
+<?xml-stylesheet type='text/xsl' href='MassDataHandlerLogFile.xsl'?>
+<LogFile titleName="IHM_Alarmes_Discretos Log.xml" projectName="D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\IHM_Alarmes_Discretos.xlsx" typeText="Type" messageText="Message" timeText="Time">
+  <LogEntry type="Warning" dateTime="6:46:05 PM">
+    <Message>The version is not specified in the XLSX file. The latest version is assumed for the import.</Message>
+  </LogEntry>
+  <LogEntry type="Information" dateTime="6:46:05 PM">
+    <Message>Import finished: 18 discrete alarms; 0 analog alarms</Message>
+  </LogEntry>
+</LogFile>

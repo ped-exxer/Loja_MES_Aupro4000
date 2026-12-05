@@ -1,0 +1,29 @@
+# Passo 2 (2026-12-05): programa didatico - comentarios, secoes e reestruturacao legivel, mesmo funcionamento
+NOHMICOMPILE
+BACKUP antes-programa-didatico
+BEGIN
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FB_G120_TLG1.scl
+BLOCKNUM FB_G120_TLG1|1
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FB_PM5340_MODBUS.scl
+BLOCKNUM FC_PM5340_Palavras_Real|3
+BLOCKNUM FC_PM5340_Decodifica_FP|4
+BLOCKNUM FB_PM5340_MODBUS|2
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FC10_INVERSORES.scl
+BLOCKNUM FC INVERSORES|10
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FC1_CONV_SAI_ANALOG.scl
+BLOCKNUM FC CONV SAI ANALOG|1
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FC2_CONV_ENT.scl
+BLOCKNUM FC CONV ENT|2
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FC5_ACIONAMENTOS.scl
+BLOCKNUM FC ACIONAMENTOS|5
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FC6_CMD_PROC.scl
+BLOCKNUM FC CMD PROC|6
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FC_ENERGIA_PM5340.scl
+BLOCKNUM FC_ENERGIA_PM5340|7
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\FC_IOLINK_ESCALA.scl
+BLOCKNUM FC_IOLINK_ESCALA|8
+XML D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\OB1_Main.xml
+XML D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes\OB30_Cyclic_interrupt.xml
+END
+COMPILE
+EXPORT didatico_depois

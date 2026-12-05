@@ -1,0 +1,238 @@
+﻿DATA_BLOCK "DB_BluePlant"
+TITLE = Interface do CLP com o supervisório BluePlant
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.0
+NON_RETAIN
+//Interface exclusiva do supervisório BluePlant (driver Siemens S7 TCP, rack 0, slot 1, DB30, endereço por byte).
+//DB SEM acesso otimizado: o BluePlant lê e escreve pelos endereços absolutos (DB30.DBX / DBW / DBD).
+//  Leitura (bytes 0 a 255)   : só o CLP escreve (FC12). O BluePlant NUNCA escreve aqui.
+//  Escrita (bytes 256 a 319) : o BluePlant escreve. Comandos em pulso (escrever 1 no bit): o CLP executa e volta o bit a 0.
+//                              Setpoints: o CLP confere a faixa e reescreve sempre o valor em vigor.
+//  Interno (byte 320 em diante): memória do FC12 (vida, watchdog, últimos setpoints). O BluePlant não usa.
+//Layout no documento PROJETO_DBS_MES_BLUEPLANT.md (seção 4) e em DB_BluePlant_enderecos.tsv. Não mudar endereços:
+//membros novos só nas áreas de reserva ou no fim, e Versao sobe a cada mudança.
+//Itens da sequência da OP: FB3 FB_Sequencia_OP e FC11 FC_Comunicacao_MES, pelo DB_OP (2026-12-05). Layout sem mudança (Versao 1).
+//Correções da revisão (2026-12-05): reservas 10.6, 11.6 e 13.7 passaram a FY102_Sem_Girar, FY105_Sem_Girar e Pronto_Para_Pedido;
+//Interno ganhou Origem_BP no fim (364). Nenhum endereço mudou; Versao continua 1 (o supervisório confere Versao = 1).
+//Rodada 2 (2026-12-05): a reserva do byte 15 virou 8 bits; 15.0 = Aguarda_Leitura_Fim (15.1..15.7 reserva). Versao 1.
+   STRUCT 
+      Leitura : Struct   // Bytes 0..255: o CLP escreve, o BluePlant lê
+         Assinatura : Word;   // 0: constante 16#4250 ("BP")
+         Versao : Int;   // 2: versão do layout (sobe a cada mudança)
+         VidaClp : Word;   // 4: +1 a cada 100 ms (o BluePlant vê o CLP vivo)
+         Reservado0 : Word;   // 6: reserva
+         Emergencia_OK : Bool;   // 8.0: 1 = relé de segurança RS1 OK
+         Permissao_Bomba : Bool;   // 8.1: 1 = nenhum intertravamento impede a bomba FY102
+         Permissao_Aquecedor : Bool;   // 8.2: 1 = nenhum intertravamento impede o aquecedor
+         Bomba_FY102_Ligada : Bool;   // 8.3: marcha da bomba B1 (%Q0.0)
+         Arrefecimento_Ligado : Bool;   // 8.4: marcha do ventilador M1 (%Q0.3)
+         Aquecedor_Ligado : Bool;   // 8.5: contator KM1 do aquecedor (%Q0.1)
+         Dreno_VY01_Aberto : Bool;   // 8.6: solenoide VY01 (%Q0.2)
+         Valvula_FV102_Ativa : Bool;   // 8.7: válvula FV102 em manual ou em malha
+         Modo_Auto_Bomba : Bool;   // 9.0: alguma malha comanda a bomba B1
+         PID_Nivel_Ativo : Bool;   // 9.1: malha de nível rodando
+         PID_Pressao_Ativo : Bool;   // 9.2: malha de pressão rodando
+         PID_Vazao_Ativo : Bool;   // 9.3: malha de vazão (bomba) rodando
+         PID_Temp_Ativo : Bool;   // 9.4: malha de temperatura rodando
+         PID_Valvula_Ativo : Bool;   // 9.5: malha de vazão pela válvula rodando
+         Reserva_9_6 : Bool;   // 9.6: reserva
+         Reserva_9_7 : Bool;   // 9.7: reserva
+         FY102_Pronto : Bool;   // 10.0: inversor da bomba pronto para ligar
+         FY102_Operando : Bool;   // 10.1: inversor da bomba em operação
+         FY102_Falha : Bool;   // 10.2: falha pelo PROFIBUS
+         FY102_Alarme : Bool;   // 10.3: alarme ativo
+         FY102_Comunicacao_OK : Bool;   // 10.4: comunicação PROFIBUS OK
+         FY102_Falha_Contato : Bool;   // 10.5: falha pelo contato do relé (%I1.2)
+         FY102_Sem_Girar : Bool;   // 10.6: B1 com marcha e o inversor sem "em operação" (falha travada até Reset_Falhas)
+         Reserva_10_7 : Bool;   // 10.7: reserva
+         FY105_Pronto : Bool;   // 11.0: inversor do ventilador pronto para ligar
+         FY105_Operando : Bool;   // 11.1: inversor do ventilador em operação
+         FY105_Falha : Bool;   // 11.2: falha pelo PROFIBUS
+         FY105_Alarme : Bool;   // 11.3: alarme ativo
+         FY105_Comunicacao_OK : Bool;   // 11.4: comunicação PROFIBUS OK
+         FY105_Falha_Contato : Bool;   // 11.5: falha pelo contato do relé (%I1.3)
+         FY105_Sem_Girar : Bool;   // 11.6: M1 com marcha e o inversor sem "em operação" (falha travada até Reset_Falhas)
+         Reserva_11_7 : Bool;   // 11.7: reserva
+         Inst_OK_Nivel : Bool;   // 12.0: status PA do VPT10 nível (LIT-101) bom
+         Inst_OK_Pressao : Bool;   // 12.1: status PA do VPT11 pressão bom
+         Inst_OK_Vazao : Bool;   // 12.2: status PA do VPT10 vazão bom
+         Inst_OK_Temp : Bool;   // 12.3: status PA do VTT10 temperatura bom
+         Inst_OK_Valvula : Bool;   // 12.4: status PA do readback da VVP10 bom
+         LT105_OK : Bool;   // 12.5: dado IO-Link do LT105 válido
+         FTIT105_OK : Bool;   // 12.6: dado IO-Link do FTIT105 válido
+         PTT105_OK : Bool;   // 12.7: dado IO-Link do PTT105 válido
+         TT105_OK : Bool;   // 13.0: dado IO-Link do conversor TT105 válido
+         PM5340_Comunicacao_OK : Bool;   // 13.1: medidor de energia respondendo
+         Rearme_S1 : Bool;   // 13.2: seletora S1 (bomba) precisa voltar a 0
+         Rearme_S2 : Bool;   // 13.3: seletora S2 (aquecedor) precisa voltar a 0
+         Rearme_S3 : Bool;   // 13.4: seletora S3 (dreno) precisa voltar a 0
+         Rearme_S4 : Bool;   // 13.5: seletora S4 (arrefecimento) precisa voltar a 0
+         LSL101_TQ02 : Bool;   // 13.6: chave LSL101 do TQ-02 (%I0.4)
+         Pronto_Para_Pedido : Bool;   // 13.7: bancada pronta para pegar o próximo pedido do MES (DB_OP.Status.Pronto_Para_Pedido)
+         Modo_Automatico : Bool;   // 14.0: modo automático (DB_IHM.Cmd.Modo_Automatico): a sequência da OP comanda
+         Producao_Habilitada : Bool;   // 14.1: produção habilitada: pega os pedidos do MES em série (Iniciar_Retomar liga, Parar_Apos_Batelada desliga)
+         Pedido_Disponivel : Bool;   // 14.2: há pedido do MES disponível
+         MES_Comunicacao_OK : Bool;   // 14.3: vida do MES andando
+         BP_Comunicacao_OK : Bool;   // 14.4: o CLP está vendo a vida do BluePlant (VidaBP) andar
+         Somente_Local : Bool;   // 14.5: "Somente local" ligado na IHM: comandos do BluePlant ignorados
+         Aguarda_Confirmacao_Devolver : Bool;   // 14.6: sequência esperando confirmar a devolução
+         OP_Pausada : Bool;   // 14.7: OP em pausa
+         Aguarda_Leitura_Fim : Bool;   // 15.0: OP publicada há pouco: a bancada espera o MES ler o fim (VidaMes mudar Vidas_MES_Apos_Fim vezes)
+         Reserva_15_1 : Bool;   // 15.1: reserva
+         Reserva_15_2 : Bool;   // 15.2: reserva
+         Reserva_15_3 : Bool;   // 15.3: reserva
+         Reserva_15_4 : Bool;   // 15.4: reserva
+         Reserva_15_5 : Bool;   // 15.5: reserva
+         Reserva_15_6 : Bool;   // 15.6: reserva
+         Reserva_15_7 : Bool;   // 15.7: reserva
+         Alarmes_W1 : Word;   // 16: DB_IHM.Alarmes_W1 (bit 0 emergência .. bit 15 VVP10 ruim). Bit n da palavra = DBX17.n (n<8) / DBX16.(n-8)
+         Alarmes_W2 : Word;   // 18: DB_IHM.Alarmes_W2 (bit 0 conflito de malhas, 1 rearme de seletora, 2 tempo-limite de etapa, 3 OP em pausa, 4 instrumento ruim na OP, 5 TQ-02 sem produto ao aguardar, 6 B1 sem girar, 7 M1 sem girar, 8 aquecedor manual desligado por tempo, 9 temperatura máxima do aquecedor, 10 aquecimento implausível, 11 tempo máximo da OP). Bit n = DBX19.n (n<8) / DBX18.(n-8)
+         Alarme_MES : Word;   // 20: o mesmo código de Alarme publicado no DB MES (FC11)
+         Reservado1 : Word;   // 22: reserva
+         PV_Nivel_TQ02 : Real;   // 24: nível do TQ-02 (L), LIT-101
+         PV_Pressao_TQ01 : Real;   // 28: pressão do TQ-01 (bar), PIT-103
+         PV_Vazao : Real;   // 32: vazão (L/min), FIT-102
+         PV_Temp_TQ01 : Real;   // 36: temperatura do TQ-01 (°C), TIT-104
+         PV_Pos_Valvula : Real;   // 40: posição lida da válvula FV102 (%)
+         MV_Bomba : Real;   // 44: velocidade enviada ao FY102 (%)
+         MV_Aquecedor : Real;   // 48: potência enviada ao aquecedor (%)
+         MV_Valvula : Real;   // 52: abertura enviada à válvula FV102 (%)
+         MV_Arrefecimento : Real;   // 56: velocidade enviada ao FY105 (%)
+         FY102_Vel : Real;   // 60: velocidade real da bomba (%)
+         FY105_Vel : Real;   // 64: velocidade real do ventilador (%)
+         LT105_Nivel : Real;   // 68: nível do reservatório (mm), IO-Link
+         FTIT105_Vazao : Real;   // 72: vazão do retorno (L/h), IO-Link
+         PTT105_Pressao : Real;   // 76: pressão do TQ-01 (bar), IO-Link
+         TE_TQ02 : Real;   // 80: TE-105a temperatura da água do TQ-02 (°C), conversor X0.4 canal 2
+         TE_Reservatorio : Real;   // 84: TE-105b temperatura do reservatório (°C), conversor X0.4 canal 1
+         Energia_V : Real;   // 88: tensão (V), PM5340
+         Energia_A : Real;   // 92: corrente (A)
+         Energia_kW : Real;   // 96: potência ativa (kW)
+         Energia_kVAR : Real;   // 100: potência reativa (kVAR)
+         Energia_kVA : Real;   // 104: potência aparente (kVA)
+         Energia_FP : Real;   // 108: fator de potência (-1..+1)
+         Energia_Hz : Real;   // 112: frequência (Hz)
+         Energia_kWh : Real;   // 116: energia ativa (kWh)
+         SP_Ativo_Nivel : Real;   // 120: setpoint que a malha de nível usa agora (L), SP_Nivel %MD50
+         SP_Ativo_Pressao : Real;   // 124: setpoint de pressão em uso (bar), SP_Pressao %MD54
+         SP_Ativo_Vazao : Real;   // 128: setpoint de vazão em uso (L/min), SP_Vazao %MD58
+         SP_Ativo_Temp : Real;   // 132: setpoint de temperatura em uso (°C), SP_Temp %MD62
+         OP_Numero : DInt;   // 136: OP em execução
+         OP_Estado : Int;   // 140: o mesmo Estado do DB MES (0 ocioso e pronto, 1 em produção, 2 parada: OP em pausa ou ociosa sem poder pegar pedido, 3 em falha: alarme)
+         OP_Etapa : Int;   // 142: etapa da OP
+         OP_Rodada : Int;   // 144: rodada atual
+         OP_Rodadas : Int;   // 146: total de rodadas
+         OP_SpVolume : Real;   // 148: volume pedido (L)
+         OP_SpTemperatura : Real;   // 152: temperatura pedida (°C)
+         OP_SpVazao : Real;   // 156: vazão pedida (L/min)
+         OP_SpPressao : Real;   // 160: pressão pedida (bar)
+         OP_Tempo_Etapa : DInt;   // 164: tempo na etapa (ms)
+         OP_Tempo_Total : DInt;   // 168: tempo total da OP (ms)
+         Ultima_OP : DInt;   // 172: última OP publicada
+         Ultima_ResultadoOp : Int;   // 176: resultado da última OP, 1/2
+         Ultimo_Resultado_Pedido : Int;   // 178: último código de recusa dado ao MES
+         Pedido_Disponivel_Op : DInt;   // 180: número da OP disponível no MES
+         Motivo_Parada : Int;   // 184: motivo da pausa: 0 nenhum, 1 intertravamento, 2 emergência, 3 instrumento ruim, 4 tempo-limite, 5 modo manual
+         Retorno_SP_Fora_Da_Faixa : Bool;   // 186.0: o último setpoint escrito pelo BluePlant foi recusado (fora da faixa)
+         Retorno_Cmd_Recusado_Local : Bool;   // 186.1: o último comando do BluePlant foi ignorado por "Somente local"
+         Retorno_Cmd_Recusado_Auto : Bool;   // 186.2: comando manual ignorado em modo automático
+         Reserva_186_3 : Bool;   // 186.3: reserva
+         Reserva_186_4 : Bool;   // 186.4: reserva
+         Reserva_186_5 : Bool;   // 186.5: reserva
+         Reserva_186_6 : Bool;   // 186.6: reserva
+         Reserva_186_7 : Bool;   // 186.7: reserva
+         Reserva187 : Byte;   // 187: reserva
+         Reserva_Leitura : Array[0..67] of Byte;   // 188..255: reserva de leitura, para crescer sem mexer no que existe
+      END_STRUCT;
+      Escrita : Struct   // Bytes 256..319: o BluePlant escreve, o CLP lê (pulsos voltam a 0, setpoints são reescritos)
+         VidaBP : Word;   // 256: o BluePlant soma 1 a cada 1 s (watchdog do FC12, limite 5 s)
+         Liga_Bomba_FY102 : Bool;   // 258.0: pulso: liga a bomba B1 em manual
+         Desliga_Bomba_FY102 : Bool;   // 258.1: pulso: desliga a bomba B1
+         Liga_Arrefecimento : Bool;   // 258.2: pulso: liga o arrefecimento (M1 + FV105)
+         Desliga_Arrefecimento : Bool;   // 258.3: pulso: desliga o arrefecimento
+         Liga_Aquecedor : Bool;   // 258.4: pulso: liga o aquecedor em manual
+         Desliga_Aquecedor : Bool;   // 258.5: pulso: desliga o aquecedor
+         Abre_Dreno_VY01 : Bool;   // 258.6: pulso: abre o dreno VY01
+         Fecha_Dreno_VY01 : Bool;   // 258.7: pulso: fecha o dreno VY01
+         Liga_Valvula_FV102_Man : Bool;   // 259.0: pulso: válvula FV102 em manual
+         Desliga_Valvula_FV102_Man : Bool;   // 259.1: pulso: tira a válvula FV102 do manual
+         Reset_Falhas : Bool;   // 259.2: pulso: reconhece as falhas dos inversores
+         Reserva_259_3 : Bool;   // 259.3: reserva
+         Reserva_259_4 : Bool;   // 259.4: reserva
+         Reserva_259_5 : Bool;   // 259.5: reserva
+         Reserva_259_6 : Bool;   // 259.6: reserva
+         Reserva_259_7 : Bool;   // 259.7: reserva
+         Liga_PID_Nivel : Bool;   // 260.0: pulso: liga a malha de nível
+         Desliga_PID_Nivel : Bool;   // 260.1: pulso: desliga a malha de nível
+         Liga_PID_Pressao : Bool;   // 260.2: pulso: liga a malha de pressão
+         Desliga_PID_Pressao : Bool;   // 260.3: pulso: desliga a malha de pressão
+         Liga_PID_Vazao : Bool;   // 260.4: pulso: liga a malha de vazão (bomba)
+         Desliga_PID_Vazao : Bool;   // 260.5: pulso: desliga a malha de vazão (bomba)
+         Liga_PID_Temp : Bool;   // 260.6: pulso: liga a malha de temperatura
+         Desliga_PID_Temp : Bool;   // 260.7: pulso: desliga a malha de temperatura
+         Liga_PID_Valvula : Bool;   // 261.0: pulso: liga a malha de vazão pela válvula
+         Desliga_PID_Valvula : Bool;   // 261.1: pulso: desliga a malha de vazão pela válvula
+         Reserva_261_2 : Bool;   // 261.2: reserva
+         Reserva_261_3 : Bool;   // 261.3: reserva
+         Reserva_261_4 : Bool;   // 261.4: reserva
+         Reserva_261_5 : Bool;   // 261.5: reserva
+         Reserva_261_6 : Bool;   // 261.6: reserva
+         Reserva_261_7 : Bool;   // 261.7: reserva
+         Modo_Automatico : Bool;   // 262.0: pulso: modo automático
+         Modo_Manual : Bool;   // 262.1: pulso: modo manual
+         Iniciar_Retomar : Bool;   // 262.2: pulso: iniciar a produção / retomar a OP em pausa
+         Parar_Apos_Batelada : Bool;   // 262.3: pulso: parar após a batelada
+         Abortar_OP : Bool;   // 262.4: pulso: abortar a OP
+         Confirma_Devolver : Bool;   // 262.5: pulso: confirmar a devolução
+         Reserva_262_6 : Bool;   // 262.6: reserva
+         Reserva_262_7 : Bool;   // 262.7: reserva
+         Reserva263 : Byte;   // 263: reserva
+         SP_Nivel_L : Real;   // 264: setpoint de nível do TQ-02 (L), faixa 0 a 22
+         SP_Pressao : Real;   // 268: setpoint de pressão do TQ-01 (bar), faixa 0 a 3,0 (máximo do contrato; o PSH-103 atua em 3,8)
+         SP_Vazao : Real;   // 272: setpoint de vazão (L/min), faixa 1 a 6
+         SP_Temp_C : Real;   // 276: setpoint de temperatura do TQ-01 (°C), faixa 0 a 68
+         SP_Bomba_Man : Real;   // 280: velocidade da bomba em manual (%), 0 a 100
+         SP_Aquecedor_Man : Real;   // 284: potência do aquecedor em manual (%), 0 a 100
+         SP_Valvula_Man : Real;   // 288: abertura da válvula FV102 em manual (%), 0 a 100
+         SP_Arrefecimento : Real;   // 292: velocidade do ventilador M1 no arrefecimento (%), 0 a 100
+         SP_FV105_Abertura : Real;   // 296: abertura da válvula FV105 no arrefecimento (%), 0 a 100
+         Reserva_Escrita : Array[0..19] of Byte;   // 300..319: reserva de escrita
+      END_STRUCT;
+      Interno : Struct   // Byte 320 em diante: memória do FC12. O BluePlant não lê nem escreve aqui
+         Clock_10Hz_Anterior : Bool;   // 320.0: Clock_10Hz do ciclo anterior (borda de 100 ms)
+         VidaBP_Anterior : Word;   // 322: último valor visto de Escrita.VidaBP
+         Tempo_Sem_Vida_BP_ms : DInt;   // 324: há quanto tempo VidaBP está parado (ms)
+         SP_Nivel_L_Ultimo : Real;   // 328: último valor que o FC12 deixou em Escrita.SP_Nivel_L
+         SP_Pressao_Ultimo : Real;   // 332: idem Escrita.SP_Pressao
+         SP_Vazao_Ultimo : Real;   // 336: idem Escrita.SP_Vazao
+         SP_Temp_C_Ultimo : Real;   // 340: idem Escrita.SP_Temp_C
+         SP_Bomba_Man_Ultimo : Real;   // 344: idem Escrita.SP_Bomba_Man
+         SP_Aquecedor_Man_Ultimo : Real;   // 348: idem Escrita.SP_Aquecedor_Man
+         SP_Valvula_Man_Ultimo : Real;   // 352: idem Escrita.SP_Valvula_Man
+         SP_Arrefecimento_Ultimo : Real;   // 356: idem Escrita.SP_Arrefecimento
+         SP_FV105_Abertura_Ultimo : Real;   // 360: idem Escrita.SP_FV105_Abertura
+         Origem_BP : Struct   // 364: 1 = o comando manual em DB_IHM.Cmd foi ligado pelo BluePlant (sem vida do BluePlant ele é desligado)
+            Bomba : Bool;   // 364.0: Liga_Bomba_FY102
+            Arrefecimento : Bool;   // 364.1: Liga_Arrefecimento
+            Aquecedor : Bool;   // 364.2: Liga_Aquecedor
+            Dreno : Bool;   // 364.3: Abre_Dreno_VY01
+            Valvula_Man : Bool;   // 364.4: Valvula_FV102_Man
+            PID_Nivel : Bool;   // 364.5: PID_Nivel
+            PID_Pressao : Bool;   // 364.6: PID_Pressao
+            PID_Vazao : Bool;   // 364.7: PID_Vazao
+            PID_Temp : Bool;   // 365.0: PID_Temp
+            PID_Valvula : Bool;   // 365.1: PID_Valvula
+         END_STRUCT;
+      END_STRUCT;
+   END_STRUCT;
+
+
+BEGIN
+   Leitura.Assinatura := 16#4250;
+   Leitura.Versao := 1;
+   Interno.Tempo_Sem_Vida_BP_ms := 5000;
+
+END_DATA_BLOCK
+

@@ -1,0 +1,12 @@
+﻿DATA_BLOCK "DB_FY102"
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 0.1
+NON_RETAIN
+"FB_Inversor_G120"
+
+BEGIN
+
+END_DATA_BLOCK
+

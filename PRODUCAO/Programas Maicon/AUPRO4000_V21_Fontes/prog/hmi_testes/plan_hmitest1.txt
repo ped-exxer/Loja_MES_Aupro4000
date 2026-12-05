@@ -1,0 +1,17 @@
+# Teste (tudo desfeito no ENDTEST): esquema das telas/tags da IHM
+HMIPROBE
+BEGIN
+KEEPGOING
+WATCHDEL Watch table_1|%QD72
+HMICONN
+HMIPROBE
+HMIIMPORT tagtable|hmit/T_Tags.xml
+HMIIMPORT screen|hmit/T_TxtLayer.xml
+HMIIMPORT screen|hmit/T_TxtDirect.xml
+HMIIMPORT screen|hmit/T_Plain.xml
+HMIIMPORT screen|hmit/T_IO.xml
+HMIIMPORT screen|hmit/T_Btn.xml
+HMIIMPORT screen|hmit/T_AV.xml
+HMISCRREN Screen_1|01_Visao_Geral
+HMIEXPORT hmitest1
+ENDTEST

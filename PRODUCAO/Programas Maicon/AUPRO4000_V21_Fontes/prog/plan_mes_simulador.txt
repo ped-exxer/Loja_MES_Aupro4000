@@ -1,0 +1,28 @@
+﻿NOHMICOMPILE
+# 2026-12-05 fase 2: DB40 MES (docs\clp\MES.db sem editar), DB41 MB_Simulador, FC11, FC13, FC12 (Alarme/Estado do MES), OB1
+SAVE
+BACKUP antes-mes-simulador
+BEGIN
+TAGSET Default tag table|MES_Clock_10Hz_Anterior|Bool|%M30.0|FC11: Clock_10Hz do ciclo anterior (borda de 100 ms da vida do CLP no DB MES)
+TAGSET Default tag table|Simulador_Clock_1Hz_Anterior|Bool|%M30.1|FC13: Clock_1Hz do ciclo anterior (vida de 1 s do MB_Simulador)
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\mes_fontes\MES.db
+BLOCKNUM MES|40
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\mes_fontes\DB41_MB_Simulador.db
+BLOCKNUM MB_Simulador|41
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\mes_fontes\DB30_BluePlant.db
+BLOCKNUM DB_BluePlant|30
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\mes_fontes\FC11_Comunicacao_MES.scl
+BLOCKNUM FC_Comunicacao_MES|11
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\mes_fontes\FC13_Mapa_Simulador.scl
+BLOCKNUM FC_Mapa_Simulador|13
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\mes_fontes\FC12_Comunicacao_BluePlant.scl
+BLOCKNUM FC_Comunicacao_BluePlant|12
+XML D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\mes_OB1_Main.xml
+BLOCKATTR MES|MemoryLayout
+BLOCKATTR MB_Simulador|MemoryLayout
+BLOCKATTR Main|ProgrammingLanguage
+BLOCKATTR Cyclic interrupt|CyclicTime
+BLOCKATTR Cyclic interrupt|PhaseOffset
+END
+COMPILE
+EXPORT final_bp_mes

@@ -1,0 +1,7 @@
+# 2026-12-05 Complemento: TL_Motivo_Pausa entrada 0 com espaco nao separavel (texto vazio dava 1 aviso na compilacao da HMI_1).
+BACKUPOK D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Backups\AUPRO4000_V21_backup_20261205_1505_antes-telas-simplificar.zap21
+MODCHECK
+BEGIN
+HMIIMPORT textlist|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\TL_Motivo_Pausa.xml
+END
+COMPILE

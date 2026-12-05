@@ -1,0 +1,170 @@
+== 1. Pedido aceito, OP completa (5 L, 45 C, 3 L/min, 2 bar) ==
+OK    produção habilitada e pronta, Estado 0
+OK    eco no mesmo ciclo da cópia, Resultado 0, OpExecucao 101, Estado 1
+   50.1s passo 20 etapa 1 estado 1 alarme 0 motivo 0
+   50.2s passo 30 etapa 2 estado 1 alarme 0 motivo 0
+  152.7s passo 50 etapa 3 estado 1 alarme 0 motivo 0
+  252.7s passo 60 etapa 4 estado 1 alarme 0 motivo 0
+  262.6s passo 70 etapa 5 estado 1 alarme 0 motivo 0
+  309.6s passo 80 etapa 0 estado 1 alarme 0 motivo 0
+  309.7s passo  0 etapa 0 estado 0 alarme 0 motivo 0
+OK    OpConcluida 101, ResultadoOp 1
+OK    OpConcluida gravado por último
+   bloco: {'VolumeProduzido': 5.0, 'TemperaturaProduto': 44.3, 'TempoPressurizar': 43000, 'TempoAquecer': 102500, 'TempoTransferir': 100000, 'TempoDevolver': 47000, 'TempoResfriar': 0}
+OK    depois: Estado 0, Etapa 0, OpExecucao 0
+OK    etapas na ordem 1,2,3,4,5
+
+== 2. Recusas por faixa e NumeroOp = 0 ==
+OK    NumeroOp 0: não ecoa
+OK    vazão 8 L/min: Resultado 4, eco, sem OP
+OK    volume e temperatura fora: Resultado 1
+OK    pressão NaN: Resultado 5 (NaN estável também é pego)
+OK    pedido bom logo depois: aceito
+
+== 3. Alarme PSH-103 no aquecer: pausa, retomada ==
+OK    PAUSA motivo 1, Alarme 2, Estado 3, etapa 2 mantida, B1/aquecedor desligados
+OK    PSH-103 também tira a permissão do aquecedor (C2)
+OK    retomar com a causa ativa: continua em pausa
+OK    causa sumiu: Estado 2 (parada), sem alarme
+OK    não retoma sozinho
+OK    retomou (passou por 20 e voltou a aquecer)
+OK    produção continua habilitada
+OK    OP 301 concluída
+
+== 4. Emergência na transferência; retomar religa a produção (M1) ==
+OK    PAUSA motivo 2, Alarme 1, produção desligada
+OK    retomada
+OK    retomar na pausa RELIGA a produção (M1)
+OK    OP 401 concluída e a 402 é pega sem novo Iniciar
+
+== 5. Abortar na transferência ==
+OK    publicada abortada (ResultadoOp 2) com o volume do momento
+OK    ociosa, produção desligada, TQ-02 com água: não pronta, Estado 2 (M5)
+
+== 6. Modo manual com OP ==
+OK    PAUSA motivo 5, Estado 2, produção desligada
+OK    em manual os pedidos da OP não valem (M1 rev. 1): nada habilitado
+OK    Iniciar em manual: ignorado
+OK    volta ao automático + Iniciar_Retomar: retoma
+
+== 7. Parar após a batelada ==
+OK    produção desligada, OP continua
+OK    701 concluída, 702 não pega, Estado 2 (produção desligada)
+
+== 8. Queda do MES ==
+OK    sem vida do MES: OP termina e publica
+OK    não pega pedido novo sem vida do MES
+OK    vida volta: pega
+
+== 9. 15 L em duas rodadas ==
+OK    concluída com volume ~15 L
+   etapas: ['0', '1', '1', '2', '3', '3', '3', '4', '5', '0', '0']
+
+== 10. Tempo-limite no devolver (LSL-101 preso em 1) ==
+OK    PAUSA motivo 4, Alarme 14, W2 timeout
+OK    retomar: volta ao devolver com o tempo zerado
+OK    concluída
+
+== 11. Queda de energia com OP em curso (D13) ==
+OK    1º ciclo: publicada abortada
+OK    ociosa, manual, produção desligada
+
+== 12. Instrumento ruim ==
+OK    ociosa com produção: Alarme 12, não pega
+OK    instrumento bom: pega
+OK    vazão ruim no aquecer: não pausa (aquecer não usa vazão)
+OK    pausa ao entrar na transferência, motivo 3, Alarme 12
+
+== 13. LSL-104 só nas etapas em que é falha ==
+OK    ociosa com TQ-01 sem água: Alarme 0
+OK    pressurizar com TQ-01 sem água: segue, Alarme 0
+
+== 14. C1: FV-102 em manual com LSH-101 ==
+OK    FV-102 manual abre sem LSH-101
+OK    LSH-101 atuado: Sup_Hab_Valvula 0 e o comando zerado
+OK    LSH-101 sai: a FV-102 NÃO volta sozinha
+
+== 15. C2: aquecedor (temperatura máxima, PSH-103, tempo máximo em manual) ==
+OK    aquecedor manual liga
+OK    TIT-104 bom acima de 68 °C: aquecedor bloqueado e comando zerado, W2.9
+OK    PSH-103 atuado: aquecedor bloqueado
+OK    TIT-104 ruim: aquecedor manual ligado até 600 s
+OK    passados 600 s: desligado, comando zerado, aviso W2.8
+OK    novo comando: liga de novo e apaga o aviso
+OK    seletora S2 liga o aquecedor (TIT bom)
+OK    TIT bom: desliga em 1800 s e a S2 pede rearme
+OK    S2 a 0 e de volta a 1: liga de novo
+
+== 16. I1: seletora ligada no 1º ciclo (STOP -> RUN) ==
+OK    S1 ligada no 1º ciclo: pede rearme, bomba NÃO liga
+OK    S1 a 0 e de volta a 1: bomba liga
+
+== 17. I5: reset de falha não religa o motor ==
+OK    B1 e M1 ligados em manual
+OK    falha: comandos Liga_* zerados
+OK    depois do reset: continuam desligados
+OK    S1 ligada durante a falha: pede rearme, B1 não religa sozinha
+
+== 18. I7: queda do BluePlant com aquecedor ligado por ele ==
+OK    BluePlant com vida
+OK    aquecedor e malha de pressão ligados pelo BluePlant, bomba pela IHM
+OK    vida do BluePlant parou 5 s: aquecedor e malha desligados
+OK    a bomba ligada pela IHM continua
+
+== 19. Motor comandado sem girar ==
+OK    2,5 s sem girar: ainda sem falha
+OK    3 s: falha FY102_Sem_Girar (W2.6), comando zerado, Alarme MES 10
+OK    falha travada até o reset
+OK    reset: falha some, bomba não religa
+OK    no RESFRIAR o M1 não gira: pausa motivo 1, Alarme 11
+
+== 20. I2: fim de OP com o MES fora (2 OPs) ==
+OK    2001 publicada, MES parado: 2002 não é pega
+OK    VidaMes mudou 1 vez: MES_OK, mas ainda espera a leitura do fim (não pega)
+OK    VidaMes mudou 2 vezes: pega a 2002
+
+== 21. I4: pedido instável ==
+OK    setpoint mudando a cada ciclo: não pega
+OK    parou de mudar: pega com o valor final
+
+== 22. I3: DB MES retentivo depois de uma queda de energia ==
+OK    EcoSeq, OpConcluida e o bloco da última OP mantidos
+OK    pedido já ecoado não é pego de novo
+
+== 23. M1: retomar religa a produção ==
+OK    manual: pausa, produção desligada
+OK    Iniciar_Retomar: OP volta e produção habilitada
+
+== 24. M2: DECIDIR com TSH-104 atuado vai para RESFRIAR ==
+OK    com TSH-104 atuado e água quente: vai para RESFRIAR (40), sem pausa
+OK    OP 2401 concluída com tempo de resfriar
+
+== 25. Plausibilidade do aquecimento e tempo-limite proporcional ==
+OK    tempo-limite do aquecer = 120 s/°C x 20 °C + 300 s = 2700 s
+OK    299 s com potência 100 % sem subir: ainda aquecendo
+OK    300 s: pausa motivo 3, Alarme 12, W2.10
+OK    Iniciar_Retomar reconhece e retoma
+OK    OP 2501 concluída
+
+== 26. Tempo máximo da OP ==
+OK    60 s rodando: pausa motivo 4, Alarme 14, W2.11 (não é timeout de etapa)
+OK    retomar: tempo da OP recomeça e a OP segue
+OK    OP 2601 concluída
+
+== 27. M6: volume lido com a FV-102 fechada; M3: abortar entre aceitar e começar ==
+OK    1 s no AGUARDAR: volume ainda não lido
+OK    3 s no AGUARDAR: volume lido com a válvula fechada
+OK    aceito: Pedido.Novo
+OK    Abortar entre o aceite e o começo: 2703 publicada abortada, nada ligou
+OK    Parar_Apos_Batelada no mesmo intervalo: produção desligada, a OP aceita roda
+
+== 28. M7: TRANSFERIR exige a VVP10 boa; M5 Estado 2 com seletora; SP de pressão máx. 3,0 ==
+OK    VVP10 ruim na transferência: pausa motivo 3, Alarme 12
+OK    seletora ligada em automático: Estado 2 (não pronta), Alarme 0
+OK    SP de pressão 3,5 bar pela IHM: a malha usa 3,0
+OK    ocioso em manual: Estado 2
+
+== 29. Proteção: Volume_TQ01_L = 0 ==
+OK    sem divisão por zero: 1 rodada
+
+RESUMO: 0 falha(s)

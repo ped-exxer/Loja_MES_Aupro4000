@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<DownloadTask>
+  <ProjectInfo
+    DeviceVersion="17.0.0.0"
+    CreationTime="2026-12-05 18:10:07 (UTC)"
+    Runtime="SMART"
+    RtProjectName="AUPRO4000_V21.HMI_1[KTP700 Basic PN]"
+    RtProjectFolderName="AUPRO4000_V21.HMI_1[KTP700 Basic PN]"
+    DeviceType="KTP700_Basic"
+    DisplayOrientation="0"
+    RTReleaseNo="17.0.0.9"
+    ImageReleaseNo="17.0.0.9"
+    RTCV="17.0.0.0"
+    PRCV="17.0.0.0"
+    FirmwareFileName="KTP700\17.0.0.9\KTP700_V17_00_00_09.fwf"
+    RuntimeFileName="KTP700\17.0.0.9\KTP700_V17_00_00_09.fwf"
+    RuntimeAddonFolderName="KTP700" />
+  <FullDownload>pdata.srt</FullDownload>
+  <FullDownload
+    type="ADMINDATA">pdata.pwx</FullDownload>
+  <FullDownload>pdata.ORIE.cnk</FullDownload>
+  <FullDownload>pdata.ETH0.cnk</FullDownload>
+</DownloadTask>

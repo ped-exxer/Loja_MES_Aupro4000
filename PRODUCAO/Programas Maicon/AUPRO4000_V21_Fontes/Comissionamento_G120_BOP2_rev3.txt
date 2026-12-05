@@ -1,0 +1,102 @@
+﻿AUPRO4000 - SINAMICS G120: CU240E-2 DP + PM240-2 6SL3210-1PB17-4UL0
+Parâmetros para o BOP-2 - rev3 04/12/2026 - marque [X] ao concluir
+
++----------------------------------------------------------------------------+
+| BOP-2: PARAMS > EXPERT FILTER (lista completa de parâmetros)               |
+| Segurar OK > 5 s = editar dígito a dígito (▲/▼ e OK em cada dígito)        |
+| Parâmetro com índice: usar [00]   Fim: EXTRAS > RAM-ROM (= p0971 = 1)      |
++----------------------------------------------------------------------------+
+
+==============================================================================
+FY102  bomba B1  |  PROFIBUS 3  |  motor WEG 2 cv, 220 V
+==============================================================================
+
+1. PREPARAÇÃO
+[ ] p0010     Restaurar fábrica (opcional) ..... 30
+[ ] p0970     Restaurar fábrica (opcional) ..... 1 (aguardar voltar a 0)
+[ ] p0010     Comissionamento rápido ........... 1
+[ ] p0015     Macro (fieldbus) ................. 7
+[ ] p0100     Norma do motor (kW / 60 Hz) ...... 2
+[ ] p0210     Tensão da rede do inversor ....... 220 V
+
+2. MOTOR (PLACA)
+[ ] p0300     Tipo de motor .................... INDUCT (indução)
+[ ] p0304     Tensão nominal do motor .......... ____ V (placa)
+[ ] p0305     Corrente nominal do motor ........ ____ A (placa)
+[ ] p0307     Potência nominal (2 cv) .......... ____ kW (placa; ≈ 1,5)
+[ ] p0308     Cos fi nominal ................... ____ (placa)
+[ ] p0310     Frequência nominal ............... 60 Hz
+[ ] p0311     Rotação nominal .................. ____ rpm (placa)
+[ ] p0335     Refrigeração do motor ............ SELF (autoventilado)
+
+3. APLICAÇÃO E RAMPAS
+[ ] p0500     Aplicação ........................ PUMP FAN
+[ ] p1080     Velocidade mínima ................ 0 rpm
+[ ] p1082     Velocidade máxima ................ ____ rpm (= p0311)
+[ ] p1120     Rampa de aceleração .............. 5 s
+[ ] p1121     Rampa de desaceleração ........... 5 s
+[ ] p1300     Controle (V/f quadrático) ........ 2
+[ ] p1900     Identificação do motor (não) ..... 0
+[ ] p3900     Fim do comissionamento rápido .... 3 (aguardar voltar a 0)
+
+4. PROFIBUS E PERMISSÃO
+[ ] p0918     Endereço PROFIBUS ................ 3
+[ ] p0922     Telegrama ........................ 1
+[ ] p2000     Rotação de referência (100 %) .... ____ rpm (= p1082)
+[ ] p0844[00] OFF2 fonte 1 (DI0) ............... r722.0
+[ ] p0845[00] OFF2 fonte 2 (PROFIBUS) .......... r2090.1
+
+5. FINALIZAR E SALVAR
+[ ] p0971     Salvar (ou EXTRAS > RAM-ROM) ..... 1 (aguardar voltar a 0)
+[ ]           Desligar e religar o inversor .... feito
+[ ] p1821     Inverter sentido (se preciso) .... 1
+
+==============================================================================
+FY105  ventilador M1  |  PROFIBUS 4  |  motor 0,5 cv
+==============================================================================
+
+1. PREPARAÇÃO
+[ ] p0010     Restaurar fábrica (opcional) ..... 30
+[ ] p0970     Restaurar fábrica (opcional) ..... 1 (aguardar voltar a 0)
+[ ] p0010     Comissionamento rápido ........... 1
+[ ] p0015     Macro (fieldbus) ................. 7
+[ ] p0100     Norma do motor (kW / 60 Hz) ...... 2
+[ ] p0210     Tensão da rede do inversor ....... 220 V
+
+2. MOTOR (PLACA)
+[ ] p0300     Tipo de motor .................... INDUCT (indução)
+[ ] p0304     Tensão nominal do motor .......... ____ V (placa)
+[ ] p0305     Corrente nominal do motor ........ ____ A (placa)
+[ ] p0307     Potência nominal (0,5 cv) ........ ____ kW (placa; ≈ 0,37)
+[ ] p0308     Cos fi nominal ................... ____ (placa)
+[ ] p0310     Frequência nominal ............... 60 Hz
+[ ] p0311     Rotação nominal .................. ____ rpm (placa)
+[ ] p0335     Refrigeração do motor ............ SELF (autoventilado)
+
+3. APLICAÇÃO E RAMPAS
+[ ] p0500     Aplicação ........................ PUMP FAN
+[ ] p1080     Velocidade mínima ................ 0 rpm
+[ ] p1082     Velocidade máxima ................ ____ rpm (= p0311)
+[ ] p1120     Rampa de aceleração .............. 5 s
+[ ] p1121     Rampa de desaceleração ........... 5 s
+[ ] p1300     Controle (V/f quadrático) ........ 2
+[ ] p1900     Identificação do motor (não) ..... 0
+[ ] p3900     Fim do comissionamento rápido .... 3 (aguardar voltar a 0)
+
+4. PROFIBUS E PERMISSÃO
+[ ] p0918     Endereço PROFIBUS ................ 4
+[ ] p0922     Telegrama ........................ 1
+[ ] p2000     Rotação de referência (100 %) .... ____ rpm (= p1082)
+[ ] p0844[00] OFF2 fonte 1 (DI0) ............... r722.0
+[ ] p0845[00] OFF2 fonte 2 (PROFIBUS) .......... r2090.1
+
+5. FINALIZAR E SALVAR
+[ ] p0971     Salvar (ou EXTRAS > RAM-ROM) ..... 1 (aguardar voltar a 0)
+[ ]           Desligar e religar o inversor .... feito
+[ ] p1821     Inverter sentido (se preciso) .... 1
+
+------------------------------------------------------------------------------
+LED BF verde fixo ........ OK
+LED BF apagado ........... PROFIBUS não usado
+LED BF vermelho lento .... configuração errada
+LED BF vermelho rápido ... sem comunicação

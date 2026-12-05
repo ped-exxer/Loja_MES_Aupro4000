@@ -1,0 +1,888 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <DocumentInfo>
+    <Created>2026-12-05T16:41:29.1749005Z</Created>
+    <ExportSetting>WithDefaults</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>STEP 7 Professional</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>STEP 7 Safety</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <OptionPackage>
+        <DisplayName>Tech WebApplication</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>WinCC Basic/Comfort/Advanced</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>WinCC Unified</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+  <SW.Blocks.OB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <CyclicTime>100</CyclicTime>
+      <HeaderAuthor />
+      <HeaderFamily />
+      <HeaderName />
+      <HeaderVersion>0.1</HeaderVersion>
+      <Interface>
+        <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+          <Section Name="Input">
+            <Member Name="Initial_Call" Datatype="Bool" Accessibility="Public" Informative="true">
+              <Comment>
+                <MultiLanguageText Lang="en-US">Initial call of this OB</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Event_Count" Datatype="Int" Accessibility="Public" Informative="true">
+              <Comment>
+                <MultiLanguageText Lang="en-US">Events discarded</MultiLanguageText>
+              </Comment>
+            </Member>
+          </Section>
+          <Section Name="Temp" />
+          <Section Name="Constant" />
+        </Sections>
+      </Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>Cyclic interrupt</Name>
+      <Namespace />
+      <Number>30</Number>
+      <PhaseOffset>0</PhaseOffset>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <SecondaryType>CyclicInterrupt</SecondaryType>
+      <SetENOAutomatically>false</SetENOAutomatically>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment">
+        <ObjectList>
+          <MultilingualTextItem ID="2" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text>Interrupção cíclica (100 ms): chama as 5 malhas PID em tempo fixo (o PID precisa de período constante), SEMPRE (I2, 2026-12-05).
+Malha desligada: Reset_PID_* = 1 (NOT Hab_PID_*, calculado no FC6) = modo inativo, saída 0; ao ligar, o PID passa ao modo guardado em Mode (3 = automático).
+Saídas: POT_AQUECEDOR, MV_Valvula e POT_BOMBA_NIVEL/_PRESSAO/_VAZAO (o FC1 escolhe a da malha ativa em POT_BOMBA).</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+      <SW.Blocks.CompileUnit ID="3" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v5">
+              <Parts>
+                <Access Scope="GlobalVariable" UId="21">
+                  <Symbol>
+                    <Component Name="Reset_PID_Temp" />
+                  </Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="22">
+                  <Symbol>
+                    <Component Name="SP_Temp" />
+                  </Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="23">
+                  <Symbol>
+                    <Component Name="PV_Temp" />
+                  </Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="24">
+                  <Symbol>
+                    <Component Name="POT_AQUECEDOR" />
+                  </Symbol>
+                </Access>
+                <Part Name="PID_Temp" Version="1.0" UId="25">
+                  <Instance Scope="GlobalVariable" UId="26">
+                    <Component Name="PID_TEMPERATURA" />
+                  </Instance>
+                </Part>
+              </Parts>
+              <Wires>
+                <Wire UId="49">
+                  <Powerrail />
+                  <NameCon UId="25" Name="en" />
+                </Wire>
+                <Wire UId="50">
+                  <IdentCon UId="22" />
+                  <NameCon UId="25" Name="Setpoint" />
+                </Wire>
+                <Wire UId="51">
+                  <IdentCon UId="23" />
+                  <NameCon UId="25" Name="Input" />
+                </Wire>
+                <Wire UId="52">
+                  <OpenCon UId="27" />
+                  <NameCon UId="25" Name="Input_PER" />
+                </Wire>
+                <Wire UId="53">
+                  <OpenCon UId="28" />
+                  <NameCon UId="25" Name="Disturbance" />
+                </Wire>
+                <Wire UId="54">
+                  <OpenCon UId="29" />
+                  <NameCon UId="25" Name="ManualEnable" />
+                </Wire>
+                <Wire UId="55">
+                  <OpenCon UId="30" />
+                  <NameCon UId="25" Name="ManualValue" />
+                </Wire>
+                <Wire UId="56">
+                  <OpenCon UId="31" />
+                  <NameCon UId="25" Name="ErrorAck" />
+                </Wire>
+                <Wire UId="57">
+                  <IdentCon UId="21" />
+                  <NameCon UId="25" Name="Reset" />
+                </Wire>
+                <Wire UId="58">
+                  <OpenCon UId="32" />
+                  <NameCon UId="25" Name="ModeActivate" />
+                </Wire>
+                <Wire UId="59">
+                  <OpenCon UId="33" />
+                  <NameCon UId="25" Name="Mode" />
+                </Wire>
+                <Wire UId="60">
+                  <OpenCon UId="34" />
+                  <NameCon UId="25" Name="Master" />
+                </Wire>
+                <Wire UId="61">
+                  <OpenCon UId="35" />
+                  <NameCon UId="25" Name="Slave" />
+                </Wire>
+                <Wire UId="62">
+                  <NameCon UId="25" Name="ScaledInput" />
+                  <OpenCon UId="36" />
+                </Wire>
+                <Wire UId="63">
+                  <NameCon UId="25" Name="OutputHeat" />
+                  <IdentCon UId="24" />
+                </Wire>
+                <Wire UId="64">
+                  <NameCon UId="25" Name="OutputCool" />
+                  <OpenCon UId="37" />
+                </Wire>
+                <Wire UId="65">
+                  <NameCon UId="25" Name="OutputHeat_PER" />
+                  <OpenCon UId="38" />
+                </Wire>
+                <Wire UId="66">
+                  <NameCon UId="25" Name="OutputCool_PER" />
+                  <OpenCon UId="39" />
+                </Wire>
+                <Wire UId="67">
+                  <NameCon UId="25" Name="OutputHeat_PWM" />
+                  <OpenCon UId="40" />
+                </Wire>
+                <Wire UId="68">
+                  <NameCon UId="25" Name="OutputCool_PWM" />
+                  <OpenCon UId="41" />
+                </Wire>
+                <Wire UId="69">
+                  <NameCon UId="25" Name="SetpointLimit_H" />
+                  <OpenCon UId="42" />
+                </Wire>
+                <Wire UId="70">
+                  <NameCon UId="25" Name="SetpointLimit_L" />
+                  <OpenCon UId="43" />
+                </Wire>
+                <Wire UId="71">
+                  <NameCon UId="25" Name="InputWarning_H" />
+                  <OpenCon UId="44" />
+                </Wire>
+                <Wire UId="72">
+                  <NameCon UId="25" Name="InputWarning_L" />
+                  <OpenCon UId="45" />
+                </Wire>
+                <Wire UId="73">
+                  <NameCon UId="25" Name="State" />
+                  <OpenCon UId="46" />
+                </Wire>
+                <Wire UId="74">
+                  <NameCon UId="25" Name="Error" />
+                  <OpenCon UId="47" />
+                </Wire>
+                <Wire UId="75">
+                  <NameCon UId="25" Name="ErrorBits" />
+                  <OpenCon UId="48" />
+                </Wire>
+              </Wires>
+            </FlgNet>
+          </NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="4" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="5" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text>Malha de temperatura do TQ-01: o PID_TEMPERATURA é chamado sempre. Com Hab_PID_Temp = 1 (Reset_PID_Temp = 0) compara PV_Temp com SP_Temp e calcula a potência do aquecedor (POT_AQUECEDOR); malha desligada: Reset = 1, modo inativo, saída 0.</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+          <MultilingualText ID="6" CompositionName="Title">
+            <ObjectList>
+              <MultilingualTextItem ID="7" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text>CONTROLE TEMPERATURA</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <SW.Blocks.CompileUnit ID="8" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v5">
+              <Parts>
+                <Access Scope="GlobalVariable" UId="21">
+                  <Symbol>
+                    <Component Name="Reset_PID_Nivel" />
+                  </Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="22">
+                  <Symbol>
+                    <Component Name="SP_Nivel" />
+                  </Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="23">
+                  <Symbol>
+                    <Component Name="NIVEL_LITROS" />
+                  </Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="24">
+                  <Symbol>
+                    <Component Name="POT_BOMBA_NIVEL" />
+                  </Symbol>
+                </Access>
+                <Part Name="PID_Compact" Version="2.2" UId="25">
+                  <Instance Scope="GlobalVariable" UId="26">
+                    <Component Name="PID_NIVEL" />
+                  </Instance>
+                </Part>
+              </Parts>
+              <Wires>
+                <Wire UId="44">
+                  <Powerrail />
+                  <NameCon UId="25" Name="en" />
+                </Wire>
+                <Wire UId="45">
+                  <IdentCon UId="22" />
+                  <NameCon UId="25" Name="Setpoint" />
+                </Wire>
+                <Wire UId="46">
+                  <IdentCon UId="23" />
+                  <NameCon UId="25" Name="Input" />
+                </Wire>
+                <Wire UId="47">
+                  <OpenCon UId="27" />
+                  <NameCon UId="25" Name="Input_PER" />
+                </Wire>
+                <Wire UId="48">
+                  <OpenCon UId="28" />
+                  <NameCon UId="25" Name="Disturbance" />
+                </Wire>
+                <Wire UId="49">
+                  <OpenCon UId="29" />
+                  <NameCon UId="25" Name="ManualEnable" />
+                </Wire>
+                <Wire UId="50">
+                  <OpenCon UId="30" />
+                  <NameCon UId="25" Name="ManualValue" />
+                </Wire>
+                <Wire UId="51">
+                  <OpenCon UId="31" />
+                  <NameCon UId="25" Name="ErrorAck" />
+                </Wire>
+                <Wire UId="52">
+                  <IdentCon UId="21" />
+                  <NameCon UId="25" Name="Reset" />
+                </Wire>
+                <Wire UId="53">
+                  <OpenCon UId="32" />
+                  <NameCon UId="25" Name="ModeActivate" />
+                </Wire>
+                <Wire UId="54">
+                  <OpenCon UId="33" />
+                  <NameCon UId="25" Name="Mode" />
+                </Wire>
+                <Wire UId="55">
+                  <NameCon UId="25" Name="ScaledInput" />
+                  <OpenCon UId="34" />
+                </Wire>
+                <Wire UId="56">
+                  <NameCon UId="25" Name="Output" />
+                  <IdentCon UId="24" />
+                </Wire>
+                <Wire UId="57">
+                  <NameCon UId="25" Name="Output_PER" />
+                  <OpenCon UId="35" />
+                </Wire>
+                <Wire UId="58">
+                  <NameCon UId="25" Name="Output_PWM" />
+                  <OpenCon UId="36" />
+                </Wire>
+                <Wire UId="59">
+                  <NameCon UId="25" Name="SetpointLimit_H" />
+                  <OpenCon UId="37" />
+                </Wire>
+                <Wire UId="60">
+                  <NameCon UId="25" Name="SetpointLimit_L" />
+                  <OpenCon UId="38" />
+                </Wire>
+                <Wire UId="61">
+                  <NameCon UId="25" Name="InputWarning_H" />
+                  <OpenCon UId="39" />
+                </Wire>
+                <Wire UId="62">
+                  <NameCon UId="25" Name="InputWarning_L" />
+                  <OpenCon UId="40" />
+                </Wire>
+                <Wire UId="63">
+                  <NameCon UId="25" Name="State" />
+                  <OpenCon UId="41" />
+                </Wire>
+                <Wire UId="64">
+                  <NameCon UId="25" Name="Error" />
+                  <OpenCon UId="42" />
+                </Wire>
+                <Wire UId="65">
+                  <NameCon UId="25" Name="ErrorBits" />
+                  <OpenCon UId="43" />
+                </Wire>
+              </Wires>
+            </FlgNet>
+          </NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="9" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="A" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text>Malha de nível do TQ-02: o PID_NIVEL é chamado sempre. Com Hab_PID_Nivel = 1 (Reset_PID_Nivel = 0) compara NIVEL_LITROS com SP_Nivel; a saída vai para POT_BOMBA_NIVEL e o FC1 a copia para POT_BOMBA. Malha desligada: Reset = 1, saída 0.</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+          <MultilingualText ID="B" CompositionName="Title">
+            <ObjectList>
+              <MultilingualTextItem ID="C" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text>CONTROLE NIVEL</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <SW.Blocks.CompileUnit ID="D" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v5">
+              <Parts>
+                <Access Scope="GlobalVariable" UId="21">
+                  <Symbol>
+                    <Component Name="Reset_PID_Vazao" />
+                  </Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="22">
+                  <Symbol>
+                    <Component Name="SP_Vazao" />
+                  </Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="23">
+                  <Symbol>
+                    <Component Name="VAZAO_REAL" />
+                  </Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="24">
+                  <Symbol>
+                    <Component Name="POT_BOMBA_VAZAO" />
+                  </Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="25">
+                  <Symbol>
+                    <Component Name="ERRO BITS" />
+                  </Symbol>
+                </Access>
+                <Part Name="PID_Compact" Version="2.2" UId="26">
+                  <Instance Scope="GlobalVariable" UId="27">
+                    <Component Name="PID_VAZÃO" />
+                  </Instance>
+                </Part>
+              </Parts>
+              <Wires>
+                <Wire UId="44">
+                  <Powerrail />
+                  <NameCon UId="26" Name="en" />
+                </Wire>
+                <Wire UId="45">
+                  <IdentCon UId="22" />
+                  <NameCon UId="26" Name="Setpoint" />
+                </Wire>
+                <Wire UId="46">
+                  <IdentCon UId="23" />
+                  <NameCon UId="26" Name="Input" />
+                </Wire>
+                <Wire UId="47">
+                  <OpenCon UId="28" />
+                  <NameCon UId="26" Name="Input_PER" />
+                </Wire>
+                <Wire UId="48">
+                  <OpenCon UId="29" />
+                  <NameCon UId="26" Name="Disturbance" />
+                </Wire>
+                <Wire UId="49">
+                  <OpenCon UId="30" />
+                  <NameCon UId="26" Name="ManualEnable" />
+                </Wire>
+                <Wire UId="50">
+                  <OpenCon UId="31" />
+                  <NameCon UId="26" Name="ManualValue" />
+                </Wire>
+                <Wire UId="51">
+                  <OpenCon UId="32" />
+                  <NameCon UId="26" Name="ErrorAck" />
+                </Wire>
+                <Wire UId="52">
+                  <IdentCon UId="21" />
+                  <NameCon UId="26" Name="Reset" />
+                </Wire>
+                <Wire UId="53">
+                  <OpenCon UId="33" />
+                  <NameCon UId="26" Name="ModeActivate" />
+                </Wire>
+                <Wire UId="54">
+                  <OpenCon UId="34" />
+                  <NameCon UId="26" Name="Mode" />
+                </Wire>
+                <Wire UId="55">
+                  <NameCon UId="26" Name="ScaledInput" />
+                  <OpenCon UId="35" />
+                </Wire>
+                <Wire UId="56">
+                  <NameCon UId="26" Name="Output" />
+                  <IdentCon UId="24" />
+                </Wire>
+                <Wire UId="57">
+                  <NameCon UId="26" Name="Output_PER" />
+                  <OpenCon UId="36" />
+                </Wire>
+                <Wire UId="58">
+                  <NameCon UId="26" Name="Output_PWM" />
+                  <OpenCon UId="37" />
+                </Wire>
+                <Wire UId="59">
+                  <NameCon UId="26" Name="SetpointLimit_H" />
+                  <OpenCon UId="38" />
+                </Wire>
+                <Wire UId="60">
+                  <NameCon UId="26" Name="SetpointLimit_L" />
+                  <OpenCon UId="39" />
+                </Wire>
+                <Wire UId="61">
+                  <NameCon UId="26" Name="InputWarning_H" />
+                  <OpenCon UId="40" />
+                </Wire>
+                <Wire UId="62">
+                  <NameCon UId="26" Name="InputWarning_L" />
+                  <OpenCon UId="41" />
+                </Wire>
+                <Wire UId="63">
+                  <NameCon UId="26" Name="State" />
+                  <OpenCon UId="42" />
+                </Wire>
+                <Wire UId="64">
+                  <NameCon UId="26" Name="Error" />
+                  <OpenCon UId="43" />
+                </Wire>
+                <Wire UId="65">
+                  <NameCon UId="26" Name="ErrorBits" />
+                  <IdentCon UId="25" />
+                </Wire>
+              </Wires>
+            </FlgNet>
+          </NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="E" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="F" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text>Malha de vazão pela bomba: o PID_VAZÃO é chamado sempre. Com Hab_PID_Vazao = 1 (Reset_PID_Vazao = 0) compara VAZAO_REAL com SP_Vazao; a saída vai para POT_BOMBA_VAZAO e o FC1 a copia para POT_BOMBA. Malha desligada: Reset = 1, saída 0.</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+          <MultilingualText ID="10" CompositionName="Title">
+            <ObjectList>
+              <MultilingualTextItem ID="11" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text>CONTROLE VAZAO</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <SW.Blocks.CompileUnit ID="12" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v5">
+              <Parts>
+                <Access Scope="GlobalVariable" UId="21">
+                  <Symbol>
+                    <Component Name="Reset_PID_Pressao" />
+                  </Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="22">
+                  <Symbol>
+                    <Component Name="SP_Pressao" />
+                  </Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="23">
+                  <Symbol>
+                    <Component Name="PRESSAO_REAL" />
+                  </Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="24">
+                  <Symbol>
+                    <Component Name="POT_BOMBA_PRESSAO" />
+                  </Symbol>
+                </Access>
+                <Part Name="PID_Compact" Version="2.2" UId="25">
+                  <Instance Scope="GlobalVariable" UId="26">
+                    <Component Name="PID_PRESSAO" />
+                  </Instance>
+                </Part>
+              </Parts>
+              <Wires>
+                <Wire UId="44">
+                  <Powerrail />
+                  <NameCon UId="25" Name="en" />
+                </Wire>
+                <Wire UId="45">
+                  <IdentCon UId="22" />
+                  <NameCon UId="25" Name="Setpoint" />
+                </Wire>
+                <Wire UId="46">
+                  <IdentCon UId="23" />
+                  <NameCon UId="25" Name="Input" />
+                </Wire>
+                <Wire UId="47">
+                  <OpenCon UId="27" />
+                  <NameCon UId="25" Name="Input_PER" />
+                </Wire>
+                <Wire UId="48">
+                  <OpenCon UId="28" />
+                  <NameCon UId="25" Name="Disturbance" />
+                </Wire>
+                <Wire UId="49">
+                  <OpenCon UId="29" />
+                  <NameCon UId="25" Name="ManualEnable" />
+                </Wire>
+                <Wire UId="50">
+                  <OpenCon UId="30" />
+                  <NameCon UId="25" Name="ManualValue" />
+                </Wire>
+                <Wire UId="51">
+                  <OpenCon UId="31" />
+                  <NameCon UId="25" Name="ErrorAck" />
+                </Wire>
+                <Wire UId="52">
+                  <IdentCon UId="21" />
+                  <NameCon UId="25" Name="Reset" />
+                </Wire>
+                <Wire UId="53">
+                  <OpenCon UId="32" />
+                  <NameCon UId="25" Name="ModeActivate" />
+                </Wire>
+                <Wire UId="54">
+                  <OpenCon UId="33" />
+                  <NameCon UId="25" Name="Mode" />
+                </Wire>
+                <Wire UId="55">
+                  <NameCon UId="25" Name="ScaledInput" />
+                  <OpenCon UId="34" />
+                </Wire>
+                <Wire UId="56">
+                  <NameCon UId="25" Name="Output" />
+                  <IdentCon UId="24" />
+                </Wire>
+                <Wire UId="57">
+                  <NameCon UId="25" Name="Output_PER" />
+                  <OpenCon UId="35" />
+                </Wire>
+                <Wire UId="58">
+                  <NameCon UId="25" Name="Output_PWM" />
+                  <OpenCon UId="36" />
+                </Wire>
+                <Wire UId="59">
+                  <NameCon UId="25" Name="SetpointLimit_H" />
+                  <OpenCon UId="37" />
+                </Wire>
+                <Wire UId="60">
+                  <NameCon UId="25" Name="SetpointLimit_L" />
+                  <OpenCon UId="38" />
+                </Wire>
+                <Wire UId="61">
+                  <NameCon UId="25" Name="InputWarning_H" />
+                  <OpenCon UId="39" />
+                </Wire>
+                <Wire UId="62">
+                  <NameCon UId="25" Name="InputWarning_L" />
+                  <OpenCon UId="40" />
+                </Wire>
+                <Wire UId="63">
+                  <NameCon UId="25" Name="State" />
+                  <OpenCon UId="41" />
+                </Wire>
+                <Wire UId="64">
+                  <NameCon UId="25" Name="Error" />
+                  <OpenCon UId="42" />
+                </Wire>
+                <Wire UId="65">
+                  <NameCon UId="25" Name="ErrorBits" />
+                  <OpenCon UId="43" />
+                </Wire>
+              </Wires>
+            </FlgNet>
+          </NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="13" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="14" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text>Malha de pressão do TQ-01: o PID_PRESSAO é chamado sempre. Com Hab_PID_Pressao = 1 (Reset_PID_Pressao = 0) compara PRESSAO_REAL com SP_Pressao; a saída vai para POT_BOMBA_PRESSAO e o FC1 a copia para POT_BOMBA. Malha desligada: Reset = 1, saída 0.</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+          <MultilingualText ID="15" CompositionName="Title">
+            <ObjectList>
+              <MultilingualTextItem ID="16" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text>CONTROLE PRESSÃO</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <SW.Blocks.CompileUnit ID="17" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v5">
+              <Parts>
+                <Access Scope="GlobalVariable" UId="21">
+                  <Symbol>
+                    <Component Name="Reset_PID_Valvula" />
+                  </Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="22">
+                  <Symbol>
+                    <Component Name="SP_Vazao" />
+                  </Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="23">
+                  <Symbol>
+                    <Component Name="VAZAO_REAL" />
+                  </Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="24">
+                  <Symbol>
+                    <Component Name="MV_Valvula" />
+                  </Symbol>
+                </Access>
+                <Part Name="PID_Compact" Version="2.2" UId="25">
+                  <Instance Scope="GlobalVariable" UId="26">
+                    <Component Name="PID_Valvula" />
+                  </Instance>
+                </Part>
+              </Parts>
+              <Wires>
+                <Wire UId="44">
+                  <Powerrail />
+                  <NameCon UId="25" Name="en" />
+                </Wire>
+                <Wire UId="45">
+                  <IdentCon UId="22" />
+                  <NameCon UId="25" Name="Setpoint" />
+                </Wire>
+                <Wire UId="46">
+                  <IdentCon UId="23" />
+                  <NameCon UId="25" Name="Input" />
+                </Wire>
+                <Wire UId="47">
+                  <OpenCon UId="27" />
+                  <NameCon UId="25" Name="Input_PER" />
+                </Wire>
+                <Wire UId="48">
+                  <OpenCon UId="28" />
+                  <NameCon UId="25" Name="Disturbance" />
+                </Wire>
+                <Wire UId="49">
+                  <OpenCon UId="29" />
+                  <NameCon UId="25" Name="ManualEnable" />
+                </Wire>
+                <Wire UId="50">
+                  <OpenCon UId="30" />
+                  <NameCon UId="25" Name="ManualValue" />
+                </Wire>
+                <Wire UId="51">
+                  <OpenCon UId="31" />
+                  <NameCon UId="25" Name="ErrorAck" />
+                </Wire>
+                <Wire UId="52">
+                  <IdentCon UId="21" />
+                  <NameCon UId="25" Name="Reset" />
+                </Wire>
+                <Wire UId="53">
+                  <OpenCon UId="32" />
+                  <NameCon UId="25" Name="ModeActivate" />
+                </Wire>
+                <Wire UId="54">
+                  <OpenCon UId="33" />
+                  <NameCon UId="25" Name="Mode" />
+                </Wire>
+                <Wire UId="55">
+                  <NameCon UId="25" Name="ScaledInput" />
+                  <OpenCon UId="34" />
+                </Wire>
+                <Wire UId="56">
+                  <NameCon UId="25" Name="Output" />
+                  <IdentCon UId="24" />
+                </Wire>
+                <Wire UId="57">
+                  <NameCon UId="25" Name="Output_PER" />
+                  <OpenCon UId="35" />
+                </Wire>
+                <Wire UId="58">
+                  <NameCon UId="25" Name="Output_PWM" />
+                  <OpenCon UId="36" />
+                </Wire>
+                <Wire UId="59">
+                  <NameCon UId="25" Name="SetpointLimit_H" />
+                  <OpenCon UId="37" />
+                </Wire>
+                <Wire UId="60">
+                  <NameCon UId="25" Name="SetpointLimit_L" />
+                  <OpenCon UId="38" />
+                </Wire>
+                <Wire UId="61">
+                  <NameCon UId="25" Name="InputWarning_H" />
+                  <OpenCon UId="39" />
+                </Wire>
+                <Wire UId="62">
+                  <NameCon UId="25" Name="InputWarning_L" />
+                  <OpenCon UId="40" />
+                </Wire>
+                <Wire UId="63">
+                  <NameCon UId="25" Name="State" />
+                  <OpenCon UId="41" />
+                </Wire>
+                <Wire UId="64">
+                  <NameCon UId="25" Name="Error" />
+                  <OpenCon UId="42" />
+                </Wire>
+                <Wire UId="65">
+                  <NameCon UId="25" Name="ErrorBits" />
+                  <OpenCon UId="43" />
+                </Wire>
+              </Wires>
+            </FlgNet>
+          </NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="18" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="19" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text>Malha de vazão pela válvula FV102: o PID_Valvula é chamado sempre. Com Hab_PID_Valvula = 1 (Reset_PID_Valvula = 0) compara VAZAO_REAL com SP_Vazao e calcula a abertura da válvula (MV_Valvula). Malha desligada: Reset = 1, saída 0.</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+          <MultilingualText ID="1A" CompositionName="Title">
+            <ObjectList>
+              <MultilingualTextItem ID="1B" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text>Controle Vazão Valvula</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <SW.Blocks.CompileUnit ID="1C" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource />
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="1D" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="1E" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text />
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+          <MultilingualText ID="1F" CompositionName="Title">
+            <ObjectList>
+              <MultilingualTextItem ID="20" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text />
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <MultilingualText ID="21" CompositionName="Title">
+        <ObjectList>
+          <MultilingualTextItem ID="22" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text />
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+    </ObjectList>
+  </SW.Blocks.OB>
+</Document>

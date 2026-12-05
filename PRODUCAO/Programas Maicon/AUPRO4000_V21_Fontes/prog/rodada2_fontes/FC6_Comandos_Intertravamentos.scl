@@ -1,0 +1,472 @@
+﻿FUNCTION "FC_Comandos_Intertravamentos" : Void
+TITLE = Comandos, intertravamentos e alarmes
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.3
+//Junta os comandos da IHM, das seletoras e da sequência da OP com os intertravamentos e calcula os comandos efetivos e os alarmes.
+//Saídas: memórias Sup_Hab_*, Hab_PID_* e Reset_PID_* (usadas pelo FC5, FC1, FC10 FC_Inversores e OB30) e DB_IHM.Status/Alarme;
+//setpoints SP_* das malhas (%MD50..%MD62).
+//Regras:
+//  - Emergência (%I1.4 = 0): zera todos os comandos da IHM. Os inversores param por STO (fiação); o CLP tira a marcha.
+//  - Intertravamento da bomba (LSH101, LSL105, FSL102, PSH103) zera os comandos que ligam a bomba.
+//    A FV102 em manual só é zerada pelo LSH-101 (TQ-02 cheio): com PSH-103/LSL-105/FSL-102 o operador pode abrir a
+//    FV102 em manual (alívio do TQ-01 para o TQ-02). A emergência zera tudo (linha geral).
+//  - Intertravamento do aquecedor (TSH104, falta de nível LSL104, PSH103) zera os comandos do aquecedor.
+//  - Temperatura máxima por software (TIT-104 bom acima de DB_OP.Param.Temp_Max_Aquecedor_C, libera abaixo dela menos
+//    Param.Temp_Max_Histerese_C): corta o aquecedor. Em manual zera o comando; em automático só tira a malha de
+//    temperatura (saída 0) e ela volta sozinha abaixo da histerese, sem pausar a OP (a pausa fica com TSH-104 e
+//    tempo-limite). Aquecedor em manual tem tempo máximo (menor com o TIT-104 ruim).
+//  - Falha de um inversor (telegrama, contato, sem comunicação ou motor comandado sem girar) zera os comandos daquele
+//    equipamento: depois do Reset_Falhas ele NÃO religa sozinho (precisa de um novo comando).
+//  - Uma seletora que ficou ligada durante um corte (ou já estava ligada quando o CLP passou para RUN) só volta a valer
+//    depois de ir para 0 (novo comando).
+//  - Malha PID só roda com o instrumento dela em status bom (byte de status PA >= 16#80, ou seja, bit 7 = 1).
+//    Malha desligada: o OB30 continua chamando o PID, com Reset = 1 (Reset_PID_*), e a saída vai a 0.
+//  - Modo automático (DB_IHM.Cmd.Modo_Automatico): a sequência da OP (FB3, DB_OP.Req) comanda os equipamentos;
+//    os comandos manuais da IHM/BluePlant são zerados e as seletoras S1..S4 são ignoradas (pedem rearme).
+//    Os pedidos DB_OP.Req só valem em automático.
+//  - Chaves de nível (LSL101, LSH101, LSL104, LSL105, FSL102) são NA: sem água abertas (0), com água fechadas (1).
+//Limitações conhecidas (registradas na revisão de 2026-12-05, não resolvidas aqui):
+//  - G120 p1080 (velocidade mínima): com p1080 > 0 a B1 gira mesmo com a malha pedindo 0 % e pode pressurizar
+//    o TQ-01 fechado no AQUECER. Conferir p1080 = 0 nos dois inversores (o PSH-103 protege por fio em 3,8 bar).
+//  - DB_IHM (e DB30/DB40) são acessíveis por PUT/GET sem senha: qualquer cliente S7 da rede escreve comandos (M9).
+//  - LSH-101 e TSH-104 são canais únicos NA/NF sem supervisão de fio: fio rompido do LSH-101 parece "sem nível alto"
+//    (a B1 pode transbordar o TQ-02). Não são funções de segurança; a segurança é a fiação (RA6/RA7) e o operador (M7).
+   VAR_TEMP 
+      emergOK : Bool;   // 1 = relé de segurança RS1 OK
+      lsl105Ativo : Bool;   // 1 = nível baixo no reservatório TQ-00
+      fsl102Ativo : Bool;   // 1 = contraseco da bomba B1
+      lsl104Ativo : Bool;   // 1 = nível baixo no TQ-01
+      psh103Ativo : Bool;   // 1 = pressão alta no TQ-01 (ou fio do PSH103 rompido)
+      tempOK : Bool;   // 1 = status PA do VTT10 (TIT-104) bom
+      tempMaxAtiva : Bool;   // 1 = aquecedor cortado pela temperatura máxima por software (com histerese)
+      borda100ms : Bool;   // 1 = passaram 100 ms (borda de subida do Clock_10Hz)
+      falhaFY102 : Bool;   // 1 = inversor da B1 em falha (telegrama, contato, sem comunicação ou sem girar)
+      falhaFY105 : Bool;   // 1 = inversor do ventilador M1 em falha
+      permBomba : Bool;   // 1 = bomba FY102 pode ligar
+      permAquec : Bool;   // 1 = aquecedor pode ligar
+      nPidBomba : Int;   // Quantas malhas foram pedidas para a bomba
+      conflito : Bool;   // Mais de uma malha pedida para a bomba
+      palavraAlarmes : Word;   // Montagem das palavras de alarme (bit n = alarme n)
+      seletoraS1Valida : Bool;   // S1 ligada e já rearmada (volta a valer depois de ir para 0)
+      seletoraS2Valida : Bool;   // S2 ligada e já rearmada
+      seletoraS3Valida : Bool;   // S3 ligada e já rearmada
+      seletoraS4Valida : Bool;   // S4 ligada e já rearmada
+      pedidoBomba : Bool;   // Bomba pedida na IHM ou pela seletora S1
+      pedidoAquecedor : Bool;   // Aquecedor pedido na IHM ou pela seletora S2
+      pedidoDreno : Bool;   // Dreno pedido na IHM, pela seletora S3 ou pela sequência da OP
+      pedidoArrefecimento : Bool;   // Arrefecimento pedido na IHM, pela seletora S4 ou pela sequência da OP
+      modoAuto : Bool;   // 1 = modo automático: a sequência da OP é dona dos equipamentos
+      pidNivel : Bool;   // Malha de nível pedida (IHM)
+      pidPressao : Bool;   // Malha de pressão pedida (IHM ou sequência da OP)
+      pidVazao : Bool;   // Malha de vazão pela bomba pedida (IHM)
+      pidTemp : Bool;   // Malha de temperatura pedida (IHM ou sequência da OP)
+      pidValvula : Bool;   // Malha de vazão pela válvula pedida (IHM ou sequência da OP)
+      limiteAquecManual_ms : DInt;   // Tempo máximo do aquecedor em manual agora (ms)
+   END_VAR
+
+
+BEGIN
+	
+	  // ===== 1. Leitura das chaves de segurança e de processo =====
+	  #emergOK := "ED EMERGENCIA";       // %I1.4: 1 = segurança OK
+	  #lsl104Ativo := NOT "ED LSL104";   // %I1.0: chave NA, fecha com água: 0 = TQ-01 sem nível
+	  #psh103Ativo := NOT "ED PSH103";   // %I0.6: contato NF: 1 = normal, 0 = pressão alta (ou fio rompido)
+	  #modoAuto := "DB_IHM".Cmd.Modo_Automatico;
+	  #tempOK := "ST_VTT10".%X7;         // status PA do TIT-104 bom (bit 7)
+	  // Temperatura máxima do aquecedor por software, com histerese (só com o TIT-104 bom; o TSH-104 corta por fio em 70 °C):
+	  // corta acima de Temp_Max_Aquecedor_C (68 °C) e só libera abaixo de Temp_Max_Aquecedor_C - Temp_Max_Histerese_C (66 °C)
+	  IF NOT #tempOK THEN
+	      "DB_OP".Interno.Temp_Max_Ativa := FALSE;   // sem medida o limite não atua (em manual vale o tempo máximo, 6.1)
+	  ELSIF "PV_Temp" > "DB_OP".Param.Temp_Max_Aquecedor_C THEN
+	      "DB_OP".Interno.Temp_Max_Ativa := TRUE;
+	  ELSIF "PV_Temp" < "DB_OP".Param.Temp_Max_Aquecedor_C - "DB_OP".Param.Temp_Max_Histerese_C THEN
+	      "DB_OP".Interno.Temp_Max_Ativa := FALSE;
+	  END_IF;
+	  #tempMaxAtiva := "DB_OP".Interno.Temp_Max_Ativa;
+	  // Borda de 100 ms para os tempos deste bloco
+	  #borda100ms := "Clock_10Hz" AND NOT "DB_OP".Interno.Clock_10Hz_Anterior_FC6;
+	  "DB_OP".Interno.Clock_10Hz_Anterior_FC6 := "Clock_10Hz";
+	
+	  // LSL105 e FSL102 (via relés RA8 e RA9): chaves NA, fecham com água (D7, 2026-12-05).
+	  // Com DB_IHM.Param.*_ATIVO_EM_1 = FALSE: entrada em 1 = há água (normal), 0 = sem água (alarme).
+	  // Nível baixo no reservatório TQ-00
+	  IF "DB_IHM".Param.LSL105_ATIVO_EM_1 THEN
+	      #lsl105Ativo := "ED LSL105";
+	  ELSE
+	      #lsl105Ativo := NOT "ED LSL105";
+	  END_IF;
+	  // Contraseco da bomba B1 (boia na sucção)
+	  IF "DB_IHM".Param.FSL102_ATIVO_EM_1 THEN
+	      #fsl102Ativo := "ED FSL102";
+	  ELSE
+	      #fsl102Ativo := NOT "ED FSL102";
+	  END_IF;
+	
+	  // 1.1 Falha dos inversores pelo contato do relé (borne 18, NF). Sentido em DB_IHM.Param.FALHA_INV_ATIVA_EM_1.
+	  IF "DB_IHM".Param.FALHA_INV_ATIVA_EM_1 THEN
+	      "DB_IHM".Status.FY102.Falha_Contato := "ED FL INV FY102";
+	      "DB_IHM".Status.FY105.Falha_Contato := "ED FL INV FY105";
+	  ELSE
+	      "DB_IHM".Status.FY102.Falha_Contato := NOT "ED FL INV FY102";
+	      "DB_IHM".Status.FY105.Falha_Contato := NOT "ED FL INV FY105";
+	  END_IF;
+	
+	  // 1.2 Motor comandado sem girar: marcha ligada (FC5 / FC10 do ciclo anterior), inversor comunicando e sem falha,
+	  // mas ZSW1.2 "em operação" = 0 por Param.Tempo_Motor_Sem_Girar_s. A falha fica até o Reset_Falhas (IHM/BluePlant).
+	  // Só conta depois do ON efetivo (FB1 ON_Enviado: atraso da DI0 cumprido e inversor pronto) ou se o inversor não
+	  // ficou pronto (FB1 Nao_Ficou_Pronto, Param.Espera_Pronto_Inversor_ms): a espera da partida não vira falha.
+	  IF "DB_IHM".Cmd.Reset_Falhas THEN
+	      "DB_IHM".Alarme.FY102_Sem_Girar := FALSE;
+	      "DB_IHM".Alarme.FY105_Sem_Girar := FALSE;
+	      "DB_OP".Interno.FY102_Sem_Girar_ms := 0;
+	      "DB_OP".Interno.FY105_Sem_Girar_ms := 0;
+	  END_IF;
+	  // FY102 - bomba B1
+	  IF "SD FY102" AND #emergOK AND "DB_FY102".Comunicacao_OK AND NOT "DB_FY102".Falha AND NOT "DB_FY102".Operando
+	     AND ("DB_FY102".ON_Enviado OR "DB_FY102".Nao_Ficou_Pronto) THEN
+	      IF #borda100ms THEN
+	          "DB_OP".Interno.FY102_Sem_Girar_ms := "DB_OP".Interno.FY102_Sem_Girar_ms + 100;
+	      END_IF;
+	  ELSE
+	      "DB_OP".Interno.FY102_Sem_Girar_ms := 0;
+	  END_IF;
+	  IF "DB_OP".Interno.FY102_Sem_Girar_ms >= "DB_OP".Param.Tempo_Motor_Sem_Girar_s * 1000 THEN
+	      "DB_IHM".Alarme.FY102_Sem_Girar := TRUE;
+	  END_IF;
+	  // FY105 - ventilador M1
+	  IF "SD FY105" AND #emergOK AND "DB_FY105".Comunicacao_OK AND NOT "DB_FY105".Falha AND NOT "DB_FY105".Operando
+	     AND ("DB_FY105".ON_Enviado OR "DB_FY105".Nao_Ficou_Pronto) THEN
+	      IF #borda100ms THEN
+	          "DB_OP".Interno.FY105_Sem_Girar_ms := "DB_OP".Interno.FY105_Sem_Girar_ms + 100;
+	      END_IF;
+	  ELSE
+	      "DB_OP".Interno.FY105_Sem_Girar_ms := 0;
+	  END_IF;
+	  IF "DB_OP".Interno.FY105_Sem_Girar_ms >= "DB_OP".Param.Tempo_Motor_Sem_Girar_s * 1000 THEN
+	      "DB_IHM".Alarme.FY105_Sem_Girar := TRUE;
+	  END_IF;
+	
+	  // 1.3 Inversor em falha: telegrama (ZSW1.3), contato do relé, sem comunicação PROFIBUS ou motor sem girar
+	  #falhaFY102 := "DB_FY102".Falha OR "DB_IHM".Status.FY102.Falha_Contato OR NOT "DB_FY102".Comunicacao_OK
+	                 OR "DB_IHM".Alarme.FY102_Sem_Girar;
+	  #falhaFY105 := "DB_FY105".Falha OR "DB_IHM".Status.FY105.Falha_Contato OR NOT "DB_FY105".Comunicacao_OK
+	                 OR "DB_IHM".Alarme.FY105_Sem_Girar;
+	
+	  // ===== 2. Permissões (intertravamentos) =====
+	  // Bomba B1 (FY102): os mesmos sinais também abrem a marcha por fio (relés RA7, RA8, RA9).
+	  // A bomba só pode ligar se nenhuma condição de bloqueio estiver ativa.
+	  IF NOT #emergOK THEN
+	      #permBomba := FALSE;     // emergência acionada
+	  ELSIF "ED LSH101" THEN
+	      #permBomba := FALSE;     // nível alto no TQ-02 (chave NA: 1 = água no nível alto)
+	  ELSIF #lsl105Ativo THEN
+	      #permBomba := FALSE;     // nível baixo no reservatório TQ-00
+	  ELSIF #fsl102Ativo THEN
+	      #permBomba := FALSE;     // contraseco: bomba sem água
+	  ELSIF #psh103Ativo THEN
+	      #permBomba := FALSE;     // pressão alta no TQ-01
+	  ELSE
+	      #permBomba := TRUE;      // tudo normal: bomba liberada
+	  END_IF;
+	
+	  // Aquecedor TZ104: o TSH104 também abre o contator KM1 por fio (relé RA6).
+	  IF NOT #emergOK THEN
+	      #permAquec := FALSE;     // emergência acionada
+	  ELSIF "ED TSH104" THEN
+	      #permAquec := FALSE;     // temperatura alta no TQ-01 (termostato)
+	  ELSIF #lsl104Ativo THEN
+	      #permAquec := FALSE;     // TQ-01 sem nível
+	  ELSIF #psh103Ativo THEN
+	      #permAquec := FALSE;     // pressão alta no TQ-01: aquecer aumentaria ainda mais a pressão
+	  ELSE
+	      #permAquec := TRUE;      // tudo normal: aquecedor liberado
+	  END_IF;
+	
+	  // ===== 3. Corte: zera os comandos da IHM (exige um novo comando depois) =====
+	  // Emergência ou modo automático: desliga todos os comandos manuais (no automático quem comanda é a sequência)
+	  IF NOT #emergOK OR #modoAuto THEN
+	      "DB_IHM".Cmd.Liga_Bomba_FY102 := FALSE;
+	      "DB_IHM".Cmd.Liga_Arrefecimento := FALSE;
+	      "DB_IHM".Cmd.Liga_Aquecedor := FALSE;
+	      "DB_IHM".Cmd.Abre_Dreno_VY01 := FALSE;
+	      "DB_IHM".Cmd.Valvula_FV102_Man := FALSE;
+	      "DB_IHM".Cmd.PID_Nivel := FALSE;
+	      "DB_IHM".Cmd.PID_Pressao := FALSE;
+	      "DB_IHM".Cmd.PID_Vazao := FALSE;
+	      "DB_IHM".Cmd.PID_Temp := FALSE;
+	      "DB_IHM".Cmd.PID_Valvula := FALSE;
+	  END_IF;
+	  // Bomba bloqueada: desliga os comandos que usam a bomba
+	  IF NOT #permBomba THEN
+	      "DB_IHM".Cmd.Liga_Bomba_FY102 := FALSE;
+	      "DB_IHM".Cmd.PID_Nivel := FALSE;
+	      "DB_IHM".Cmd.PID_Pressao := FALSE;
+	      "DB_IHM".Cmd.PID_Vazao := FALSE;
+	      "DB_IHM".Cmd.PID_Valvula := FALSE;
+	  END_IF;
+	  // TQ-02 cheio (LSH-101): fecha a FV102 em manual (C1: a FV102 enche o TQ-02 pela pressão do TQ-01).
+	  // Só o LSH-101: com PSH-103, LSL-105 ou FSL-102 a FV102 manual continua (alívio do TQ-01 para o TQ-02, N1).
+	  IF "ED LSH101" THEN
+	      "DB_IHM".Cmd.Valvula_FV102_Man := FALSE;
+	  END_IF;
+	  // Aquecedor bloqueado ou acima da temperatura máxima: desliga os comandos manuais do aquecedor
+	  // (em automático eles já estão em 0; a malha da OP só é tirada na seção 6)
+	  IF NOT #permAquec OR #tempMaxAtiva THEN
+	      "DB_IHM".Cmd.Liga_Aquecedor := FALSE;
+	      "DB_IHM".Cmd.PID_Temp := FALSE;
+	  END_IF;
+	  // Inversor da B1 em falha: desliga os comandos que giram a B1 (depois do reset ela não religa sozinha, I5)
+	  IF #falhaFY102 THEN
+	      "DB_IHM".Cmd.Liga_Bomba_FY102 := FALSE;
+	      "DB_IHM".Cmd.PID_Nivel := FALSE;
+	      "DB_IHM".Cmd.PID_Pressao := FALSE;
+	      "DB_IHM".Cmd.PID_Vazao := FALSE;
+	      "DB_IHM".Cmd.PID_Valvula := FALSE;
+	  END_IF;
+	  // Inversor do ventilador M1 em falha: desliga o arrefecimento
+	  IF #falhaFY105 THEN
+	      "DB_IHM".Cmd.Liga_Arrefecimento := FALSE;
+	  END_IF;
+	
+	  // ===== 4. Rearme das seletoras do painel =====
+	  // Depois de um corte, a seletora tem que voltar para 0 antes de religar.
+	  // Rearme = 1 enquanto a seletora continuar ligada depois do corte; volta a 0 quando a seletora for para 0.
+	  // No modo automático as seletoras não valem: ligada = espera rearme (D11).
+	
+	  // No primeiro ciclo (STOP -> RUN ou volta da energia) uma seletora já ligada não vale: tem que ir a 0 antes (I1)
+	  IF "FirstScan" THEN
+	      "DB_IHM".Status.Rearme_S1_Bomba := "ED CM LG FY102";
+	      "DB_IHM".Status.Rearme_S2_Aquecedor := "ED CM LG TZ104";
+	      "DB_IHM".Status.Rearme_S3_Dreno := "ED CM LG VY01";
+	      "DB_IHM".Status.Rearme_S4_Arrefecimento := "ED CM LG ARREF FY105";
+	  END_IF;
+	
+	  // S1 (%I0.0) bomba B1
+	  IF NOT #permBomba OR #modoAuto OR #falhaFY102 THEN
+	      "DB_IHM".Status.Rearme_S1_Bomba := "ED CM LG FY102";
+	  ELSIF NOT "ED CM LG FY102" THEN
+	      "DB_IHM".Status.Rearme_S1_Bomba := FALSE;
+	  END_IF;
+	  // S2 (%I0.1) aquecedor TZ104
+	  IF NOT #permAquec OR #tempMaxAtiva OR #modoAuto THEN
+	      "DB_IHM".Status.Rearme_S2_Aquecedor := "ED CM LG TZ104";
+	  ELSIF NOT "ED CM LG TZ104" THEN
+	      "DB_IHM".Status.Rearme_S2_Aquecedor := FALSE;
+	  END_IF;
+	  // S3 (%I0.2) dreno VY01
+	  IF NOT #emergOK OR #modoAuto THEN
+	      "DB_IHM".Status.Rearme_S3_Dreno := "ED CM LG VY01";
+	  ELSIF NOT "ED CM LG VY01" THEN
+	      "DB_IHM".Status.Rearme_S3_Dreno := FALSE;
+	  END_IF;
+	  // S4 (%I0.3) arrefecimento (ventilador M1 / FY105)
+	  IF NOT #emergOK OR #modoAuto OR #falhaFY105 THEN
+	      "DB_IHM".Status.Rearme_S4_Arrefecimento := "ED CM LG ARREF FY105";
+	  ELSIF NOT "ED CM LG ARREF FY105" THEN
+	      "DB_IHM".Status.Rearme_S4_Arrefecimento := FALSE;
+	  END_IF;
+	
+	  // ===== 5. Qualidade dos instrumentos PROFIBUS PA =====
+	  // Status bom = 16#80 ou mais, ou seja, bit 7 do byte de status em 1 (%X7 = bit 7)
+	  "DB_IHM".Status.Inst_OK_Nivel := "ST_VPT10_NIVEL".%X7;
+	  "DB_IHM".Status.Inst_OK_Pressao := "ST_VPT11_PRESSAO".%X7;
+	  "DB_IHM".Status.Inst_OK_Vazao := "ST_VPT10_VAZAO".%X7;
+	  "DB_IHM".Status.Inst_OK_Temp := #tempOK;
+	  "DB_IHM".Status.Inst_OK_Valvula := "ST_VVP10".%X7;
+	
+	  // ===== 6. Comandos efetivos (IHM OU seletora OU sequência da OP, e com permissão) =====
+	  // Seletora vale se estiver ligada e não estiver esperando rearme
+	  #seletoraS1Valida := "ED CM LG FY102" AND NOT "DB_IHM".Status.Rearme_S1_Bomba;
+	  #seletoraS2Valida := "ED CM LG TZ104" AND NOT "DB_IHM".Status.Rearme_S2_Aquecedor;
+	  #seletoraS3Valida := "ED CM LG VY01" AND NOT "DB_IHM".Status.Rearme_S3_Dreno;
+	  #seletoraS4Valida := "ED CM LG ARREF FY105" AND NOT "DB_IHM".Status.Rearme_S4_Arrefecimento;
+	
+	  // Pedido = botão da IHM OU seletora válida OU pedido da sequência da OP (DB_OP.Req, FB3; só em automático)
+	  #pedidoBomba := "DB_IHM".Cmd.Liga_Bomba_FY102 OR #seletoraS1Valida;
+	  #pedidoAquecedor := "DB_IHM".Cmd.Liga_Aquecedor OR #seletoraS2Valida;
+	  #pedidoDreno := "DB_IHM".Cmd.Abre_Dreno_VY01 OR #seletoraS3Valida OR ("DB_OP".Req.Dreno AND #modoAuto);
+	  #pedidoArrefecimento := "DB_IHM".Cmd.Liga_Arrefecimento OR #seletoraS4Valida OR ("DB_OP".Req.Arrefecimento AND #modoAuto);
+	
+	  // Comando efetivo = pedido E permissão
+	  "Sup_Hab_Bomba1" := #pedidoBomba AND #permBomba AND NOT #falhaFY102;
+	  "Sup_Hab_Aquecedor" := #pedidoAquecedor AND #permAquec AND NOT #tempMaxAtiva;
+	  "Sup_Hab_Solenoide" := #pedidoDreno AND #emergOK;
+	  "Sup_Hab_Ventilador" := #pedidoArrefecimento AND #emergOK AND NOT #falhaFY105;
+	  // Válvula FV102 em manual só pela IHM, e nunca com o TQ-02 no nível alto (C1: a FV102 enche o TQ-02 por pressão)
+	  "Sup_Hab_Valvula" := "DB_IHM".Cmd.Valvula_FV102_Man AND #emergOK AND NOT "ED LSH101";
+	
+	  // 6.1 Tempo máximo do aquecedor em MANUAL (C2): com o TIT-104 ruim nada mede a temperatura, então o aquecedor
+	  // desliga depois de Param.Tempo_Max_Aquec_Manual_s; com o TIT-104 bom, depois de Param.Tempo_Max_Aquec_Manual_OK_s.
+	  // No automático a sequência já pausa com o instrumento ruim. O aviso fica até um novo comando ou Reset_Falhas.
+	  IF #tempOK THEN
+	      #limiteAquecManual_ms := "DB_OP".Param.Tempo_Max_Aquec_Manual_OK_s * 1000;
+	  ELSE
+	      #limiteAquecManual_ms := "DB_OP".Param.Tempo_Max_Aquec_Manual_s * 1000;
+	  END_IF;
+	  IF "Sup_Hab_Aquecedor" THEN
+	      IF #borda100ms THEN
+	          "DB_OP".Interno.Aquec_Manual_ms := "DB_OP".Interno.Aquec_Manual_ms + 100;
+	      END_IF;
+	      "DB_IHM".Alarme.Aquecedor_Manual_Tempo := FALSE;   // ligado de novo: apaga o aviso
+	  ELSE
+	      "DB_OP".Interno.Aquec_Manual_ms := 0;
+	  END_IF;
+	  IF "Sup_Hab_Aquecedor" AND "DB_OP".Interno.Aquec_Manual_ms >= #limiteAquecManual_ms THEN
+	      "DB_IHM".Cmd.Liga_Aquecedor := FALSE;               // zera o comando da IHM/BluePlant
+	      IF "ED CM LG TZ104" THEN
+	          "DB_IHM".Status.Rearme_S2_Aquecedor := TRUE;    // a seletora S2 tem que voltar a 0
+	      END_IF;
+	      "Sup_Hab_Aquecedor" := FALSE;
+	      "DB_IHM".Alarme.Aquecedor_Manual_Tempo := TRUE;     // aviso: desligado por tempo
+	      "DB_OP".Interno.Aquec_Manual_ms := 0;
+	  END_IF;
+	  IF "DB_IHM".Cmd.Reset_Falhas THEN
+	      "DB_IHM".Alarme.Aquecedor_Manual_Tempo := FALSE;
+	  END_IF;
+	
+	  // Malhas pedidas: IHM OU sequência da OP (só em automático)
+	  #pidNivel := "DB_IHM".Cmd.PID_Nivel;
+	  #pidPressao := "DB_IHM".Cmd.PID_Pressao OR ("DB_OP".Req.PID_Pressao AND #modoAuto);
+	  #pidVazao := "DB_IHM".Cmd.PID_Vazao;
+	  #pidTemp := "DB_IHM".Cmd.PID_Temp OR ("DB_OP".Req.PID_Temp AND #modoAuto);
+	  #pidValvula := "DB_IHM".Cmd.PID_Valvula OR ("DB_OP".Req.PID_Valvula AND #modoAuto);
+	
+	  // Só uma malha pode comandar a bomba: se pedirem mais de uma, nenhuma roda (alarme Conflito_PID_Bomba).
+	  // Conta quantas malhas da bomba foram pedidas
+	  #nPidBomba := 0;
+	  IF #pidNivel THEN
+	      #nPidBomba := #nPidBomba + 1;
+	  END_IF;
+	  IF #pidPressao THEN
+	      #nPidBomba := #nPidBomba + 1;
+	  END_IF;
+	  IF #pidVazao THEN
+	      #nPidBomba := #nPidBomba + 1;
+	  END_IF;
+	  #conflito := #nPidBomba > 1;
+	
+	  // Cada malha roda se: foi pedida, o equipamento tem permissão e não está em falha, o instrumento está bom
+	  // e (malhas da bomba) não há conflito.
+	  "Hab_PID_Nivel" := #pidNivel AND #permBomba AND NOT #falhaFY102 AND "DB_IHM".Status.Inst_OK_Nivel AND NOT #conflito;
+	  "Hab_PID_Pressao" := #pidPressao AND #permBomba AND NOT #falhaFY102 AND "DB_IHM".Status.Inst_OK_Pressao AND NOT #conflito;
+	  "Hab_PID_Vazao" := #pidVazao AND #permBomba AND NOT #falhaFY102 AND "DB_IHM".Status.Inst_OK_Vazao AND NOT #conflito;
+	  // Malha da válvula usa o medidor de vazão como instrumento; nunca com o TQ-02 no nível alto (LSH-101, explícito)
+	  "Hab_PID_Valvula" := #pidValvula AND #permBomba AND NOT #falhaFY102 AND NOT "ED LSH101" AND "DB_IHM".Status.Inst_OK_Vazao;
+	  // Temperatura máxima: a malha sai (Reset, saída 0). Em automático o pedido da OP continua e a malha volta sozinha
+	  // abaixo da histerese, sem pausar a OP (N4)
+	  "Hab_PID_Temp" := #pidTemp AND #permAquec AND #tempOK AND NOT #tempMaxAtiva;
+	
+	  // 6.2 Reset das malhas no OB30 (I2): o OB30 chama os PIDs sempre; malha desligada = Reset 1 (modo inativo, saída 0).
+	  // Quando a malha liga, o Reset volta a 0 e o PID passa para o modo guardado em Mode (3 = automático).
+	  "Reset_PID_Nivel" := NOT "Hab_PID_Nivel";
+	  "Reset_PID_Pressao" := NOT "Hab_PID_Pressao";
+	  "Reset_PID_Vazao" := NOT "Hab_PID_Vazao";
+	  "Reset_PID_Temp" := NOT "Hab_PID_Temp";
+	  "Reset_PID_Valvula" := NOT "Hab_PID_Valvula";
+	
+	  // ===== 7. Status para a IHM =====
+	  "DB_IHM".Status.Emergencia_OK := #emergOK;
+	  "DB_IHM".Status.Permissao_Bomba := #permBomba;
+	  "DB_IHM".Status.Permissao_Aquecedor := #permAquec;
+	  "DB_IHM".Status.Modo_Auto_Bomba := "Hab_PID_Nivel" OR "Hab_PID_Pressao" OR "Hab_PID_Vazao";
+	  "DB_IHM".Status.PID_Nivel_Ativo := "Hab_PID_Nivel";
+	  "DB_IHM".Status.PID_Pressao_Ativo := "Hab_PID_Pressao";
+	  "DB_IHM".Status.PID_Vazao_Ativo := "Hab_PID_Vazao";
+	  "DB_IHM".Status.PID_Temp_Ativo := "Hab_PID_Temp";
+	  "DB_IHM".Status.PID_Valvula_Ativo := "Hab_PID_Valvula";
+	
+	  // ===== 8. Alarmes para a IHM =====
+	  "DB_IHM".Alarme.Emergencia := NOT #emergOK;
+	  "DB_IHM".Alarme.LSH101_Nivel_Alto_TQ02 := "ED LSH101";
+	  "DB_IHM".Alarme.LSL105_Nivel_Baixo_TQ00 := #lsl105Ativo;
+	  "DB_IHM".Alarme.FSL102_Contraseco := #fsl102Ativo;
+	  "DB_IHM".Alarme.PSH103_Pressao_Alta_TQ01 := #psh103Ativo;
+	  "DB_IHM".Alarme.TSH104_Temp_Alta_TQ01 := "ED TSH104";
+	  "DB_IHM".Alarme.LSL104_Nivel_Baixo_TQ01 := #lsl104Ativo;
+	  // Falha do inversor: pelo telegrama (ZSW1) ou pelo contato do relé (motor sem girar: alarme próprio, seção 1.2)
+	  "DB_IHM".Alarme.FY102_Falha := "DB_FY102".Falha OR "DB_IHM".Status.FY102.Falha_Contato;
+	  "DB_IHM".Alarme.FY105_Falha := "DB_FY105".Falha OR "DB_IHM".Status.FY105.Falha_Contato;
+	  "DB_IHM".Alarme.FY102_Sem_Comunicacao := NOT "DB_FY102".Comunicacao_OK;
+	  "DB_IHM".Alarme.FY105_Sem_Comunicacao := NOT "DB_FY105".Comunicacao_OK;
+	  // Instrumento com status ruim
+	  "DB_IHM".Alarme.Inst_Nivel_Ruim := NOT "DB_IHM".Status.Inst_OK_Nivel;
+	  "DB_IHM".Alarme.Inst_Pressao_Ruim := NOT "DB_IHM".Status.Inst_OK_Pressao;
+	  "DB_IHM".Alarme.Inst_Vazao_Ruim := NOT "DB_IHM".Status.Inst_OK_Vazao;
+	  "DB_IHM".Alarme.Inst_Temp_Ruim := NOT "DB_IHM".Status.Inst_OK_Temp;
+	  "DB_IHM".Alarme.Inst_Valvula_Ruim := NOT "DB_IHM".Status.Inst_OK_Valvula;
+	  "DB_IHM".Alarme.Conflito_PID_Bomba := #conflito;
+	  // Alguma seletora esperando ser levada a 0
+	  "DB_IHM".Alarme.Rearme_Seletora := "DB_IHM".Status.Rearme_S1_Bomba
+	                                     OR "DB_IHM".Status.Rearme_S2_Aquecedor
+	                                     OR "DB_IHM".Status.Rearme_S3_Dreno
+	                                     OR "DB_IHM".Status.Rearme_S4_Arrefecimento;
+	  // Aquecedor cortado pela temperatura máxima por software (com histerese)
+	  "DB_IHM".Alarme.Temp_Max_Aquecedor := #tempMaxAtiva;
+	
+	  // ===== 9. Palavras de alarme para a IHM Basic =====
+	  // As mesmas informações em palavras (bit n = alarme n), para os alarmes discretos da IHM.
+	  // Palavra 1: alarmes 0 a 15
+	  #palavraAlarmes := 16#0000;
+	  #palavraAlarmes.%X0 := "DB_IHM".Alarme.Emergencia;
+	  #palavraAlarmes.%X1 := "DB_IHM".Alarme.LSH101_Nivel_Alto_TQ02;
+	  #palavraAlarmes.%X2 := "DB_IHM".Alarme.LSL105_Nivel_Baixo_TQ00;
+	  #palavraAlarmes.%X3 := "DB_IHM".Alarme.FSL102_Contraseco;
+	  #palavraAlarmes.%X4 := "DB_IHM".Alarme.PSH103_Pressao_Alta_TQ01;
+	  #palavraAlarmes.%X5 := "DB_IHM".Alarme.TSH104_Temp_Alta_TQ01;
+	  #palavraAlarmes.%X6 := "DB_IHM".Alarme.LSL104_Nivel_Baixo_TQ01;
+	  #palavraAlarmes.%X7 := "DB_IHM".Alarme.FY102_Falha;
+	  #palavraAlarmes.%X8 := "DB_IHM".Alarme.FY105_Falha;
+	  #palavraAlarmes.%X9 := "DB_IHM".Alarme.FY102_Sem_Comunicacao;
+	  #palavraAlarmes.%X10 := "DB_IHM".Alarme.FY105_Sem_Comunicacao;
+	  #palavraAlarmes.%X11 := "DB_IHM".Alarme.Inst_Nivel_Ruim;
+	  #palavraAlarmes.%X12 := "DB_IHM".Alarme.Inst_Pressao_Ruim;
+	  #palavraAlarmes.%X13 := "DB_IHM".Alarme.Inst_Vazao_Ruim;
+	  #palavraAlarmes.%X14 := "DB_IHM".Alarme.Inst_Temp_Ruim;
+	  #palavraAlarmes.%X15 := "DB_IHM".Alarme.Inst_Valvula_Ruim;
+	  "DB_IHM".Alarmes_W1 := #palavraAlarmes;
+	
+	  // Palavra 2: alarmes 16 a 27 (bits 2..5, 10 e 11 vêm da sequência da OP, DB_OP.Alarme, calculados pelo FB3)
+	  #palavraAlarmes := 16#0000;
+	  #palavraAlarmes.%X0 := "DB_IHM".Alarme.Conflito_PID_Bomba;
+	  #palavraAlarmes.%X1 := "DB_IHM".Alarme.Rearme_Seletora;
+	  #palavraAlarmes.%X2 := "DB_OP".Alarme.Timeout_Etapa;        // etapa passou do tempo-limite (OP em pausa)
+	  #palavraAlarmes.%X3 := "DB_OP".Alarme.OP_Pausada;           // OP em pausa (motivo em DB_OP.Status.Motivo_Parada)
+	  #palavraAlarmes.%X4 := "DB_OP".Alarme.Instrumento_Ruim;     // instrumento PA ruim nas malhas da OP
+	  #palavraAlarmes.%X5 := "DB_OP".Alarme.LSL101_Sem_Produto;   // TQ-02 sem água na etapa aguardar
+	  #palavraAlarmes.%X6 := "DB_IHM".Alarme.FY102_Sem_Girar;     // B1 comandada e o inversor não está em operação
+	  #palavraAlarmes.%X7 := "DB_IHM".Alarme.FY105_Sem_Girar;     // M1 comandado e o inversor não está em operação
+	  #palavraAlarmes.%X8 := "DB_IHM".Alarme.Aquecedor_Manual_Tempo;   // aviso: aquecedor em manual desligado por tempo
+	  #palavraAlarmes.%X9 := "DB_IHM".Alarme.Temp_Max_Aquecedor;  // TIT-104 acima da temperatura máxima: aquecedor cortado
+	  #palavraAlarmes.%X10 := "DB_OP".Alarme.Plaus_Aquecimento;   // aquecer: potência alta e a temperatura não sobe
+	  #palavraAlarmes.%X11 := "DB_OP".Alarme.Tempo_Max_OP;        // a OP passou do tempo máximo
+	  "DB_IHM".Alarmes_W2 := #palavraAlarmes;
+	
+	  // ===== 10. Setpoints das malhas =====
+	  // As malhas PID do OB30 usam SP_Nivel, SP_Pressao, SP_Vazao e SP_Temp (%MD50..%MD62).
+	  // Com a OP rodando em automático (DB_OP.Req.Usar_SP, FB3) valem os setpoints da OP; senão os da IHM ou do BluePlant
+	  // (DB_IHM.SP, já validados pelo FC12). Unidades: nível em L (NIVEL_LITROS), pressão em bar,
+	  // vazão em L/min (VPT10 configurado em L/min), temperatura em °C.
+	  "SP_Nivel" := "DB_IHM".SP.Nivel_L;
+	  IF "DB_OP".Req.Usar_SP AND #modoAuto THEN
+	      "SP_Pressao" := "DB_OP".Req.SP_Pressao;
+	      "SP_Vazao" := "DB_OP".Req.SP_Vazao;
+	      "SP_Temp" := "DB_OP".Req.SP_Temp;
+	  ELSE
+	      "SP_Pressao" := "DB_IHM".SP.Pressao;
+	      "SP_Vazao" := "DB_IHM".SP.Vazao;
+	      "SP_Temp" := "DB_IHM".SP.Temp_C;
+	  END_IF;
+	  // Pressão: nunca acima do máximo do contrato (3,0 bar; o PSH-103 atua em 3,8 bar), nem pela IHM
+	  IF "SP_Pressao" > "DB_OP".Param.Faixa_Pressao_Max THEN
+	      "SP_Pressao" := "DB_OP".Param.Faixa_Pressao_Max;
+	  END_IF;
+	  // Temperatura: nunca acima do máximo da receita (65 °C), nem pela IHM; abaixo do corte do aquecedor (68/66 °C)
+	  IF "SP_Temp" > "DB_OP".Param.Faixa_Temp_Max THEN
+	      "SP_Temp" := "DB_OP".Param.Faixa_Temp_Max;
+	  END_IF;
+	
+	
+END_FUNCTION
+

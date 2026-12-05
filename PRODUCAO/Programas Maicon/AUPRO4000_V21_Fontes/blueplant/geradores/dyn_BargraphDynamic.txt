@@ -1,0 +1,121 @@
+{
+  "success": true,
+  "dynamic": {
+    "ElementType": "BargraphDynamic",
+    "Category": "Dynamic",
+    "CanvasOnly": true,
+    "Description": "Fill a shape proportionally based on tag value. Creates bar graph effect on rectangles.",
+    "Properties": [
+      {
+        "Name": "LinkedValue",
+        "Type": "String",
+        "Required": true,
+        "Default": null,
+        "Description": "Tag binding for current value (e.g., '@Tag.Tank.Level'). Note: actual C# property is 'Linkedvalue' but case-insensitive matching resolves this.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "MinValueLink",
+        "Type": "String",
+        "Required": false,
+        "Default": "0",
+        "Description": "Minimum value (0% fill). Can be constant or tag reference.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "MaxValueLink",
+        "Type": "String",
+        "Required": false,
+        "Default": "100",
+        "Description": "Maximum value (100% fill). Can be constant or tag reference.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "BarColor",
+        "Type": "Color",
+        "Required": false,
+        "Default": "#FF006400",
+        "Description": "Fill color for the bar portion.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "Orientation",
+        "Type": "Enum",
+        "Required": false,
+        "Default": "VerticalUp",
+        "Description": "Direction and axis of the bar fill (eBargraphOrientation enum).",
+        "ValidValues": [
+          "VerticalUp",
+          "VerticalDown",
+          "VerticalCenter",
+          "HorizontalLeft",
+          "HorizontalRight",
+          "HorizontalCenter"
+        ],
+        "Unit": null
+      },
+      {
+        "Name": "FillStart",
+        "Type": "String",
+        "Required": false,
+        "Default": "0",
+        "Description": "Fill percentage at minimum value (0-100).",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "FillEnd",
+        "Type": "String",
+        "Required": false,
+        "Default": "100",
+        "Description": "Fill percentage at maximum value (0-100).",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "BarColorThemeBrushId",
+        "Type": "Integer",
+        "Required": false,
+        "Default": -1,
+        "Description": "Theme brush ID for bar color (-1 for custom color).",
+        "ValidValues": null,
+        "Unit": null
+      }
+    ],
+    "DocLink": "https://docs.tatsoft.com/display/FX/Dynamic+Behavior+Control+Reference",
+    "ExtendedInfo": {
+      "Example": {
+        "Type": "BargraphDynamic",
+        "LinkedValue": "@Tag.Tank.Level",
+        "MinValueLink": "0",
+        "MaxValueLink": "100",
+        "BarColor": "#FF006400",
+        "Orientation": "VerticalUp"
+      },
+      "HorizontalExample": {
+        "Type": "BargraphDynamic",
+        "LinkedValue": "@Tag.Progress",
+        "MinValueLink": "0",
+        "MaxValueLink": "100",
+        "BarColor": "#FF0078D7",
+        "Orientation": "HorizontalLeft"
+      },
+      "Notes": "Apply to Rectangle shape. The shape's original Fill becomes the background, BarColor fills proportionally. Orientation controls fill direction: VerticalUp fills from bottom to top, HorizontalLeft fills from left to right, etc."
+    }
+  },
+  "category": "Data",
+  "incompatibleElements": [
+    "TextBlock",
+    "Label",
+    "Button",
+    "TrendChart",
+    "AlarmViewer"
+  ],
+  "stackingNote": "Multiple dynamics stack on one element; they apply in fixed order (Action -> ... -> TextOutput, by eDisplayDynamics order). Verify the combined visual result at runtime.",
+  "rendersOrder": 6,
+  "callNumber": 48
+}

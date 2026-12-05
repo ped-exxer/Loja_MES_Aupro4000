@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <Hmi.Screen.Screen ID="0">
+    <AttributeList><Name>S_Ref_AlarmB</Name><Number>94</Number></AttributeList>
+    <ObjectList>
+      <Hmi.Screen.ScreenLayer ID="1" CompositionName="Layers">
+        <AttributeList><Index>0</Index></AttributeList>
+        <ObjectList>
+          <Hmi.Screen.AlarmViewBasic ID="2" CompositionName="ScreenItems">
+            <AttributeList><ObjectName>Alarm view_1</ObjectName><Left>10</Left><Top>10</Top><Width>600</Width><Height>300</Height></AttributeList>
+          </Hmi.Screen.AlarmViewBasic>
+        </ObjectList>
+      </Hmi.Screen.ScreenLayer>
+    </ObjectList>
+  </Hmi.Screen.Screen>
+</Document>

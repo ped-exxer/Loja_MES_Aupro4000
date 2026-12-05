@@ -1,0 +1,1684 @@
+{
+  "success": true,
+  "tableType": "DisplaysList",
+  "detail": "full",
+  "count": 1,
+  "data": {
+    "ObjectIdentification": {
+      "TableType": "DisplaysList",
+      "SolutionName": "AUPRO4000_Supervisorio"
+    },
+    "ExportMetadata": {
+      "ExportDate": "2026-12-05T11:33:19.5896757-03:00",
+      "ExportUser": "MCP",
+      "ExportProduct": "Blueplant",
+      "ExportProductVersion": "bp-10.1.5.2120",
+      "ExportFormat": "1.1"
+    },
+    "Data": [
+      {
+        "Name": "Malhas_PID",
+        "Engine": "Portable",
+        "PanelType": "Canvas",
+        "DisplayMode": "Page",
+        "Navigate": true,
+        "Size": "1366 x 712",
+        "OnResize": "StretchUniform",
+        "Category": "MCP; ",
+        "Description": "Malhas PID: PV, SP, MV, liga/desliga e tendência",
+        "Elements": [
+          {
+            "Type": "Rectangle",
+            "Uid": "0",
+            "Left": 8,
+            "Top": 8,
+            "RadiusX": 4,
+            "RadiusY": 4,
+            "Fill": "theme:PanelBackground",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 675,
+            "Height": 346
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "1",
+            "Left": 20,
+            "Top": 16,
+            "LinkedValue": "Malha de pressão do TQ-01  (PIC-103 → B1 / FY102)",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Foreground": "theme:TextAccentForeground",
+            "Width": 651,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "2",
+            "Left": 22,
+            "Top": 54,
+            "LinkedValue": "PV",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 28
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "3",
+            "Left": 108,
+            "Top": 48,
+            "LinkedValue": "{@Tag.Bancada/Processo/PV_Pressao_TQ01} bar",
+            "FontWeight": "Bold",
+            "FontSize": 22,
+            "Width": 162,
+            "Height": 28,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "4",
+            "Left": 22,
+            "Top": 82.5,
+            "LinkedValue": "SP em uso",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "5",
+            "Left": 108,
+            "Top": 80,
+            "LinkedValue": "{@Tag.Bancada/Processo/SP_Ativo_Pressao} bar",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Width": 162,
+            "Height": 22,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "6",
+            "Left": 22,
+            "Top": 106.5,
+            "LinkedValue": "MV",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "7",
+            "Left": 108,
+            "Top": 104,
+            "LinkedValue": "{@Tag.Bancada/Processo/MV_Bomba} %",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Width": 162,
+            "Height": 22,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "8",
+            "Left": 22,
+            "Top": 130,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/PID_Pressao_Ativo",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "9",
+            "Left": 44,
+            "Top": 128,
+            "LinkedValue": "Malha em automático (PID ligado)",
+            "FontSize": 13,
+            "Width": 228,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "10",
+            "Left": 22,
+            "Top": 152,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Inst_OK_Pressao",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFEF4444"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FFEF4444",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "11",
+            "Left": 44,
+            "Top": 150,
+            "LinkedValue": "Instrumento OK",
+            "FontSize": 13,
+            "Width": 228,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "12",
+            "Left": 22,
+            "Top": 176,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "ForceChange": true,
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "SetValue",
+                  "ObjectLink": "@Tag.Bancada/Cmd/Liga_PID_Pressao",
+                  "ObjectValueLink": 1
+                }
+              },
+              {
+                "Type": "SecurityDynamic",
+                "ConfirmRequired": true,
+                "ConfirmMessage": "Ligar o PID de pressão (bomba B1)?"
+              }
+            ],
+            "LabelLink": "Ligar malha",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 118,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "13",
+            "Left": 146,
+            "Top": 176,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "ForceChange": true,
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "SetValue",
+                  "ObjectLink": "@Tag.Bancada/Cmd/Desliga_PID_Pressao",
+                  "ObjectValueLink": 1
+                }
+              }
+            ],
+            "LabelLink": "Desligar malha",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 118,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "14",
+            "Left": 22,
+            "Top": 218,
+            "LinkedValue": "Novo SP",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 20
+          },
+          {
+            "Type": "NumericTextBox",
+            "Uid": "15",
+            "Left": 108,
+            "Top": 212,
+            "LinkedValue": "@Tag.Bancada/SP/SP_Pressao",
+            "MinValueLink": 0,
+            "MaxValueLink": 3.5,
+            "CustomUnits": "bar",
+            "FormatLink": "N2",
+            "StepLink": 0.1,
+            "LabelLink": "Value",
+            "LabelWidthAuto": false,
+            "LabelPosition": "None",
+            "LabelBrush": "#FF000000",
+            "Localize": true,
+            "CaretBrush": "#FF000000",
+            "BorderBrush": "theme:DefaultBorder",
+            "Background": "theme:ControlBackground",
+            "FontSize": 14,
+            "VerticalContentAlignment": "Center",
+            "Width": 110,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "16",
+            "Left": 222,
+            "Top": 219,
+            "LinkedValue": "0–3.5",
+            "FontSize": 11,
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 60,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "17",
+            "Left": 22,
+            "Top": 254,
+            "LinkedValue": "B1 manual",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 20
+          },
+          {
+            "Type": "NumericTextBox",
+            "Uid": "18",
+            "Left": 108,
+            "Top": 248,
+            "LinkedValue": "@Tag.Bancada/SP/SP_Bomba_Man",
+            "MinValueLink": 0,
+            "MaxValueLink": 100,
+            "CustomUnits": "%",
+            "FormatLink": "N1",
+            "StepLink": 5,
+            "LabelLink": "Value",
+            "LabelWidthAuto": false,
+            "LabelPosition": "None",
+            "LabelBrush": "#FF000000",
+            "Localize": true,
+            "CaretBrush": "#FF000000",
+            "BorderBrush": "theme:DefaultBorder",
+            "Background": "theme:ControlBackground",
+            "FontSize": 14,
+            "VerticalContentAlignment": "Center",
+            "Width": 110,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "19",
+            "Left": 222,
+            "Top": 255,
+            "LinkedValue": "0–100",
+            "FontSize": 11,
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 60,
+            "Height": 20
+          },
+          {
+            "Type": "TrendChart",
+            "Uid": "20",
+            "Left": 283,
+            "Top": 44,
+            "Version": 1,
+            "LegendPlacement": "BottomPanel",
+            "XGridLines": 6,
+            "YGridLines": 5,
+            "VerticalCursor": true,
+            "Duration": "10m",
+            "XLabels": 4,
+            "YMaxValue": 4,
+            "YLabels": 5,
+            "LinkedValue": "@Tag.Bancada/Processo/PV_Pressao_TQ01",
+            "Width": 388,
+            "Height": 300,
+            "Background": "theme:ControlBackground",
+            "Foreground": "theme:TextForeground",
+            "BorderBrush": "theme:DefaultBorder",
+            "Pens": [
+              {
+                "Type": "TrendPen",
+                "Stroke": "#FF2563EB",
+                "LinkedValue": "@Tag.Bancada/Processo/PV_Pressao_TQ01",
+                "MinValue": 0,
+                "MaxValue": 4,
+                "LimitMinMaxValue": true,
+                "PenLabel": "PV (bar)",
+                "StrokeThickness": 2.0
+              },
+              {
+                "Type": "TrendPen",
+                "Stroke": "#FFF97316",
+                "LinkedValue": "@Tag.Bancada/Processo/SP_Ativo_Pressao",
+                "MinValue": 0,
+                "MaxValue": 4,
+                "LimitMinMaxValue": true,
+                "PenLabel": "SP (bar)",
+                "StrokeThickness": 2.0
+              },
+              {
+                "Type": "TrendPen",
+                "Stroke": "#FF9333EA",
+                "LinkedValue": "@Tag.Bancada/Processo/MV_Bomba",
+                "MinValue": 0,
+                "MaxValue": 100,
+                "LimitMinMaxValue": true,
+                "PenLabel": "MV B1 (%)",
+                "StrokeThickness": 2.0
+              }
+            ]
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "21",
+            "Left": 683,
+            "Top": 8,
+            "RadiusX": 4,
+            "RadiusY": 4,
+            "Fill": "theme:PanelBackground",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 675,
+            "Height": 346
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "22",
+            "Left": 695,
+            "Top": 16,
+            "LinkedValue": "Malha de temperatura do TQ-01  (TIC-104 → aquecedor)",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Foreground": "theme:TextAccentForeground",
+            "Width": 651,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "23",
+            "Left": 697,
+            "Top": 54,
+            "LinkedValue": "PV",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 28
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "24",
+            "Left": 783,
+            "Top": 48,
+            "LinkedValue": "{@Tag.Bancada/Processo/PV_Temp_TQ01} °C",
+            "FontWeight": "Bold",
+            "FontSize": 22,
+            "Width": 162,
+            "Height": 28,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "25",
+            "Left": 697,
+            "Top": 82.5,
+            "LinkedValue": "SP em uso",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "26",
+            "Left": 783,
+            "Top": 80,
+            "LinkedValue": "{@Tag.Bancada/Processo/SP_Ativo_Temp} °C",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Width": 162,
+            "Height": 22,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "27",
+            "Left": 697,
+            "Top": 106.5,
+            "LinkedValue": "MV",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "28",
+            "Left": 783,
+            "Top": 104,
+            "LinkedValue": "{@Tag.Bancada/Processo/MV_Aquecedor} %",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Width": 162,
+            "Height": 22,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "29",
+            "Left": 697,
+            "Top": 130,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/PID_Temp_Ativo",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "30",
+            "Left": 719,
+            "Top": 128,
+            "LinkedValue": "Malha em automático (PID ligado)",
+            "FontSize": 13,
+            "Width": 228,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "31",
+            "Left": 697,
+            "Top": 152,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Inst_OK_Temp",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFEF4444"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FFEF4444",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "32",
+            "Left": 719,
+            "Top": 150,
+            "LinkedValue": "Instrumento OK",
+            "FontSize": 13,
+            "Width": 228,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "33",
+            "Left": 697,
+            "Top": 176,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "ForceChange": true,
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "SetValue",
+                  "ObjectLink": "@Tag.Bancada/Cmd/Liga_PID_Temp",
+                  "ObjectValueLink": 1
+                }
+              },
+              {
+                "Type": "SecurityDynamic",
+                "ConfirmRequired": true,
+                "ConfirmMessage": "Ligar o PID de temperatura (aquecedor)?"
+              }
+            ],
+            "LabelLink": "Ligar malha",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 118,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "34",
+            "Left": 821,
+            "Top": 176,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "ForceChange": true,
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "SetValue",
+                  "ObjectLink": "@Tag.Bancada/Cmd/Desliga_PID_Temp",
+                  "ObjectValueLink": 1
+                }
+              }
+            ],
+            "LabelLink": "Desligar malha",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 118,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "35",
+            "Left": 697,
+            "Top": 218,
+            "LinkedValue": "Novo SP",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 20
+          },
+          {
+            "Type": "NumericTextBox",
+            "Uid": "36",
+            "Left": 783,
+            "Top": 212,
+            "LinkedValue": "@Tag.Bancada/SP/SP_Temp",
+            "MinValueLink": 0,
+            "MaxValueLink": 68,
+            "CustomUnits": "°C",
+            "FormatLink": "N1",
+            "LabelLink": "Value",
+            "LabelWidthAuto": false,
+            "LabelPosition": "None",
+            "LabelBrush": "#FF000000",
+            "Localize": true,
+            "CaretBrush": "#FF000000",
+            "BorderBrush": "theme:DefaultBorder",
+            "Background": "theme:ControlBackground",
+            "FontSize": 14,
+            "VerticalContentAlignment": "Center",
+            "Width": 110,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "37",
+            "Left": 897,
+            "Top": 219,
+            "LinkedValue": "0–68",
+            "FontSize": 11,
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 60,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "38",
+            "Left": 697,
+            "Top": 254,
+            "LinkedValue": "Aquec. manual",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 20
+          },
+          {
+            "Type": "NumericTextBox",
+            "Uid": "39",
+            "Left": 783,
+            "Top": 248,
+            "LinkedValue": "@Tag.Bancada/SP/SP_Aquecedor_Man",
+            "MinValueLink": 0,
+            "MaxValueLink": 100,
+            "CustomUnits": "%",
+            "FormatLink": "N1",
+            "StepLink": 5,
+            "LabelLink": "Value",
+            "LabelWidthAuto": false,
+            "LabelPosition": "None",
+            "LabelBrush": "#FF000000",
+            "Localize": true,
+            "CaretBrush": "#FF000000",
+            "BorderBrush": "theme:DefaultBorder",
+            "Background": "theme:ControlBackground",
+            "FontSize": 14,
+            "VerticalContentAlignment": "Center",
+            "Width": 110,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "40",
+            "Left": 897,
+            "Top": 255,
+            "LinkedValue": "0–100",
+            "FontSize": 11,
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 60,
+            "Height": 20
+          },
+          {
+            "Type": "TrendChart",
+            "Uid": "41",
+            "Left": 958,
+            "Top": 44,
+            "Version": 1,
+            "LegendPlacement": "BottomPanel",
+            "XGridLines": 6,
+            "YGridLines": 5,
+            "VerticalCursor": true,
+            "Duration": "10m",
+            "XLabels": 4,
+            "YLabels": 5,
+            "LinkedValue": "@Tag.Bancada/Processo/PV_Temp_TQ01",
+            "Width": 388,
+            "Height": 300,
+            "Background": "theme:ControlBackground",
+            "Foreground": "theme:TextForeground",
+            "BorderBrush": "theme:DefaultBorder",
+            "Pens": [
+              {
+                "Type": "TrendPen",
+                "Stroke": "#FFEF4444",
+                "LinkedValue": "@Tag.Bancada/Processo/PV_Temp_TQ01",
+                "MinValue": 0,
+                "MaxValue": 100,
+                "LimitMinMaxValue": true,
+                "PenLabel": "PV (°C)",
+                "StrokeThickness": 2.0
+              },
+              {
+                "Type": "TrendPen",
+                "Stroke": "#FFF97316",
+                "LinkedValue": "@Tag.Bancada/Processo/SP_Ativo_Temp",
+                "MinValue": 0,
+                "MaxValue": 100,
+                "LimitMinMaxValue": true,
+                "PenLabel": "SP (°C)",
+                "StrokeThickness": 2.0
+              },
+              {
+                "Type": "TrendPen",
+                "Stroke": "#FF9333EA",
+                "LinkedValue": "@Tag.Bancada/Processo/MV_Aquecedor",
+                "MinValue": 0,
+                "MaxValue": 100,
+                "LimitMinMaxValue": true,
+                "PenLabel": "MV aquec. (%)",
+                "StrokeThickness": 2.0
+              }
+            ]
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "42",
+            "Left": 8,
+            "Top": 358,
+            "RadiusX": 4,
+            "RadiusY": 4,
+            "Fill": "theme:PanelBackground",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 675,
+            "Height": 346
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "43",
+            "Left": 20,
+            "Top": 366,
+            "LinkedValue": "Malhas de vazão  (FIC-102 → FV-102  /  FIC-102 → B1)",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Foreground": "theme:TextAccentForeground",
+            "Width": 651,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "44",
+            "Left": 22,
+            "Top": 404,
+            "LinkedValue": "PV",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 28
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "45",
+            "Left": 108,
+            "Top": 398,
+            "LinkedValue": "{@Tag.Bancada/Processo/PV_Vazao}",
+            "FontWeight": "Bold",
+            "FontSize": 22,
+            "Width": 162,
+            "Height": 28,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "46",
+            "Left": 22,
+            "Top": 432.5,
+            "LinkedValue": "SP em uso",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "47",
+            "Left": 108,
+            "Top": 430,
+            "LinkedValue": "{@Tag.Bancada/Processo/SP_Ativo_Vazao}",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Width": 162,
+            "Height": 22,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "48",
+            "Left": 22,
+            "Top": 456.5,
+            "LinkedValue": "MV",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "49",
+            "Left": 108,
+            "Top": 454,
+            "LinkedValue": "{@Tag.Bancada/Processo/MV_Valvula} %",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Width": 162,
+            "Height": 22,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "50",
+            "Left": 22,
+            "Top": 480,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/PID_Valvula_Ativo",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "51",
+            "Left": 44,
+            "Top": 478,
+            "LinkedValue": "PID da válvula FV-102 ligado",
+            "FontSize": 13,
+            "Width": 228,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "52",
+            "Left": 22,
+            "Top": 502,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/PID_Vazao_Ativo",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "53",
+            "Left": 44,
+            "Top": 500,
+            "LinkedValue": "PID de vazão na bomba B1 ligado",
+            "FontSize": 13,
+            "Width": 228,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "54",
+            "Left": 22,
+            "Top": 524,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Inst_OK_Vazao",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFEF4444"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FFEF4444",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "55",
+            "Left": 44,
+            "Top": 522,
+            "LinkedValue": "Instrumento OK",
+            "FontSize": 13,
+            "Width": 228,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "56",
+            "Left": 22,
+            "Top": 548,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "ForceChange": true,
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "SetValue",
+                  "ObjectLink": "@Tag.Bancada/Cmd/Liga_PID_Valvula",
+                  "ObjectValueLink": 1
+                }
+              },
+              {
+                "Type": "SecurityDynamic",
+                "ConfirmRequired": true,
+                "ConfirmMessage": "Ligar o PID de vazão na válvula FV-102?"
+              }
+            ],
+            "LabelLink": "Ligar PID FV-102",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 118,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "57",
+            "Left": 146,
+            "Top": 548,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "ForceChange": true,
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "SetValue",
+                  "ObjectLink": "@Tag.Bancada/Cmd/Desliga_PID_Valvula",
+                  "ObjectValueLink": 1
+                }
+              }
+            ],
+            "LabelLink": "Desligar PID FV-102",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 118,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "58",
+            "Left": 22,
+            "Top": 584,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "ForceChange": true,
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "SetValue",
+                  "ObjectLink": "@Tag.Bancada/Cmd/Liga_PID_Vazao",
+                  "ObjectValueLink": 1
+                }
+              },
+              {
+                "Type": "SecurityDynamic",
+                "ConfirmRequired": true,
+                "ConfirmMessage": "Ligar o PID de vazão na bomba B1?"
+              }
+            ],
+            "LabelLink": "Ligar PID B1",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 118,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "59",
+            "Left": 146,
+            "Top": 584,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "ForceChange": true,
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "SetValue",
+                  "ObjectLink": "@Tag.Bancada/Cmd/Desliga_PID_Vazao",
+                  "ObjectValueLink": 1
+                }
+              }
+            ],
+            "LabelLink": "Desligar PID B1",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 118,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "60",
+            "Left": 22,
+            "Top": 626,
+            "LinkedValue": "Novo SP",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 20
+          },
+          {
+            "Type": "NumericTextBox",
+            "Uid": "61",
+            "Left": 108,
+            "Top": 620,
+            "LinkedValue": "@Tag.Bancada/SP/SP_Vazao",
+            "MinValueLink": 0,
+            "MaxValueLink": 6000,
+            "FormatLink": "N1",
+            "StepLink": 50,
+            "LabelLink": "Value",
+            "LabelWidthAuto": false,
+            "LabelPosition": "None",
+            "LabelBrush": "#FF000000",
+            "Localize": true,
+            "CaretBrush": "#FF000000",
+            "BorderBrush": "theme:DefaultBorder",
+            "Background": "theme:ControlBackground",
+            "FontSize": 14,
+            "VerticalContentAlignment": "Center",
+            "Width": 110,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "62",
+            "Left": 222,
+            "Top": 627,
+            "LinkedValue": "0–6000",
+            "FontSize": 11,
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 60,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "63",
+            "Left": 22,
+            "Top": 662,
+            "LinkedValue": "FV-102 man.",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 20
+          },
+          {
+            "Type": "NumericTextBox",
+            "Uid": "64",
+            "Left": 108,
+            "Top": 656,
+            "LinkedValue": "@Tag.Bancada/SP/SP_Valvula_Man",
+            "MinValueLink": 0,
+            "MaxValueLink": 100,
+            "CustomUnits": "%",
+            "FormatLink": "N1",
+            "StepLink": 5,
+            "LabelLink": "Value",
+            "LabelWidthAuto": false,
+            "LabelPosition": "None",
+            "LabelBrush": "#FF000000",
+            "Localize": true,
+            "CaretBrush": "#FF000000",
+            "BorderBrush": "theme:DefaultBorder",
+            "Background": "theme:ControlBackground",
+            "FontSize": 14,
+            "VerticalContentAlignment": "Center",
+            "Width": 110,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "65",
+            "Left": 222,
+            "Top": 663,
+            "LinkedValue": "0–100",
+            "FontSize": 11,
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 60,
+            "Height": 20
+          },
+          {
+            "Type": "TrendChart",
+            "Uid": "66",
+            "Left": 283,
+            "Top": 394,
+            "Version": 1,
+            "LegendPlacement": "BottomPanel",
+            "XGridLines": 6,
+            "YGridLines": 5,
+            "VerticalCursor": true,
+            "Duration": "10m",
+            "XLabels": 4,
+            "YMaxValue": 6000,
+            "YLabels": 5,
+            "LinkedValue": "@Tag.Bancada/Processo/PV_Vazao",
+            "Width": 388,
+            "Height": 300,
+            "Background": "theme:ControlBackground",
+            "Foreground": "theme:TextForeground",
+            "BorderBrush": "theme:DefaultBorder",
+            "Pens": [
+              {
+                "Type": "TrendPen",
+                "Stroke": "#FF2563EB",
+                "LinkedValue": "@Tag.Bancada/Processo/PV_Vazao",
+                "MinValue": 0,
+                "MaxValue": 6000,
+                "LimitMinMaxValue": true,
+                "PenLabel": "PV vazão",
+                "StrokeThickness": 2.0
+              },
+              {
+                "Type": "TrendPen",
+                "Stroke": "#FFF97316",
+                "LinkedValue": "@Tag.Bancada/Processo/SP_Ativo_Vazao",
+                "MinValue": 0,
+                "MaxValue": 6000,
+                "LimitMinMaxValue": true,
+                "PenLabel": "SP vazão",
+                "StrokeThickness": 2.0
+              },
+              {
+                "Type": "TrendPen",
+                "Stroke": "#FF9333EA",
+                "LinkedValue": "@Tag.Bancada/Processo/MV_Valvula",
+                "MinValue": 0,
+                "MaxValue": 100,
+                "LimitMinMaxValue": true,
+                "PenLabel": "MV FV-102 (%)",
+                "StrokeThickness": 2.0
+              },
+              {
+                "Type": "TrendPen",
+                "Stroke": "#FF10B981",
+                "LinkedValue": "@Tag.Bancada/Processo/PV_Pos_Valvula",
+                "MinValue": 0,
+                "MaxValue": 100,
+                "LimitMinMaxValue": true,
+                "PenLabel": "Posição FV-102 (%)",
+                "StrokeThickness": 2.0
+              }
+            ]
+          },
+          {
+            "Type": "Rectangle",
+            "Uid": "67",
+            "Left": 683,
+            "Top": 358,
+            "RadiusX": 4,
+            "RadiusY": 4,
+            "Fill": "theme:PanelBackground",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 675,
+            "Height": 346
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "68",
+            "Left": 695,
+            "Top": 366,
+            "LinkedValue": "Malha de nível do TQ-02  (LIC-101 → B1 / FY102)",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Foreground": "theme:TextAccentForeground",
+            "Width": 651,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "69",
+            "Left": 697,
+            "Top": 404,
+            "LinkedValue": "PV",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 28
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "70",
+            "Left": 783,
+            "Top": 398,
+            "LinkedValue": "{@Tag.Bancada/Processo/PV_Nivel_TQ02} L",
+            "FontWeight": "Bold",
+            "FontSize": 22,
+            "Width": 162,
+            "Height": 28,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "71",
+            "Left": 697,
+            "Top": 432.5,
+            "LinkedValue": "SP em uso",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "72",
+            "Left": 783,
+            "Top": 430,
+            "LinkedValue": "{@Tag.Bancada/Processo/SP_Ativo_Nivel} L",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Width": 162,
+            "Height": 22,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "73",
+            "Left": 697,
+            "Top": 456.5,
+            "LinkedValue": "MV",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 22
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "74",
+            "Left": 783,
+            "Top": 454,
+            "LinkedValue": "{@Tag.Bancada/Processo/MV_Bomba} %",
+            "FontWeight": "Bold",
+            "FontSize": 15,
+            "Width": 162,
+            "Height": 22,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "75",
+            "Left": 697,
+            "Top": 480,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/PID_Nivel_Ativo",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FF94A3B8"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FF94A3B8",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "76",
+            "Left": 719,
+            "Top": 478,
+            "LinkedValue": "Malha em automático (PID ligado)",
+            "FontSize": 13,
+            "Width": 228,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Ellipse",
+            "Uid": "77",
+            "Left": 697,
+            "Top": 502,
+            "Dynamics": [
+              {
+                "Type": "FillColorDynamic",
+                "LinkedValue": "@Tag.Bancada/Status/Inst_OK_Nivel",
+                "BadQualityResourceId": -1,
+                "UndefinedQualityResourceId": -1,
+                "ChangeColorItems": [
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 0,
+                    "LimitColor": "#FFEF4444"
+                  },
+                  {
+                    "Type": "ChangeColorItem",
+                    "ChangeLimit": 1,
+                    "LimitColor": "#FF22C55E"
+                  }
+                ]
+              }
+            ],
+            "Fill": "#FFEF4444",
+            "Stroke": "theme:DefaultBorder",
+            "Width": 14,
+            "Height": 14
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "78",
+            "Left": 719,
+            "Top": 500,
+            "LinkedValue": "Instrumento OK",
+            "FontSize": 13,
+            "Width": 228,
+            "Height": 20,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "79",
+            "Left": 697,
+            "Top": 526,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "ForceChange": true,
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "SetValue",
+                  "ObjectLink": "@Tag.Bancada/Cmd/Liga_PID_Nivel",
+                  "ObjectValueLink": 1
+                }
+              },
+              {
+                "Type": "SecurityDynamic",
+                "ConfirmRequired": true,
+                "ConfirmMessage": "Ligar o PID de nível (bomba B1)?"
+              }
+            ],
+            "LabelLink": "Ligar malha",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 118,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "Button",
+            "Uid": "80",
+            "Left": 821,
+            "Top": 526,
+            "Dynamics": [
+              {
+                "Type": "ActionDynamic",
+                "ForceChange": true,
+                "MouseLeftButtonDown": {
+                  "Type": "DynamicActionInfo",
+                  "ActionType": "SetValue",
+                  "ObjectLink": "@Tag.Bancada/Cmd/Desliga_PID_Nivel",
+                  "ObjectValueLink": 1
+                }
+              }
+            ],
+            "LabelLink": "Desligar malha",
+            "Localize": true,
+            "BorderBrush": "theme:DefaultBorder",
+            "BorderThickness": "1,1,1,1",
+            "Background": "theme:ButtonBackground",
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Padding": "2,0,2,0",
+            "Width": 118,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "81",
+            "Left": 697,
+            "Top": 568,
+            "LinkedValue": "Novo SP",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 20
+          },
+          {
+            "Type": "NumericTextBox",
+            "Uid": "82",
+            "Left": 783,
+            "Top": 562,
+            "LinkedValue": "@Tag.Bancada/SP/SP_Nivel",
+            "MinValueLink": 0,
+            "MaxValueLink": 22,
+            "CustomUnits": "L",
+            "FormatLink": "N1",
+            "StepLink": 0.5,
+            "LabelLink": "Value",
+            "LabelWidthAuto": false,
+            "LabelPosition": "None",
+            "LabelBrush": "#FF000000",
+            "Localize": true,
+            "CaretBrush": "#FF000000",
+            "BorderBrush": "theme:DefaultBorder",
+            "Background": "theme:ControlBackground",
+            "FontSize": 14,
+            "VerticalContentAlignment": "Center",
+            "Width": 110,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "83",
+            "Left": 897,
+            "Top": 569,
+            "LinkedValue": "0–22",
+            "FontSize": 11,
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 60,
+            "Height": 20
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "84",
+            "Left": 697,
+            "Top": 604,
+            "LinkedValue": "B1 manual",
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 86,
+            "Height": 20
+          },
+          {
+            "Type": "NumericTextBox",
+            "Uid": "85",
+            "Left": 783,
+            "Top": 598,
+            "LinkedValue": "@Tag.Bancada/SP/SP_Bomba_Man",
+            "MinValueLink": 0,
+            "MaxValueLink": 100,
+            "CustomUnits": "%",
+            "FormatLink": "N1",
+            "StepLink": 5,
+            "LabelLink": "Value",
+            "LabelWidthAuto": false,
+            "LabelPosition": "None",
+            "LabelBrush": "#FF000000",
+            "Localize": true,
+            "CaretBrush": "#FF000000",
+            "BorderBrush": "theme:DefaultBorder",
+            "Background": "theme:ControlBackground",
+            "FontSize": 14,
+            "VerticalContentAlignment": "Center",
+            "Width": 110,
+            "Height": 30,
+            "Foreground": "theme:TextForeground"
+          },
+          {
+            "Type": "TextBlock",
+            "Uid": "86",
+            "Left": 897,
+            "Top": 605,
+            "LinkedValue": "0–100",
+            "FontSize": 11,
+            "Foreground": "theme:TextSubtleForeground",
+            "Width": 60,
+            "Height": 20
+          },
+          {
+            "Type": "TrendChart",
+            "Uid": "87",
+            "Left": 958,
+            "Top": 394,
+            "Version": 1,
+            "LegendPlacement": "BottomPanel",
+            "XGridLines": 6,
+            "YGridLines": 5,
+            "VerticalCursor": true,
+            "Duration": "10m",
+            "XLabels": 4,
+            "YMaxValue": 22,
+            "YLabels": 5,
+            "LinkedValue": "@Tag.Bancada/Processo/PV_Nivel_TQ02",
+            "Width": 388,
+            "Height": 300,
+            "Background": "theme:ControlBackground",
+            "Foreground": "theme:TextForeground",
+            "BorderBrush": "theme:DefaultBorder",
+            "Pens": [
+              {
+                "Type": "TrendPen",
+                "Stroke": "#FF2563EB",
+                "LinkedValue": "@Tag.Bancada/Processo/PV_Nivel_TQ02",
+                "MinValue": 0,
+                "MaxValue": 22,
+                "LimitMinMaxValue": true,
+                "PenLabel": "PV (L)",
+                "StrokeThickness": 2.0
+              },
+              {
+                "Type": "TrendPen",
+                "Stroke": "#FFF97316",
+                "LinkedValue": "@Tag.Bancada/Processo/SP_Ativo_Nivel",
+                "MinValue": 0,
+                "MaxValue": 22,
+                "LimitMinMaxValue": true,
+                "PenLabel": "SP (L)",
+                "StrokeThickness": 2.0
+              },
+              {
+                "Type": "TrendPen",
+                "Stroke": "#FF9333EA",
+                "LinkedValue": "@Tag.Bancada/Processo/MV_Bomba",
+                "MinValue": 0,
+                "MaxValue": 100,
+                "LimitMinMaxValue": true,
+                "PenLabel": "MV B1 (%)",
+                "StrokeThickness": 2.0
+              }
+            ]
+          }
+        ],
+        "NamespaceDeclarations": "T.Portable.Controls;",
+        "IsOpenInterval": 100,
+        "Contents": "CSharp\r\npublic void DisplayOpening() {\r\n\t// Add your code here\r\n}\r\npublic void DisplayIsOpen() {\r\n\t// Add your code here\r\n}\r\npublic void DisplayClosing() {\r\n\t// Add your code here\r\n}\r\n//This method is only called on Dialog displays\r\npublic bool DialogOnOK() {\r\n\t// Add your code here\r\n\treturn true;\r\n}"
+      }
+    ],
+    "currentTab": "List",
+    "pageDescription": "All display pages in the solution — Canvas for pixel-perfect layouts or Dashboard for responsive grid-based UIs."
+  },
+  "codeBehindIdioms": {
+    "codeBodySkeleton": "Contents is the BODY ONLY — never a class, namespace, or using/Imports declaration. The compiler wraps your body in a generated class at compile time. ScriptsTasks: raw method-body statements (int x = 5; @Tag.Total = x;). ScriptsClasses (ClassContent=Methods, default): method members only ('public static int Add(int a, int b) { return a + b; }') — no surrounding class. ScriptsClasses (ClassContent=Namespace): the ONE mode that accepts a full 'namespace X { public class Y { ... } }' declaration. DisplaysList / DisplaysSymbols: same body-only rule — Contents holds members of the generated Display class (lifecycle methods + click handlers). ScriptsExpressions.Expression: a single VB.NET EXPRESSION (not a statement), no semicolon, no return keyword — the value of the expression is assigned to ObjectName. For 'using' (C#) / 'Imports' (VB.NET), use the NamespaceDeclarations field instead — semicolon-separated (e.g., 'System.Linq;System.Text'). Putting 'public void Foo() { ... }' inside Contents fails with the misleading CS0106 'modifier public is not valid for this item' (the wrapper rejecting nested methods); the fix is to remove the wrapper, not the modifier.",
+    "displayLifecycle": "Display CodeBehind lifecycle methods — write each as a member of Contents with the EXACT signature shown (no parameters, void return). 'this' inside any of these is the Display instance (the wrapper exposes 'public TDisplayControl CurrentDisplay'). void DisplayOpening() — runs once before the page becomes visible (init / pre-load). void DisplayIsOpen() — runs periodically while the page is open (interval = IsOpenInterval ms, default 1000). void DisplayClosing() — runs once when the page is being closed (cleanup / save). void DialogOnOK() — Dialog-mode pages only; fires on the Dialog OK button. Element click / value-change handlers: declare them as 'public void <MethodName>()' members in Contents, then wire from the element via ActionDynamic { ActionType: 'RunScript', ObjectLink: '<MethodName>' }. Reach controls placed on the display via 'this.CurrentDisplay.GetControl(\"<Uid>\") as <TControlClass>' — controls are NOT auto-exposed by Name (see DisplaysList.CommonMistakes['CodeBehind control-by-name']).",
+    "compileSubsetRules": "Platform scripting is a .NET SUBSET — five constraints that fail at compile or behave differently than textbook .NET: (1) 'dynamic' is NOT supported — the compiler treats it as 'object' and rejects member access. Always use explicit 'as <FullyQualifiedType>' casts (see iteratingRuntimeLists for the canonical ListObj pattern). (2) @ prefix is MANDATORY in code for FX runtime objects (@Tag, @Server, @Info, @Alarm, @Client, @Security, @Display, @Script, @Dataset, @Historian, @Report, @Device); without @ the compiler treats the identifier as a local variable. (3) Tag default property = Value. '@Tag.X = 5' writes the value; '@Tag.X = @Tag.Y' COPIES the current value (NOT a reference). Other namespaces require explicit property names — there is no default property outside Tag. (4) Inside Contents do NOT add 'using' / 'Imports' / 'namespace' declarations — use the NamespaceDeclarations field for usings, and let the compiler generate the wrapping class. (5) async/await: supported in CodeBehind handlers and ScriptsTasks; inside ScriptsExpressions use synchronous expressions only.",
+    "browserNavigation": "@Client.OpenWebUrl(url) is the canonical browser-navigation API. Pass an absolute URL ('http://host:port/path?q=v') or a relative URL ('/reports/daily'). HTML5/OpenSilver opens the URL via window.open (new tab); WPF Smart Client launches via Process.Start. The runtime lowercases the URL and (for relative URLs not starting with http: / https:) prepends the FX docs base — pass absolute URLs when case or path matters. For internal FX displays use @Client.OpenDisplay instead — same-frame navigation, no browser hop. NEVER use OpenWebUrl to start an identity-provider sign-in: call @Client.LogOnSSOAsync(providerName) instead. A hand-written '/oidc/start' link is rejected with HTTP 400 — it cannot bind the one-time sign-in token to this client, and OpenWebUrl would also lowercase the provider name and open a new tab, both fatal to the flow (TDEV-2008).",
+    "displayNavigation": "@Client.OpenDisplay(\"DisplayName\") opens an FX display in the current client session. Variants: OpenDisplayAtPanel(name, panel), OpenDisplayAtIndex(name, index), OpenLayout(layoutName), OpenLayout(layoutName, initialDisplay), OpenPreviousPage(). Use these for FX-internal navigation; OpenWebUrl is for external URLs or browser-level redirects.",
+    "iteratingRuntimeLists": "Runtime collections like @Security.IdentityProviders, @Security.User, @Alarm.Group are typed ListObj<T>. Iterate with foreach + cast each item to its row type via 'as T.Modules.<Module>.<RowClass>' — the full namespace is required because Display/Script CodeBehind compiles without 'using T.Modules.*'. Pattern:\n  foreach (var item in @Security.IdentityProviders) {\n      var idp = item as T.Modules.Security.SecurityIdentityProvider;\n      if (idp == null) continue;\n      if (idp.Active && idp.AuthType == eIdentityProviderAuthType.OIDC) {\n          /* use idp.Name, idp.Authority, idp.ClientId, etc. */\n      }\n  }\nAlways null-check the 'as' cast.",
+    "directLookup": "Direct lookup by name returns the typed row: @Security.IdentityProviders[\"Keycloak\"].Authority, @Security.User[\"Operator1\"].UserPermission, @Alarm.Group[\"Critical\"].ActiveCount. Returns null when the named row does not exist — null-check before accessing properties.",
+    "rowClassNamespaces": "Row classes live under T.Modules.<Module>: T.Modules.Security.SecurityIdentityProvider, T.Modules.Security.SecurityUser, T.Modules.Alarm.AlarmGroup, T.Modules.Alarm.AlarmItem, T.Modules.Device.DeviceChannel, T.Modules.Historian.HistorianTag, T.Modules.Dataset.DatasetQuery, T.Modules.Display.Display, etc. Use the full namespace in 'as' casts — Display/Script CodeBehind compiles without 'using T.Modules.*' by default.",
+    "queryParams": "Read the browser query string from CodeBehind via @Client.QueryParams[\"keyName\"] (case-sensitive key, returns null when missing). Used by the OIDC return-trip: @Client.QueryParams[\"identityToken\"] redeems via @Security.LogOnWithTokenAsync(providerName, identityToken).",
+    "logonAuth": "Password login: @Client.LogOnAsync(user, password) returns Task<int> (eSecurityErrors). Token / OIDC login: @Security.LogOnWithTokenAsync(providerName, identityToken) returns Task<LogOnTokenResult> — JWTs MUST go through this path, never @Security.LogOn (the password slot is encrypted via TPassword.EncryptPassword and mangles tokens). Guest / log-off: @Client.LogOnGuestAsync(). No separate LogOff method exists — switch to Guest is the FX log-off semantic."
+  },
+  "callNumber": 3,
+  "responseChars": 61519
+}

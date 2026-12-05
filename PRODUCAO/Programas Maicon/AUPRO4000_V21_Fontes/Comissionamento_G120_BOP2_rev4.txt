@@ -1,0 +1,130 @@
+﻿AUPRO4000 - SINAMICS G120  CU240E-2 DP + BOP-2 + PM240-2   rev4 04/12/2026
+FY102  bomba B1  |  PROFIBUS 3  |  motor WEG 2 cv (≈1,5 kW), 220 V
+==============================================================================
+TECLAS  ▲/▼ muda menu, tela ou valor    OK entra/confirma    ESC volta
+        ESC > 3 s = tela inicial   segurar OK > 5 s = editar dígito a dígito
+        ____ = valor da placa do motor    [ ] = marcar ao concluir
+==============================================================================
+
+BOP-2   ESC > 3 s, depois ESC: visor MONITOR
+│       ▼: MONITOR > CONTROL > DIAGNOS > PARAMS > SETUP > EXTRAS
+│
+├── 1. EXTRAS   (opcional: restaurar fábrica)
+│   └── [ ] DRVRESET .................. OK > OK, aguardar -DONE-
+│               (ou em EXPERT: p0010 = 30, p0970 = 1)
+│
+├── 2. SETUP   (comissionamento rápido; cada tela: OK > valor > OK)
+│   ├── [ ] RESET ..................... nO
+│   ├── [ ] DRV APPL  (p0096) ......... EXPERT  (se aparecer)
+│   ├── [ ] EUR/USA   (p0100) ......... KW 60HZ  (= 2)
+│   ├── [ ] LOAD TYP  (p0205) ......... manter (OK > OK)
+│   ├── [ ] INV VOLT  (p0210) ......... 220
+│   ├── [ ] MOT TYPE  (p0300) ......... INDUCT  (= 1, conferir)
+│   ├── [ ] MOT CODE  (p0301) ......... 0  (se aparecer)
+│   ├── [ ] MOT VOLT  (p0304) ......... ____ V (placa)
+│   ├── [ ] MOT CURR  (p0305) ......... ____ A (placa)
+│   ├── [ ] MOT POW   (p0307) ......... ____ kW (placa; ≈ 1,5)
+│   ├── [ ] MOT FREQ  (p0310) ......... 60 Hz
+│   ├── [ ] MOT RPM   (p0311) ......... ____ rpm (placa)
+│   ├── [ ] MOT COOL  (p0335) ......... SELF  (= 0, conferir)
+│   ├── [ ] TEC APPL  (p0500) ......... PUMP FAN  (= 1, conferir)
+│   ├── [ ] CTRL MOD  (p1300) ......... VF QUAD  (= 2)
+│   ├── [ ] MAc PAr   (p0015) ......... 7  (FB cdS)
+│   ├── [ ] MIN RPM   (p1080) ......... 0 rpm
+│   ├── [ ] MAX RPM   (p1082) ......... ____ rpm (= p0311)
+│   ├── [ ] RAMP UP   (p1120) ......... 5 s
+│   ├── [ ] RAMP DWN  (p1121) ......... 5 s
+│   ├── [ ] OFF3 RP   (p1135) ......... manter (OK > OK)
+│   ├── [ ] MOT ID    (p1900) ......... OFF  (= 0)
+│   └── [ ] FINISH .................... YES, aguardar -DONE-
+│               (o SETUP equivale a p0010 = 1 ... p3900 = 3)
+│
+├── 3. PARAMS > EXPERT FILTER   (o SETUP não pede estes)
+│   ├── cos φ do motor
+│   │   ├── [ ] p0010 ................. 1
+│   │   ├── [ ] p0308 ................. ____ (placa)
+│   │   └── [ ] p3900 ................. 3  (aguardar voltar a 0)
+│   └── PROFIBUS e permissão
+│       ├── [ ] p0918 ................. 3
+│       ├── [ ] p0922 ................. 1
+│       ├── [ ] p2000 ................. ____ rpm (= p1082)
+│       ├── [ ] p0844 > [00] .......... r722.0
+│       └── [ ] p0845 > [00] .......... r2090.1
+│
+├── 4. EXTRAS
+│   └── [ ] RAM-ROM ................... OK > OK  (= p0971 = 1)
+│       [ ] desligar e religar o inversor
+│
+└── 5. PARAMS > EXPERT FILTER   (só se o motor girar ao contrário)
+    └── [ ] p1821 ..................... 1, depois repetir o passo 4
+
+------------------------------------------------------------------------------
+LED BF verde fixo ........ OK
+LED BF apagado ........... PROFIBUS não usado
+LED BF vermelho lento .... configuração errada
+LED BF vermelho rápido ... sem comunicação
+AUPRO4000 - SINAMICS G120  CU240E-2 DP + BOP-2 + PM240-2   rev4 04/12/2026
+FY105  ventilador M1  |  PROFIBUS 4  |  motor 0,5 cv (≈0,37 kW)
+==============================================================================
+TECLAS  ▲/▼ muda menu, tela ou valor    OK entra/confirma    ESC volta
+        ESC > 3 s = tela inicial   segurar OK > 5 s = editar dígito a dígito
+        ____ = valor da placa do motor    [ ] = marcar ao concluir
+==============================================================================
+
+BOP-2   ESC > 3 s, depois ESC: visor MONITOR
+│       ▼: MONITOR > CONTROL > DIAGNOS > PARAMS > SETUP > EXTRAS
+│
+├── 1. EXTRAS   (opcional: restaurar fábrica)
+│   └── [ ] DRVRESET .................. OK > OK, aguardar -DONE-
+│               (ou em EXPERT: p0010 = 30, p0970 = 1)
+│
+├── 2. SETUP   (comissionamento rápido; cada tela: OK > valor > OK)
+│   ├── [ ] RESET ..................... nO
+│   ├── [ ] DRV APPL  (p0096) ......... EXPERT  (se aparecer)
+│   ├── [ ] EUR/USA   (p0100) ......... KW 60HZ  (= 2)
+│   ├── [ ] LOAD TYP  (p0205) ......... manter (OK > OK)
+│   ├── [ ] INV VOLT  (p0210) ......... 220
+│   ├── [ ] MOT TYPE  (p0300) ......... INDUCT  (= 1, conferir)
+│   ├── [ ] MOT CODE  (p0301) ......... 0  (se aparecer)
+│   ├── [ ] MOT VOLT  (p0304) ......... ____ V (placa)
+│   ├── [ ] MOT CURR  (p0305) ......... ____ A (placa)
+│   ├── [ ] MOT POW   (p0307) ......... ____ kW (placa; ≈ 0,37)
+│   ├── [ ] MOT FREQ  (p0310) ......... 60 Hz
+│   ├── [ ] MOT RPM   (p0311) ......... ____ rpm (placa)
+│   ├── [ ] MOT COOL  (p0335) ......... SELF  (= 0, conferir)
+│   ├── [ ] TEC APPL  (p0500) ......... PUMP FAN  (= 1, conferir)
+│   ├── [ ] CTRL MOD  (p1300) ......... VF QUAD  (= 2)
+│   ├── [ ] MAc PAr   (p0015) ......... 7  (FB cdS)
+│   ├── [ ] MIN RPM   (p1080) ......... 0 rpm
+│   ├── [ ] MAX RPM   (p1082) ......... ____ rpm (= p0311)
+│   ├── [ ] RAMP UP   (p1120) ......... 5 s
+│   ├── [ ] RAMP DWN  (p1121) ......... 5 s
+│   ├── [ ] OFF3 RP   (p1135) ......... manter (OK > OK)
+│   ├── [ ] MOT ID    (p1900) ......... OFF  (= 0)
+│   └── [ ] FINISH .................... YES, aguardar -DONE-
+│               (o SETUP equivale a p0010 = 1 ... p3900 = 3)
+│
+├── 3. PARAMS > EXPERT FILTER   (o SETUP não pede estes)
+│   ├── cos φ do motor
+│   │   ├── [ ] p0010 ................. 1
+│   │   ├── [ ] p0308 ................. ____ (placa)
+│   │   └── [ ] p3900 ................. 3  (aguardar voltar a 0)
+│   └── PROFIBUS e permissão
+│       ├── [ ] p0918 ................. 4
+│       ├── [ ] p0922 ................. 1
+│       ├── [ ] p2000 ................. ____ rpm (= p1082)
+│       ├── [ ] p0844 > [00] .......... r722.0
+│       └── [ ] p0845 > [00] .......... r2090.1
+│
+├── 4. EXTRAS
+│   └── [ ] RAM-ROM ................... OK > OK  (= p0971 = 1)
+│       [ ] desligar e religar o inversor
+│
+└── 5. PARAMS > EXPERT FILTER   (só se o motor girar ao contrário)
+    └── [ ] p1821 ..................... 1, depois repetir o passo 4
+
+------------------------------------------------------------------------------
+LED BF verde fixo ........ OK
+LED BF apagado ........... PROFIBUS não usado
+LED BF vermelho lento .... configuração errada
+LED BF vermelho rápido ... sem comunicação

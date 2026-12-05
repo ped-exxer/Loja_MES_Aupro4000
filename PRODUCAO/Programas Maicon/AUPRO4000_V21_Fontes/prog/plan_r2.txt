@@ -1,0 +1,34 @@
+# 2026-12-05 Rodada 2 da revisão (N1, N3, N4, M2, M3, M7, recusa 6 bancada em falha)
+NOHMICOMPILE
+SAVE
+BACKUP antes-rodada2
+BEGIN
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\rodada2_fontes\DB32_OP.db
+BLOCKNUM DB_OP|32
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\rodada2_fontes\FB1_Inversor_G120.scl
+BLOCKNUM FB_Inversor_G120|1
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\rodada2_fontes\DB_FY102.db
+BLOCKNUM DB_FY102|12
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\rodada2_fontes\DB_FY105.db
+BLOCKNUM DB_FY105|13
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\rodada2_fontes\DB30_BluePlant.db
+BLOCKNUM DB_BluePlant|30
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\rodada2_fontes\FC12_Comunicacao_BluePlant.scl
+BLOCKNUM FC_Comunicacao_BluePlant|12
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\rodada2_fontes\FC11_Comunicacao_MES.scl
+BLOCKNUM FC_Comunicacao_MES|11
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\rodada2_fontes\FC6_Comandos_Intertravamentos.scl
+BLOCKNUM FC_Comandos_Intertravamentos|6
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\rodada2_fontes\FC5_Acionamentos.scl
+BLOCKNUM FC_Acionamentos|5
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\rodada2_fontes\FC10_Inversores.scl
+BLOCKNUM FC_Inversores|10
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\rodada2_fontes\FB3_Sequencia_OP.scl
+BLOCKNUM FB_Sequencia_OP|3
+BLOCKATTR Cyclic interrupt|CyclicTime
+BLOCKATTR Cyclic interrupt|PhaseOffset
+BLOCKATTR DB_BluePlant|MemoryLayout
+BLOCKATTR MES|MemoryLayout
+END
+COMPILE
+EXPORT D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_depois

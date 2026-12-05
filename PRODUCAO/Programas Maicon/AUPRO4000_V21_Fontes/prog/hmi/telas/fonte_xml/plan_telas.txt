@@ -1,0 +1,24 @@
+# Telas da IHM HMI_1 (KTP700 Basic) - XML validado antes no projeto descartável headless (HmiBuild)
+MODCHECK
+HMIPROBE
+BACKUP antes-telas-IHM
+BEGIN
+HMICONN
+HMIIMPORT tagtable|telas/Tags_DB_IHM.xml
+HMIIMPORT screen|telas/Stub_01_Visao_Geral.xml
+HMIIMPORT screen|telas/Stub_02_Inversores.xml
+HMIIMPORT screen|telas/Stub_03_Malhas_PID.xml
+HMIIMPORT screen|telas/Stub_04_Instrumentos.xml
+HMIIMPORT screen|telas/Stub_05_Energia.xml
+HMIIMPORT screen|telas/Stub_06_Alarmes.xml
+HMIIMPORT template|telas/Modelo_AUPRO.xml
+HMIIMPORT screen|telas/01_Visao_Geral.xml
+HMIIMPORT screen|telas/02_Inversores.xml
+HMIIMPORT screen|telas/03_Malhas_PID.xml
+HMIIMPORT screen|telas/04_Instrumentos.xml
+HMIIMPORT screen|telas/05_Energia.xml
+HMIIMPORT screen|telas/06_Alarmes.xml
+END
+COMPILE
+HMIPROBE
+HMIEXPORT telas_final

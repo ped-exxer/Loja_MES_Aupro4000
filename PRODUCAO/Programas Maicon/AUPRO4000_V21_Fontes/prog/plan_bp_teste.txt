@@ -1,0 +1,21 @@
+﻿# BluePlant (2026-12-05): DB30 DB_BluePlant, FC12 FC_Comunicacao_BluePlant, DB_IHM.Cmd.Somente_Local (bit 1.3, sobra da struct),
+# FC6 secao 10 (SP_* a partir de DB_IHM.SP), OB1 com FC12 antes do FC6. OB30 nao e tocado.
+NOHMICOMPILE
+BEGIN
+BLOCKATTR Cyclic interrupt|CyclicTime
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\bp_fontes\DB_IHM.db
+BLOCKNUM DB_IHM|20
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\bp_fontes\DB30_BluePlant.db
+BLOCKNUM DB_BluePlant|30
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\bp_fontes\FC6_Comandos_Intertravamentos.scl
+BLOCKNUM FC_Comandos_Intertravamentos|6
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\bp_fontes\FC12_Comunicacao_BluePlant.scl
+BLOCKNUM FC_Comunicacao_BluePlant|12
+XML D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\bp_OB1_Main.xml
+BLOCKATTR Main|ProgrammingLanguage
+BLOCKATTR Main|MemoryLayout
+BLOCKATTR DB_BluePlant|MemoryLayout
+BLOCKATTR DB_IHM|MemoryLayout
+BLOCKATTR Cyclic interrupt|CyclicTime
+BLOCKATTR Cyclic interrupt|PhaseOffset
+ENDTEST

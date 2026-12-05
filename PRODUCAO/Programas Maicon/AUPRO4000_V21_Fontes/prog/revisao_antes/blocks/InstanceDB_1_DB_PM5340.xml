@@ -1,0 +1,546 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <DocumentInfo>
+    <Created>2026-12-05T16:00:01.4554384Z</Created>
+    <ExportSetting>WithDefaults</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>STEP 7 Professional</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>STEP 7 Safety</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <OptionPackage>
+        <DisplayName>Tech WebApplication</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>WinCC Basic/Comfort/Advanced</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>WinCC Unified</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+  <SW.Blocks.InstanceDB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <DBAccessibleFromOPCUA>true</DBAccessibleFromOPCUA>
+      <HeaderAuthor>Bancada</HeaderAuthor>
+      <HeaderFamily>PM5340</HeaderFamily>
+      <HeaderName />
+      <HeaderVersion>0.1</HeaderVersion>
+      <InstanceOfName>FB_Medidor_PM5340</InstanceOfName>
+      <InstanceOfType>FB</InstanceOfType>
+      <Interface>
+        <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+          <Section Name="Input">
+            <Member Name="Habilita" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Periodo_ms" Datatype="DInt" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Interface_HW" Datatype="HW_ANY" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="ID_Conexao" Datatype="CONN_OUC" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="IP_Medidor" Datatype="Array[1..4] of Byte" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Porta" Datatype="UInt" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+          </Section>
+          <Section Name="Output">
+            <Member Name="I1_A" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="I_Med_A" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="V_AN_V" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="V_LN_Med_V" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="V_LL_Med_V" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="P_kW" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Q_kVAR" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="S_kVA" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="FP" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="FP_Capacitivo" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Freq_Hz" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Energia_kWh" Datatype="Real" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Comunicacao_OK" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Erro" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Status" Datatype="Word" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+          </Section>
+          <Section Name="InOut" />
+          <Section Name="Static">
+            <Member Name="ClienteModbus" Datatype="MB_CLIENT" Version="6.0" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Sections>
+                <Section Name="Input">
+                  <Member Name="REQ" Datatype="Bool" />
+                  <Member Name="DISCONNECT" Datatype="Bool" />
+                  <Member Name="MB_MODE" Datatype="USInt" />
+                  <Member Name="MB_DATA_ADDR" Datatype="UDInt" />
+                  <Member Name="MB_DATA_LEN" Datatype="UInt" />
+                  <Member Name="RD_MB_DATA_ADDR" Datatype="UInt" />
+                  <Member Name="RD_MB_DATA_LEN" Datatype="UInt" />
+                  <Member Name="WR_MB_DATA_ADDR" Datatype="UInt" />
+                  <Member Name="WR_MB_DATA_LEN" Datatype="UInt" />
+                </Section>
+                <Section Name="Output">
+                  <Member Name="DONE" Datatype="Bool" />
+                  <Member Name="BUSY" Datatype="Bool" />
+                  <Member Name="ERROR" Datatype="Bool" />
+                  <Member Name="STATUS" Datatype="Word" />
+                </Section>
+                <Section Name="InOut">
+                  <Member Name="MB_DATA_PTR" Datatype="Variant" />
+                  <Member Name="CONNECT" Datatype="Variant" />
+                  <Member Name="RD_MB_DATA_PTR" Datatype="Variant" />
+                  <Member Name="WR_MB_DATA_PTR" Datatype="Variant" />
+                </Section>
+                <Section Name="Static">
+                  <Member Name="TCON" Datatype="TCON" Version="4.0">
+                    <Sections>
+                      <Section Name="Input">
+                        <Member Name="REQ" Datatype="Bool" />
+                        <Member Name="ID" Datatype="CONN_OUC" />
+                      </Section>
+                      <Section Name="Output">
+                        <Member Name="DONE" Datatype="Bool" />
+                        <Member Name="BUSY" Datatype="Bool" />
+                        <Member Name="ERROR" Datatype="Bool" />
+                        <Member Name="STATUS" Datatype="Word" />
+                      </Section>
+                      <Section Name="InOut">
+                        <Member Name="CONNECT" Datatype="Variant" />
+                      </Section>
+                      <Section Name="Static" />
+                    </Sections>
+                  </Member>
+                  <Member Name="TDISCON" Datatype="TDISCON" Version="2.1">
+                    <Sections>
+                      <Section Name="Input">
+                        <Member Name="REQ" Datatype="Bool" />
+                        <Member Name="ID" Datatype="CONN_OUC" />
+                      </Section>
+                      <Section Name="Output">
+                        <Member Name="DONE" Datatype="Bool" />
+                        <Member Name="BUSY" Datatype="Bool" />
+                        <Member Name="ERROR" Datatype="Bool" />
+                        <Member Name="STATUS" Datatype="Word" />
+                      </Section>
+                      <Section Name="InOut" />
+                      <Section Name="Static" />
+                    </Sections>
+                  </Member>
+                  <Member Name="TSEND" Datatype="TSEND" Version="4.0">
+                    <Sections>
+                      <Section Name="Input">
+                        <Member Name="REQ" Datatype="Bool" />
+                        <Member Name="ID" Datatype="CONN_OUC" />
+                        <Member Name="LEN" Datatype="UDInt" />
+                      </Section>
+                      <Section Name="Output">
+                        <Member Name="DONE" Datatype="Bool" />
+                        <Member Name="BUSY" Datatype="Bool" />
+                        <Member Name="ERROR" Datatype="Bool" />
+                        <Member Name="STATUS" Datatype="Word" />
+                      </Section>
+                      <Section Name="InOut">
+                        <Member Name="DATA" Datatype="Variant" />
+                        <Member Name="ADDR" Datatype="Variant" />
+                      </Section>
+                      <Section Name="Static" />
+                    </Sections>
+                  </Member>
+                  <Member Name="TRECEIVE" Datatype="TRCV" Version="4.0">
+                    <Sections>
+                      <Section Name="Input">
+                        <Member Name="EN_R" Datatype="Bool" />
+                        <Member Name="ID" Datatype="CONN_OUC" />
+                        <Member Name="LEN" Datatype="UDInt" />
+                        <Member Name="ADHOC" Datatype="Bool" />
+                      </Section>
+                      <Section Name="Output">
+                        <Member Name="NDR" Datatype="Bool" />
+                        <Member Name="BUSY" Datatype="Bool" />
+                        <Member Name="ERROR" Datatype="Bool" />
+                        <Member Name="STATUS" Datatype="Word" />
+                        <Member Name="RCVD_LEN" Datatype="UDInt" />
+                      </Section>
+                      <Section Name="InOut">
+                        <Member Name="DATA" Datatype="Variant" />
+                        <Member Name="ADDR" Datatype="Variant" />
+                      </Section>
+                      <Section Name="Static" />
+                    </Sections>
+                  </Member>
+                  <Member Name="TRESET" Datatype="T_RESET" Version="1.2">
+                    <Sections>
+                      <Section Name="Input">
+                        <Member Name="REQ" Datatype="Bool" />
+                        <Member Name="ID" Datatype="CONN_OUC" />
+                      </Section>
+                      <Section Name="Output">
+                        <Member Name="DONE" Datatype="Bool" />
+                        <Member Name="BUSY" Datatype="Bool" />
+                        <Member Name="ERROR" Datatype="Bool" />
+                        <Member Name="STATUS" Datatype="Word" />
+                      </Section>
+                      <Section Name="InOut" />
+                      <Section Name="Static" />
+                    </Sections>
+                  </Member>
+                  <Member Name="TDIAG" Datatype="T_DIAG" Version="1.2">
+                    <Sections>
+                      <Section Name="Input">
+                        <Member Name="REQ" Datatype="Bool" />
+                        <Member Name="ID" Datatype="CONN_OUC" />
+                      </Section>
+                      <Section Name="Output">
+                        <Member Name="DONE" Datatype="Bool" />
+                        <Member Name="BUSY" Datatype="Bool" />
+                        <Member Name="ERROR" Datatype="Bool" />
+                        <Member Name="STATUS" Datatype="Word" />
+                      </Section>
+                      <Section Name="InOut">
+                        <Member Name="RESULT" Datatype="Variant" />
+                      </Section>
+                      <Section Name="Static" />
+                    </Sections>
+                  </Member>
+                  <Member Name="TDIAG_Status" Datatype="TDiag_Status" Version="1.0">
+                    <Sections>
+                      <Section Name="None">
+                        <Member Name="InterfaceId" Datatype="HW_ANY" />
+                        <Member Name="ID" Datatype="CONN_OUC" />
+                        <Member Name="ConnectionType" Datatype="Byte" />
+                        <Member Name="ActiveEstablished" Datatype="Bool" />
+                        <Member Name="State" Datatype="Byte" />
+                        <Member Name="Kind" Datatype="Byte" />
+                        <Member Name="SentBytes" Datatype="UDInt" />
+                        <Member Name="ReceivedBytes" Datatype="UDInt" />
+                      </Section>
+                    </Sections>
+                  </Member>
+                  <Member Name="Blocked_Proc_Timeout" Datatype="Real" />
+                  <Member Name="Rcv_Timeout" Datatype="Real" />
+                  <Member Name="MB_Unit_ID" Datatype="Byte" />
+                  <Member Name="MB_Transaction_ID" Datatype="Word" />
+                  <Member Name="RD_MB_DATA_PTR_Length" Datatype="UDInt" />
+                  <Member Name="WR_MB_DATA_PTR_Length" Datatype="UDInt" />
+                  <Member Name="MB_State" Datatype="Word" />
+                  <Member Name="SAVED_MB_DATA_ADDR" Datatype="UDInt" />
+                  <Member Name="SAVED_DATA_LEN" Datatype="UInt" />
+                  <Member Name="SAVED_MB_MODE" Datatype="USInt" />
+                  <Member Name="Connection_ID" Datatype="Word" />
+                  <Member Name="Retries" Datatype="Word" />
+                  <Member Name="TEMP_DATA" Datatype="Array[1..263] of Byte" />
+                  <Member Name="rcv_timer" Datatype="TON_TIME" Version="1.0">
+                    <Sections>
+                      <Section Name="None">
+                        <Member Name="PT" Datatype="Time" />
+                        <Member Name="ET" Datatype="Time" />
+                        <Member Name="IN" Datatype="Bool" />
+                        <Member Name="Q" Datatype="Bool" />
+                      </Section>
+                    </Sections>
+                  </Member>
+                  <Member Name="wd_timer" Datatype="TON_TIME" Version="1.0">
+                    <Sections>
+                      <Section Name="None">
+                        <Member Name="PT" Datatype="Time" />
+                        <Member Name="ET" Datatype="Time" />
+                        <Member Name="IN" Datatype="Bool" />
+                        <Member Name="Q" Datatype="Bool" />
+                      </Section>
+                    </Sections>
+                  </Member>
+                  <Member Name="Connected" Datatype="Bool" />
+                  <Member Name="Active" Datatype="Bool" />
+                  <Member Name="BytesReceived" Datatype="UDInt" />
+                  <Member Name="Func_Code_23_saved" Datatype="Struct">
+                    <Member Name="mb_data_addr_read" Datatype="Word" />
+                    <Member Name="mb_data_len_read" Datatype="Word" />
+                    <Member Name="mb_data_addr_write" Datatype="Word" />
+                    <Member Name="mb_data_len_write" Datatype="Word" />
+                  </Member>
+                </Section>
+              </Sections>
+            </Member>
+            <Member Name="Conexao" Datatype="TCON_IP_v4" Version="1.0" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Sections>
+                <Section Name="None">
+                  <Member Name="InterfaceId" Datatype="HW_ANY" />
+                  <Member Name="ID" Datatype="CONN_OUC" />
+                  <Member Name="ConnectionType" Datatype="Byte" />
+                  <Member Name="ActiveEstablished" Datatype="Bool" />
+                  <Member Name="RemoteAddress" Datatype="IP_V4" Version="1.0">
+                    <Sections>
+                      <Section Name="None">
+                        <Member Name="ADDR" Datatype="Array[1..4] of Byte" />
+                      </Section>
+                    </Sections>
+                  </Member>
+                  <Member Name="RemotePort" Datatype="UInt" />
+                  <Member Name="LocalPort" Datatype="UInt" />
+                </Section>
+              </Sections>
+            </Member>
+            <Member Name="Buffer" Datatype="Array[0..99] of Word" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="TempoCiclo" Datatype="TON_TIME" Version="1.0" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Sections>
+                <Section Name="None">
+                  <Member Name="PT" Datatype="Time" />
+                  <Member Name="ET" Datatype="Time" />
+                  <Member Name="IN" Datatype="Bool" />
+                  <Member Name="Q" Datatype="Bool" />
+                </Section>
+              </Sections>
+            </Member>
+            <Member Name="Watchdog" Datatype="TON_TIME" Version="1.0" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Sections>
+                <Section Name="None">
+                  <Member Name="PT" Datatype="Time" />
+                  <Member Name="ET" Datatype="Time" />
+                  <Member Name="IN" Datatype="Bool" />
+                  <Member Name="Q" Datatype="Bool" />
+                </Section>
+              </Sections>
+            </Member>
+            <Member Name="Passo" Datatype="Int" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="PassoAnterior" Datatype="Int" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Req" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Desconectar" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Endereco" Datatype="UDInt" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+            </Member>
+            <Member Name="Quantidade" Datatype="UInt" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+            </Member>
+          </Section>
+        </Sections>
+      </Interface>
+      <Name>DB_PM5340</Name>
+      <Namespace />
+      <Number>1</Number>
+      <ProgrammingLanguage>DB</ProgrammingLanguage>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment">
+        <ObjectList>
+          <MultilingualTextItem ID="2" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text> DB de instância do FB_PM5340_MODBUS.
+ Importar DEPOIS de gerar os blocos de FB_PM5340_MODBUS.scl (o DB depende do FB).
+ Alternativa: arrastar o FB para o OB1 e deixar o TIA criar o DB de instância sozinho.</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+      <MultilingualText ID="3" CompositionName="Title">
+        <ObjectList>
+          <MultilingualTextItem ID="4" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text />
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+    </ObjectList>
+  </SW.Blocks.InstanceDB>
+</Document>

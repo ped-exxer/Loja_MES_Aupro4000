@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <Hmi.Screen.Screen ID="0">
+    <AttributeList><BackColor>182, 182, 182</BackColor><Height>480</Height><Name>T_TxtLayer</Name><Number>91</Number><Width>800</Width></AttributeList>
+    <ObjectList>
+<Hmi.Screen.ScreenLayer ID="1" CompositionName="Layers"><AttributeList><Index>0</Index></AttributeList><ObjectList><Hmi.Screen.TextField ID="10" CompositionName="ScreenItems"><AttributeList><Name>Txt1</Name><Left>10</Left><Top>10</Top><Width>200</Width><Height>30</Height></AttributeList><ObjectList><MultilingualText ID="11" CompositionName="Text"><ObjectList><MultilingualTextItem ID="1111" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>&lt;body&gt;&lt;p&gt;Teste&lt;/p&gt;&lt;/body&gt;</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList></Hmi.Screen.TextField></ObjectList></Hmi.Screen.ScreenLayer>
+    </ObjectList>
+  </Hmi.Screen.Screen>
+</Document>

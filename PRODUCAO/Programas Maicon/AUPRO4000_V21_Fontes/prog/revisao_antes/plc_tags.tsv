@@ -1,0 +1,123 @@
+Table	Name	DataType	Address	Comment
+Default tag table	ED CM LG FY102	Bool	%I0.0	en-US:S1 seletora liga bomba B1 (FY102), modo manual
+Default tag table	ED CM LG TZ104	Bool	%I0.1	en-US:S2 seletora liga resistor TZ104, modo manual
+Default tag table	ED CM LG VY01	Bool	%I0.2	en-US:S3 seletora abre a solenoide de dreno VY01 (TQ-02), modo manual
+Default tag table	ED CM LG ARREF FY105	Bool	%I0.3	en-US:S4 seletora liga o arrefecimento (ventilador M1 pelo FY105 + válvula FV105), modo manual
+Default tag table	ED LSL101	Bool	%I0.4	en-US:LSL101 TQ-02 (chave NA, direta): 1 = há água, 0 = sem água. Sequência da OP: fim da devolução e alarme 8 na etapa aguardar
+Default tag table	ED LSH101	Bool	%I0.5	en-US:LSH101 nível alto TQ-02 (chave NA via RA7, também abre a marcha do FY102 por fio). 1 = água no nível alto
+Default tag table	ED PSH103	Bool	%I0.6	en-US:PSH103 pressostato TQ-01. Contato NF: 1 = normal, 0 = pressão alta (ou fio rompido)
+Default tag table	ED TSH104	Bool	%I0.7	en-US:TSH104 termostato TQ-01 (via RA6, também abre KM1 por fio). 1 = temperatura alta
+Default tag table	ED LSL104	Bool	%I1.0	en-US:LSL104 TQ-01 (chave NA, direta): 1 = há água, 0 = sem nível (corta o aquecedor)
+Default tag table	ED LSL105	Bool	%I1.1	en-US:LSL105 reservatório TQ-00 (chave NA via RA8): 1 = há água, 0 = sem água (DB_IHM.Param.LSL105_ATIVO_EM_1 = FALSE). Painel: RA8 21-22 corta a B1 com água, trocar para 21-24
+Default tag table	ED FL INV FY102	Bool	%I1.2	en-US:Falha do inversor FY102 / bomba B1 (relé borne 18 NF). Sentido: DB_IHM.Param.FALHA_INV_ATIVA_EM_1
+Default tag table	ED FL INV FY105	Bool	%I1.3	en-US:Falha do inversor FY105 / ventilador M1 (relé borne 18 NF). Sentido: DB_IHM.Param.FALHA_INV_ATIVA_EM_1
+Default tag table	ED EMERGENCIA	Bool	%I1.4	en-US:Relé de segurança RS1 (33-34): 1 = segurança OK, 0 = emergência (inversores em STO)
+Default tag table	ED FSL102	Bool	%I1.5	en-US:FSL102 contraseco da B1 (boia NA via RA9): 1 = há água na sucção, 0 = sem água (DB_IHM.Param.FSL102_ATIVO_EM_1 = FALSE). Painel: RA9 21-22 corta a B1 com água, trocar para 21-24
+Default tag table	EA RESERVA IW64	Int	%IW64	en-US:Reserva (sem cabo). A temperatura vem do VTT10 (TEMP_REAL %ID91)
+Default tag table	SD FY102	Bool	%Q0.0	en-US:Permissão de marcha FY102 / bomba B1 (RA0 -> DI0, p0845[0] = r722.0). Marcha e velocidade pelo PROFIBUS
+Default tag table	SD TZ104	Bool	%Q0.1	en-US:Liga o contator KM1 do aquecedor TZ104 / TY104 (RA1)
+Default tag table	SD VY01	Bool	%Q0.2	en-US:Abre a solenoide de dreno VY01 do TQ-02 (RA2)
+Default tag table	SD FY105	Bool	%Q0.3	en-US:Permissão de marcha FY105 / ventilador M1 (RA3 -> DI0, p0845[0] = r722.0). Marcha e velocidade pelo PROFIBUS
+Default tag table	SD VEL FIX FY102	Bool	%Q0.4	en-US:RA4 -> DI2 do FY102 (60 Hz fixo). Não usada: fica em 0, a velocidade vai pelo PROFIBUS
+Default tag table	SD RESERVA Q0.5	Bool	%Q0.5	en-US:Reserva (não há sinaleiro H1; a sinalização é a torre IO-Link X0.5)
+Default tag table	SD RESERVA Q0.6	Bool	%Q0.6	en-US:Reserva (não há sinaleiro H2; a sinalização é a torre IO-Link X0.5)
+Default tag table	SD RESERVA Q0.7	Bool	%Q0.7	en-US:Reserva (não há sinaleiro H3; a sinalização é a torre IO-Link X0.5)
+Default tag table	SD RESERVA Q1.0	Bool	%Q1.0	en-US:Reserva (não há sinaleiro H4; a sinalização é a torre IO-Link X0.5)
+Default tag table	SD RESERVA 1	Bool	%Q1.1	
+Default tag table	SA FY102	Int	%QW66	en-US:AQ1 -> AI0 do FY102. Não usada (velocidade pelo PROFIBUS): fica em 0
+Default tag table	SA TZ104	Int	%QW64	en-US:AQ0 -> controle do tiristor TY104 (aquecedor TZ104), 0..27648 = 0..100 %
+Default tag table	System_Byte	Byte	%MB1	
+Default tag table	FirstScan	Bool	%M1.0	
+Default tag table	DiagStatusUpdate	Bool	%M1.1	
+Default tag table	AlwaysTRUE	Bool	%M1.2	
+Default tag table	AlwaysFALSE	Bool	%M1.3	
+Default tag table	Clock_Byte	Byte	%MB0	
+Default tag table	Clock_10Hz	Bool	%M0.0	
+Default tag table	Clock_5Hz	Bool	%M0.1	
+Default tag table	Clock_2.5Hz	Bool	%M0.2	
+Default tag table	Clock_2Hz	Bool	%M0.3	
+Default tag table	Clock_1.25Hz	Bool	%M0.4	
+Default tag table	Clock_1Hz	Bool	%M0.5	
+Default tag table	Clock_0.625Hz	Bool	%M0.6	
+Default tag table	Clock_0.5Hz	Bool	%M0.7	
+Default tag table	AUX 1	Real	%MD2	
+Default tag table	ERRO BITS	DWord	%MD42	
+Default tag table	Sup_Hab_Bomba1	Bool	%M46.0	en-US:Efetivo (FC6): bomba B1 em manual (IHM ou S1, com intertravamentos)
+Default tag table	Sup_Hab_Ventilador	Bool	%M46.1	en-US:Efetivo (FC6): arrefecimento, ventilador M1 / FY105 (IHM ou S4)
+Default tag table	Sup_Hab_Aquecedor	Bool	%M46.2	en-US:Efetivo (FC6): aquecedor em manual (IHM ou S2, com intertravamentos)
+Default tag table	Sup_Hab_Valvula	Bool	%M46.3	en-US:Efetivo (FC6): válvula FV102 em manual (IHM)
+Default tag table	Hab_PID_Nivel	Bool	%M46.4	en-US:Efetivo (FC6): malha de nível rodando (OB30)
+Default tag table	Hab_PID_Pressao	Bool	%M46.5	en-US:Efetivo (FC6): malha de pressão rodando (OB30)
+Default tag table	Hab_PID_Temp	Bool	%M46.6	en-US:Efetivo (FC6): malha de temperatura rodando (OB30)
+Default tag table	Hab_PID_Vazao	Bool	%M46.7	en-US:Efetivo (FC6): malha de vazão pela bomba rodando (OB30)
+Default tag table	SP_Nivel	Real	%MD50	
+Default tag table	SP_Pressao	Real	%MD54	
+Default tag table	SP_Vazao	Real	%MD58	
+Default tag table	SP_Temp	Real	%MD62	
+Default tag table	MV_Bomba	Real	%MD64	
+Default tag table	MV_Aquecedor	Real	%MD68	
+Default tag table	PV_Nivel	Real	%MD72	
+Default tag table	PV_Pressao	Real	%MD76	
+Default tag table	PV_Temp	Real	%MD80	en-US:Temperatura TQ-01 em °C (VTT10), entrada do PID_TEMPERATURA
+Default tag table	PV_Vazao	Real	%MD84	
+Default tag table	Sup_Hab_Solenoide	Bool	%M47.0	en-US:Efetivo (FC6): dreno VY01 (IHM ou S3)
+Default tag table	MV_Valvula	Real	%MD88	
+Default tag table	POT_AQUECEDOR	Real	%MD6	
+Default tag table	POT_BOMBA	Real	%MD10	
+Default tag table	Hab_PID_Valvula	Bool	%M14.0	en-US:Efetivo (FC6): malha de vazão pela válvula FV102 rodando (OB30)
+Default tag table	VAZAO_REAL	Real	%ID69	
+Default tag table	PRESSAO_REAL	Real	%ID74	
+Default tag table	NIVEL_REAL	Real	%ID79	en-US:Nível TQ-02 (LIT-101): VPT10_NIVEL, PROFIBUS PA DP 11, valor Real
+Default tag table	NIVEL_TANQUE	Real	%MD16	
+Default tag table	NIVEL_LITROS	Real	%MD20	
+Default tag table	POS_REAL_VALV	Real	%ID84	
+Default tag table	SP_POS_VALV	Real	%QD68	
+Default tag table	STATUS_VALV	Byte	%QB72	
+Default tag table	MES_Clock_10Hz_Anterior	Bool	%M30.0	en-US:FC11: Clock_10Hz do ciclo anterior (borda de 100 ms da vida do CLP no DB MES)
+Default tag table	Simulador_Clock_1Hz_Anterior	Bool	%M30.1	en-US:FC13: Clock_1Hz do ciclo anterior (vida de 1 s do MB_Simulador)
+IO_PROFIBUS	TEMP_REAL	Real	%ID91	en-US:Temperatura VTT10 (°C), PROFIBUS PA
+IO_PROFIBUS	ST_VTT10	Byte	%IB95	en-US:Status PA do VTT10 (bom >= 16#80)
+IO_PROFIBUS	ST_VPT10_VAZAO	Byte	%IB73	en-US:Status PA do VPT10 vazão (bom >= 16#80)
+IO_PROFIBUS	ST_VPT11_PRESSAO	Byte	%IB78	en-US:Status PA do VPT11 pressão (bom >= 16#80)
+IO_PROFIBUS	ST_VPT10_NIVEL	Byte	%IB83	en-US:Status PA do VPT10 nível (LIT-101, VPT10-PS-D2), bom >= 16#80
+IO_PROFIBUS	ST_VVP10	Byte	%IB88	en-US:Status PA do readback da VVP10 (bom >= 16#80)
+IO_PROFIBUS	FY102_ZSW1	Word	%IW96	en-US:FY102 G120: palavra de estado ZSW1 (telegrama 1, PZD1)
+IO_PROFIBUS	FY102_NIST	Int	%IW98	en-US:FY102 G120: velocidade real NIST_A (16384 = 100 %)
+IO_PROFIBUS	FY102_STW1	Word	%QW73	en-US:FY102 G120: palavra de comando STW1 (telegrama 1, PZD1)
+IO_PROFIBUS	FY102_NSOLL	Int	%QW75	en-US:FY102 G120: referência de velocidade NSOLL_A (16384 = 100 %)
+IO_PROFIBUS	FY105_ZSW1	Word	%IW100	en-US:FY105 G120: palavra de estado ZSW1 (telegrama 1, PZD1)
+IO_PROFIBUS	FY105_NIST	Int	%IW102	en-US:FY105 G120: velocidade real NIST_A (16384 = 100 %)
+IO_PROFIBUS	FY105_STW1	Word	%QW77	en-US:FY105 G120: palavra de comando STW1 (telegrama 1, PZD1)
+IO_PROFIBUS	FY105_NSOLL	Int	%QW79	en-US:FY105 G120: referência de velocidade NSOLL_A (16384 = 100 %)
+IO_PROFIBUS	SP_FY102_PCT	Real	%MD92	en-US:Referência de velocidade FY102 em % (-100..100)
+IO_PROFIBUS	SP_FY105_PCT	Real	%MD96	en-US:Referência de velocidade FY105 em % (-100..100)
+IO_LINK	IOL_LT105_PD0	DWord	%ID200	en-US:LT105 nível do reservatório (IO-Link X0.1): dados de processo bytes 0-3; escala conforme IODD do sensor
+IO_LINK	IOL_LT105_PD1	DWord	%ID204	en-US:LT105 nível do reservatório (IO-Link X0.1): dados de processo bytes 4-7 (reserva; conferir IODD)
+IO_LINK	IOL_LT105_PQI	Byte	%IB208	en-US:LT105 (X0.1): PQI do mestre (bit 7 = PD válido, bit 6 = dispositivo com erro, bit 5 = porta com erro)
+IO_LINK	IOL_FTIT105_PD0	DWord	%ID220	en-US:FTIT105 vazão/temperatura do retorno (IO-Link X0.2): bytes 0-3; conferir IODD (vazão)
+IO_LINK	IOL_FTIT105_PD1	DWord	%ID224	en-US:FTIT105 vazão/temperatura (X0.2): bytes 4-7; conferir IODD (temperatura)
+IO_LINK	IOL_FTIT105_PD2	DWord	%ID228	en-US:FTIT105 vazão/temperatura (X0.2): bytes 8-11; conferir IODD
+IO_LINK	IOL_FTIT105_PD3	DWord	%ID232	en-US:FTIT105 vazão/temperatura (X0.2): bytes 12-15; conferir IODD
+IO_LINK	IOL_FTIT105_PQI	Byte	%IB236	en-US:FTIT105 (X0.2): PQI do mestre (bit 7 = PD válido)
+IO_LINK	IOL_PTT105_PD0	DWord	%ID240	en-US:PTT105 pressão do TQ-01 (IO-Link X0.3): bytes 0-3; escala conforme IODD
+IO_LINK	IOL_PTT105_PD1	DWord	%ID244	en-US:PTT105 pressão do TQ-01 (X0.3): bytes 4-7 (reserva; conferir IODD)
+IO_LINK	IOL_PTT105_PQI	Byte	%IB248	en-US:PTT105 (X0.3): PQI do mestre (bit 7 = PD válido)
+IO_LINK	IOL_TE105B_CH1	Word	%IW260	en-US:Conversor IO-Link 2x0..10 V (X0.4) canal 1: TE-105b temperatura do reservatório (U1, R3; projeto elétrico folha 9). Conferir IODD e escala do conversor PT100
+IO_LINK	IOL_TE105A_CH2	Word	%IW262	en-US:Conversor IO-Link 2x0..10 V (X0.4) canal 2: TE-105a temperatura da água do TQ-02 (U2, R4; projeto elétrico folha 9). Conferir IODD e escala do conversor PT100
+IO_LINK	IOL_TT105_PD1	DWord	%ID264	en-US:Conversor IO-Link 2x0..10 V (X0.4): bytes 4-7 (estado/reserva; conferir IODD)
+IO_LINK	IOL_TT105_PQI	Byte	%IB268	en-US:Conversor 2x0..10 V (X0.4): PQI do mestre (bit 7 = PD válido)
+IO_LINK	IOL_TORRE_IN	DWord	%ID280	en-US:Torre luminosa 5 segmentos IO-Link (X0.5): entradas bytes 0-3 (se houver; conferir IODD)
+IO_LINK	IOL_TORRE_PQI	Byte	%IB288	en-US:Torre luminosa (X0.5): PQI do mestre (bit 7 = PD válido)
+IO_LINK	IOL_TORRE_OUT0	DWord	%QD280	en-US:Torre luminosa 5 segmentos IO-Link (X0.5): saídas bytes 0-3 (segmentos/cores conforme IODD)
+IO_LINK	IOL_TORRE_OUT1	DWord	%QD284	en-US:Torre luminosa 5 segmentos IO-Link (X0.5): saídas bytes 4-7 (conforme IODD)
+IO_LINK	IOL_PTT106_PD0	DWord	%ID300	en-US:PTT106 pressão do ar de instrumento (IO-Link X0.6): bytes 0-3; escala conforme IODD
+IO_LINK	IOL_PTT106_PD1	DWord	%ID304	en-US:PTT106 pressão do ar (X0.6): bytes 4-7 (reserva; conferir IODD)
+IO_LINK	IOL_PTT106_PQI	Byte	%IB308	en-US:PTT106 (X0.6): PQI do mestre (bit 7 = PD válido)
+IO_LINK	IOL_X07_DO	Byte	%QB320	en-US:Porta X0.7 do AL1306 em saída digital (DO): byte de saída
+IO_LINK	IOL_HAB_FY105	Bool	%Q320.0	en-US:HABILITA FY105: X0.7 (pino 4) -> relé RA5 -> DI2 (borne 6) do FY105; bit 0 a confirmar no manual do AL1306
+IO_LINK	IOL_DI_PIN2	Byte	%IB190	en-US:Mestre IO-Link AL1306 (-A2): estado do pino 2 (DI) das portas X0.1..X0.8, bit 0 = X0.1
+IO_LINK	IOL_AO1_FV105	Word	%QW340	en-US:Conversor IO-Link 4..20 mA (X0.8) AO1 -> FV105 válvula de arrefecimento; canal/escala conforme IODD
+IO_LINK	IOL_AO2_FY105	Word	%QW342	en-US:Conversor IO-Link 4..20 mA (X0.8) AO2 -> AI0 (borne 4) do FY105, velocidade do ventilador M1; canal/escala conforme IODD
+IO_LINK	IOL_AO_OUT1	DWord	%QD344	en-US:Conversor IO-Link 4..20 mA (X0.8): saídas bytes 4-7 (reserva; conferir IODD)
+IO_LINK	IOL_AO_IN0	DWord	%ID340	en-US:Conversor IO-Link 4..20 mA (X0.8): entradas bytes 0-3 (estado, se houver; conferir IODD)
+IO_LINK	IOL_AO_PQI	Byte	%IB348	en-US:Conversor 4..20 mA (X0.8): PQI do mestre (bit 7 = PD válido)

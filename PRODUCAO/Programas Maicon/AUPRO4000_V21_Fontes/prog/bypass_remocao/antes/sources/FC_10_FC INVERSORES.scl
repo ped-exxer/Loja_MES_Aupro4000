@@ -1,0 +1,57 @@
+﻿FUNCTION "FC INVERSORES" : Void
+TITLE = Inversores G120 pelo PROFIBUS DP (telegrama 1)
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.0
+//Chama o FB_G120_TLG1 para os dois inversores. Marcha (Habilita) = comando de marcha calculado no FC5 ("SD FY102" /
+//"SD FY105", que já incluem os intertravamentos) E segurança OK (%I1.4). Velocidade em % calculada no FC1.
+//Na emergência os inversores param por STO (fiação). O CLP tira a marcha (STW1 = 16#047E) e os comandos da IHM são
+//zerados (FC6): para voltar a girar é preciso um novo comando, que dá a borda OFF1 -> ON que o inversor exige.
+//Reset_Falhas (IHM) reconhece as falhas dos dois inversores (pulso de 500 ms no bit 7 do STW1).
+
+BEGIN
+	
+	 REGION 1. FY102 - bomba B1
+	     "DB_FY102"(Habilita := "SD FY102" AND "ED EMERGENCIA",
+	                Reset := "DB_IHM".Cmd.Reset_Falhas,
+	                SP_Pct := "SP_FY102_PCT",
+	                ZSW1 := "FY102_ZSW1",
+	                NIST := "FY102_NIST",
+	                STW1 => "FY102_STW1",
+	                NSOLL => "FY102_NSOLL");
+	 END_REGION
+	
+	 REGION 2. FY105 - ventilador M1 (arrefecimento)
+	     "DB_FY105"(Habilita := "SD FY105" AND "ED EMERGENCIA",
+	                Reset := "DB_IHM".Cmd.Reset_Falhas,
+	                SP_Pct := "SP_FY105_PCT",
+	                ZSW1 := "FY105_ZSW1",
+	                NIST := "FY105_NIST",
+	                STW1 => "FY105_STW1",
+	                NSOLL => "FY105_NSOLL");
+	 END_REGION
+	
+	 REGION 3. Reset é um pulso: o CLP zera o comando depois de usar
+	     "DB_IHM".Cmd.Reset_Falhas := FALSE;
+	 END_REGION
+	
+	 REGION 4. Estado dos inversores para a IHM
+	     "DB_IHM".Status.FY102.Pronto := "DB_FY102".Pronto;
+	     "DB_IHM".Status.FY102.Operando := "DB_FY102".Operando;
+	     "DB_IHM".Status.FY102.Falha := "DB_FY102".Falha;
+	     "DB_IHM".Status.FY102.Alarme := "DB_FY102".Alarme;
+	     "DB_IHM".Status.FY102.Comunicacao_OK := "DB_FY102".Comunicacao_OK;
+	     "DB_IHM".Status.FY102.Vel_Pct := "DB_FY102".Vel_Pct;
+	
+	     "DB_IHM".Status.FY105.Pronto := "DB_FY105".Pronto;
+	     "DB_IHM".Status.FY105.Operando := "DB_FY105".Operando;
+	     "DB_IHM".Status.FY105.Falha := "DB_FY105".Falha;
+	     "DB_IHM".Status.FY105.Alarme := "DB_FY105".Alarme;
+	     "DB_IHM".Status.FY105.Comunicacao_OK := "DB_FY105".Comunicacao_OK;
+	     "DB_IHM".Status.FY105.Vel_Pct := "DB_FY105".Vel_Pct;
+	 END_REGION
+	
+	
+END_FUNCTION
+

@@ -1,0 +1,319 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <DocumentInfo>
+    <Created>2026-12-05T16:16:44.8962365Z</Created>
+    <ExportSetting>WithDefaults</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>STEP 7 Professional</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>STEP 7 Safety</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <OptionPackage>
+        <DisplayName>Tech WebApplication</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>WinCC Basic/Comfort/Advanced</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>WinCC Unified</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+  <SW.Blocks.FC ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor>Bancada</HeaderAuthor>
+      <HeaderFamily>PM5340</HeaderFamily>
+      <HeaderName />
+      <HeaderVersion>0.1</HeaderVersion>
+      <Interface>
+        <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+          <Section Name="Input">
+            <Member Name="Registro" Datatype="Real" Accessibility="Public">
+              <Comment>
+                <MultiLanguageText Lang="en-US">valor lido do registrador (já convertido para REAL)</MultiLanguageText>
+              </Comment>
+            </Member>
+          </Section>
+          <Section Name="Output">
+            <Member Name="FP" Datatype="Real" Accessibility="Public">
+              <Comment>
+                <MultiLanguageText Lang="en-US">fator de potência real, de -1 a +1</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Capacitivo" Datatype="Bool" Accessibility="Public">
+              <Comment>
+                <MultiLanguageText Lang="en-US">TRUE = carga capacitiva (FP adiantado)</MultiLanguageText>
+              </Comment>
+            </Member>
+          </Section>
+          <Section Name="InOut" />
+          <Section Name="Temp" />
+          <Section Name="Constant" />
+          <Section Name="Return">
+            <Member Name="Ret_Val" Datatype="Void" Accessibility="Public" />
+          </Section>
+        </Sections>
+      </Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>FC_Decodifica_Fator_Potencia</Name>
+      <Namespace />
+      <Number>4</Number>
+      <ProgrammingLanguage>SCL</ProgrammingLanguage>
+      <SetENOAutomatically>false</SetENOAutomatically>
+      <UDABlockProperties />
+      <UDAEnableTagReadback>false</UDAEnableTagReadback>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment">
+        <ObjectList>
+          <MultilingualTextItem ID="2" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text> Converte o fator de potência codificado do PM5300 (faixa -2..+2) para o FP real (-1..+1) e indica se é capacitivo.
+ Codificação "4Q FP PF":
+   Q1:  0 &lt; x &lt;  1  -&gt; indutivo (atrasado),  FP = x
+   Q4:  1 &lt; x &lt;  2  -&gt; capacitivo (adiantado), FP = 2 - x
+   Q3: -1 &lt; x &lt;  0  -&gt; indutivo,  FP = x            (sinal negativo = potência ativa invertida)
+   Q2: -2 &lt; x &lt; -1  -&gt; capacitivo, FP = -2 - x
+   |x| = 1          -&gt; fator unitário, FP = x
+ Fonte: aba "Data Types" da lista de registradores Schneider (FA234017).</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+      <SW.Blocks.CompileUnit ID="3" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource>
+            <StructuredText xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/StructuredText/v4">
+              <NewLine Num="1" UId="21" />
+              <Blank Num="1" UId="22" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="23">
+                <Text UId="24"> ===== 1. Decodifica pelo quadrante =====</Text>
+              </LineComment>
+              <NewLine Num="1" UId="25" />
+              <Blank Num="1" UId="26" />
+              <Token Text="IF" UId="27" />
+              <Blank Num="1" UId="28" />
+              <Access Scope="LocalVariable" UId="29">
+                <Symbol UId="30">
+                  <Component Name="Registro" UId="31" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="32" />
+              <Token Text="&gt;" UId="33" />
+              <Blank Num="1" UId="34" />
+              <Access Scope="LiteralConstant" UId="35">
+                <Constant UId="36">
+                  <ConstantValue UId="38">1.0</ConstantValue>
+                </Constant>
+              </Access>
+              <Blank Num="1" UId="39" />
+              <Token Text="THEN" UId="40" />
+              <NewLine Num="1" UId="41" />
+              <Blank Num="5" UId="42" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="43">
+                <Text UId="44"> Quadrante 4: capacitivo</Text>
+              </LineComment>
+              <NewLine Num="1" UId="45" />
+              <Blank Num="5" UId="46" />
+              <Access Scope="LocalVariable" UId="47">
+                <Symbol UId="48">
+                  <Component Name="FP" UId="49" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="50" />
+              <Token Text=":=" UId="51" />
+              <Blank Num="1" UId="52" />
+              <Access Scope="LiteralConstant" UId="53">
+                <Constant UId="54">
+                  <ConstantValue UId="56">2.0</ConstantValue>
+                </Constant>
+              </Access>
+              <Blank Num="1" UId="57" />
+              <Token Text="-" UId="58" />
+              <Blank Num="1" UId="59" />
+              <Access Scope="LocalVariable" UId="60">
+                <Symbol UId="61">
+                  <Component Name="Registro" UId="62" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="63" />
+              <NewLine Num="1" UId="64" />
+              <Blank Num="5" UId="65" />
+              <Access Scope="LocalVariable" UId="66">
+                <Symbol UId="67">
+                  <Component Name="Capacitivo" UId="68" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="69" />
+              <Token Text=":=" UId="70" />
+              <Blank Num="1" UId="71" />
+              <Access Scope="LiteralConstant" UId="72">
+                <Constant UId="73">
+                  <ConstantValue UId="75">TRUE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="76" />
+              <NewLine Num="1" UId="77" />
+              <Blank Num="1" UId="78" />
+              <Token Text="ELSIF" UId="79" />
+              <Blank Num="1" UId="80" />
+              <Access Scope="LocalVariable" UId="81">
+                <Symbol UId="82">
+                  <Component Name="Registro" UId="83" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="84" />
+              <Token Text="&lt;" UId="85" />
+              <Blank Num="1" UId="86" />
+              <Access Scope="LiteralConstant" UId="87">
+                <Constant UId="88">
+                  <ConstantValue UId="90">-1.0</ConstantValue>
+                </Constant>
+              </Access>
+              <Blank Num="1" UId="91" />
+              <Token Text="THEN" UId="92" />
+              <NewLine Num="1" UId="93" />
+              <Blank Num="5" UId="94" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="95">
+                <Text UId="96"> Quadrante 2: capacitivo</Text>
+              </LineComment>
+              <NewLine Num="1" UId="97" />
+              <Blank Num="5" UId="98" />
+              <Access Scope="LocalVariable" UId="99">
+                <Symbol UId="100">
+                  <Component Name="FP" UId="101" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="102" />
+              <Token Text=":=" UId="103" />
+              <Blank Num="1" UId="104" />
+              <Access Scope="LiteralConstant" UId="105">
+                <Constant UId="106">
+                  <ConstantValue UId="108">-2.0</ConstantValue>
+                </Constant>
+              </Access>
+              <Blank Num="1" UId="109" />
+              <Token Text="-" UId="110" />
+              <Blank Num="1" UId="111" />
+              <Access Scope="LocalVariable" UId="112">
+                <Symbol UId="113">
+                  <Component Name="Registro" UId="114" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="115" />
+              <NewLine Num="1" UId="116" />
+              <Blank Num="5" UId="117" />
+              <Access Scope="LocalVariable" UId="118">
+                <Symbol UId="119">
+                  <Component Name="Capacitivo" UId="120" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="121" />
+              <Token Text=":=" UId="122" />
+              <Blank Num="1" UId="123" />
+              <Access Scope="LiteralConstant" UId="124">
+                <Constant UId="125">
+                  <ConstantValue UId="127">TRUE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="128" />
+              <NewLine Num="1" UId="129" />
+              <Blank Num="1" UId="130" />
+              <Token Text="ELSE" UId="131" />
+              <NewLine Num="1" UId="132" />
+              <Blank Num="5" UId="133" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="134">
+                <Text UId="135"> Quadrantes 1 e 3 (indutivo) ou fator unitário: o valor já é o FP</Text>
+              </LineComment>
+              <NewLine Num="1" UId="136" />
+              <Blank Num="5" UId="137" />
+              <Access Scope="LocalVariable" UId="138">
+                <Symbol UId="139">
+                  <Component Name="FP" UId="140" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="141" />
+              <Token Text=":=" UId="142" />
+              <Blank Num="1" UId="143" />
+              <Access Scope="LocalVariable" UId="144">
+                <Symbol UId="145">
+                  <Component Name="Registro" UId="146" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="147" />
+              <NewLine Num="1" UId="148" />
+              <Blank Num="5" UId="149" />
+              <Access Scope="LocalVariable" UId="150">
+                <Symbol UId="151">
+                  <Component Name="Capacitivo" UId="152" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="153" />
+              <Token Text=":=" UId="154" />
+              <Blank Num="1" UId="155" />
+              <Access Scope="LiteralConstant" UId="156">
+                <Constant UId="157">
+                  <ConstantValue UId="159">FALSE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="160" />
+              <NewLine Num="1" UId="161" />
+              <Blank Num="1" UId="162" />
+              <Token Text="END_IF" UId="163" />
+              <Token Text=";" UId="164" />
+              <NewLine Num="1" UId="165" />
+            </StructuredText>
+          </NetworkSource>
+          <ProgrammingLanguage>SCL</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="4" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="5" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text />
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+          <MultilingualText ID="6" CompositionName="Title">
+            <ObjectList>
+              <MultilingualTextItem ID="7" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text />
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <MultilingualText ID="8" CompositionName="Title">
+        <ObjectList>
+          <MultilingualTextItem ID="9" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text>'Decodifica o fator de potência 4Q FP PF do PM5300'</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+    </ObjectList>
+  </SW.Blocks.FC>
+</Document>

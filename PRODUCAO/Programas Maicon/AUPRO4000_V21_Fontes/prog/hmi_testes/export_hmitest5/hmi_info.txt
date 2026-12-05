@@ -1,0 +1,15 @@
+HMI TAG TABLE /Default tag table (0 tags)
+HMI TAG TABLE /T_Tags (3 tags)
+SCREEN /Screen_1 : Name=Screen_1; 
+SCREEN /T5_EVT_String : Name=T5_EVT_String; 
+SCREEN /T5_EVT_System : Name=T5_EVT_System; 
+SCREEN /T5_EVT_Int32 : Name=T5_EVT_Int32; 
+SCREEN /T5_EVT_Constant : Name=T5_EVT_Constant; 
+SCREEN /T5_EVT_Screen : Name=T5_EVT_Screen; 
+SCREEN /T5_EVT_Hmi : Name=T5_EVT_Hmi; 
+SCREEN /T5_EVL_Value : Name=T5_EVL_Value; 
+SCREEN /T5_EVB_Value : Name=T5_EVB_Value; 
+SCREEN /T5_EVB_noparam : Name=T5_EVB_noparam; 
+SCREEN /T5_ANN_Appearance : Name=T5_ANN_Appearance; 
+SCREEN /T5_ANN_SingleBitAppearance : Name=T5_ANN_SingleBitAppearance; 
+NOTE: Openness (classic WinCC) offers no API for HMI alarms (discrete/analog) export.

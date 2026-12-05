@@ -1,0 +1,79 @@
+== 1. Pedido aceito, OP completa (5 L, 45 C, 3 L/min, 2 bar) ==
+OK    produção habilitada e pronta
+OK    eco no mesmo ciclo, Resultado 0, OpExecucao 101, Estado 1
+   50.0s passo 20 etapa 1 estado 1 alarme 0 motivo 0
+   50.1s passo 30 etapa 2 estado 1 alarme 0 motivo 0
+  152.6s passo 50 etapa 3 estado 1 alarme 0 motivo 0
+  252.6s passo 60 etapa 4 estado 1 alarme 0 motivo 0
+  262.6s passo 70 etapa 5 estado 1 alarme 0 motivo 0
+  309.6s passo 80 etapa 0 estado 1 alarme 0 motivo 0
+  309.6s passo  0 etapa 0 estado 0 alarme 0 motivo 0
+OK    OpConcluida 101, ResultadoOp 1
+OK    OpConcluida gravado por último
+   bloco: {'VolumeProduzido': 5.000000000000082, 'TemperaturaProduto': 44.299999999993474, 'TempoPressurizar': 43000, 'TempoAquecer': 102500, 'TempoTransferir': 100000, 'TempoDevolver': 47000, 'TempoResfriar': 0}
+OK    depois: Estado 0, Etapa 0, OpExecucao 0
+OK    etapas na ordem 1,2,3,4,5
+
+== 2. Recusas por faixa e NumeroOp = 0 ==
+OK    NumeroOp 0: não ecoa
+OK    vazão 8 L/min: Resultado 4, eco, sem OP
+OK    volume e temperatura fora: Resultado 1
+OK    pressão NaN: Resultado 5
+OK    pedido bom logo depois: aceito
+
+== 3. Alarme PSH-103 no aquecer: pausa, retomada ==
+OK    PAUSA motivo 1, Alarme 2, Estado 3, etapa 2 mantida, B1/aquecedor desligados
+OK    retomar com a causa ativa: continua em pausa
+OK    causa sumiu: Estado 2 (parada), sem alarme
+OK    não retoma sozinho
+OK    retomou (passou por 20 e voltou a aquecer)
+OK    produção continua habilitada
+OK    OP 301 concluída
+
+== 4. Emergência na transferência ==
+OK    PAUSA motivo 2, Alarme 1, produção desligada
+OK    retomada
+OK    retomar na pausa não religa a produção
+OK    OP 401 concluída e a 402 NÃO é pega (produção desligada pela emergência)
+OK    Iniciar: pega a 402
+
+== 5. Abortar na transferência ==
+OK    publicada abortada (ResultadoOp 2) com o volume do momento
+OK    ociosa e produção desligada, TQ-02 com água: não pronta
+
+== 6. Modo manual com OP ==
+OK    PAUSA motivo 5, Estado 2, produção desligada
+OK    Iniciar em manual: ignorado
+OK    volta ao automático + Iniciar_Retomar: retoma
+
+== 7. Parar após a batelada ==
+OK    produção desligada, OP continua
+OK    701 concluída, 702 não pega
+
+== 8. Queda do MES ==
+OK    sem vida do MES: OP termina e publica
+OK    não pega pedido novo sem vida do MES
+OK    vida volta: pega
+
+== 9. 15 L em duas rodadas ==
+OK    concluída com volume ~15 L
+   etapas: ['0', '1', '1', '2', '3', '3', '3', '4', '5', '0', '0']
+
+== 10. Tempo-limite no devolver (LSL-101 preso em 1) ==
+OK    PAUSA motivo 4, Alarme 14, W2 timeout
+OK    retomar: volta ao devolver com o tempo zerado
+OK    concluída
+
+== 11. Queda de energia com OP em curso (D13) ==
+OK    1º ciclo: publicada abortada
+OK    ociosa, manual, produção desligada
+
+== 12. Instrumento ruim ==
+OK    ociosa com produção: Alarme 12, não pega
+OK    instrumento bom: pega
+OK    vazão ruim no aquecer: não pausa (aquecer não usa vazão)
+OK    pausa ao entrar na transferência, motivo 3, Alarme 12
+
+== 13. LSL-104 só nas etapas em que é falha ==
+OK    ociosa com TQ-01 sem água: Alarme 0
+OK    pressurizar com TQ-01 sem água: segue, Alarme 0

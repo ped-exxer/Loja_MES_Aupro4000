@@ -1,0 +1,66 @@
+{
+  "success": true,
+  "tableType": "DisplaysList",
+  "detail": "full",
+  "count": 1,
+  "data": {
+    "ObjectIdentification": {
+      "TableType": "DisplaysList",
+      "SolutionName": "AUPRO4000_Supervisorio"
+    },
+    "ExportMetadata": {
+      "ExportDate": "2026-12-05T10:15:05.6072105-03:00",
+      "ExportUser": "MCP",
+      "ExportProduct": "Blueplant",
+      "ExportProductVersion": "bp-10.1.5.2120",
+      "ExportFormat": "1.1"
+    },
+    "Data": [
+      {
+        "Name": "MainPage",
+        "Engine": "Portable",
+        "PanelType": "Canvas",
+        "DisplayMode": "Page",
+        "Navigate": true,
+        "Size": "1366 x 720",
+        "OnResize": "StretchUniform",
+        "Category": "MCP; ",
+        "Description": "Project home page",
+        "Elements": [
+          {
+            "Type": "IndustrialIcon",
+            "Uid": "0",
+            "Left": 509.5945,
+            "Top": 193.236,
+            "Background": "#00FFFFFF",
+            "Foreground": "theme:WatermarkBrush",
+            "HorizontalContentAlignment": "Center",
+            "VerticalContentAlignment": "Center",
+            "Width": 378.5,
+            "Height": 315.5,
+            "IconName": "Home"
+          }
+        ],
+        "NamespaceDeclarations": "T.Portable.Controls;",
+        "IsOpenInterval": 100,
+        "Contents": "CSharp\r\npublic void DisplayOpening() {\r\n\t// Add your code here\r\n}\r\npublic void DisplayIsOpen() {\r\n\t// Add your code here\r\n}\r\npublic void DisplayClosing() {\r\n\t// Add your code here\r\n}\r\n//This method is only called on Dialog displays\r\npublic bool DialogOnOK() {\r\n\t// Add your code here\r\n\treturn true;\r\n}"
+      }
+    ],
+    "currentTab": "List",
+    "pageDescription": "All display pages in the solution — Canvas for pixel-perfect layouts or Dashboard for responsive grid-based UIs."
+  },
+  "codeBehindIdioms": {
+    "codeBodySkeleton": "Contents is the BODY ONLY — never a class, namespace, or using/Imports declaration. The compiler wraps your body in a generated class at compile time. ScriptsTasks: raw method-body statements (int x = 5; @Tag.Total = x;). ScriptsClasses (ClassContent=Methods, default): method members only ('public static int Add(int a, int b) { return a + b; }') — no surrounding class. ScriptsClasses (ClassContent=Namespace): the ONE mode that accepts a full 'namespace X { public class Y { ... } }' declaration. DisplaysList / DisplaysSymbols: same body-only rule — Contents holds members of the generated Display class (lifecycle methods + click handlers). ScriptsExpressions.Expression: a single VB.NET EXPRESSION (not a statement), no semicolon, no return keyword — the value of the expression is assigned to ObjectName. For 'using' (C#) / 'Imports' (VB.NET), use the NamespaceDeclarations field instead — semicolon-separated (e.g., 'System.Linq;System.Text'). Putting 'public void Foo() { ... }' inside Contents fails with the misleading CS0106 'modifier public is not valid for this item' (the wrapper rejecting nested methods); the fix is to remove the wrapper, not the modifier.",
+    "displayLifecycle": "Display CodeBehind lifecycle methods — write each as a member of Contents with the EXACT signature shown (no parameters, void return). 'this' inside any of these is the Display instance (the wrapper exposes 'public TDisplayControl CurrentDisplay'). void DisplayOpening() — runs once before the page becomes visible (init / pre-load). void DisplayIsOpen() — runs periodically while the page is open (interval = IsOpenInterval ms, default 1000). void DisplayClosing() — runs once when the page is being closed (cleanup / save). void DialogOnOK() — Dialog-mode pages only; fires on the Dialog OK button. Element click / value-change handlers: declare them as 'public void <MethodName>()' members in Contents, then wire from the element via ActionDynamic { ActionType: 'RunScript', ObjectLink: '<MethodName>' }. Reach controls placed on the display via 'this.CurrentDisplay.GetControl(\"<Uid>\") as <TControlClass>' — controls are NOT auto-exposed by Name (see DisplaysList.CommonMistakes['CodeBehind control-by-name']).",
+    "compileSubsetRules": "Platform scripting is a .NET SUBSET — five constraints that fail at compile or behave differently than textbook .NET: (1) 'dynamic' is NOT supported — the compiler treats it as 'object' and rejects member access. Always use explicit 'as <FullyQualifiedType>' casts (see iteratingRuntimeLists for the canonical ListObj pattern). (2) @ prefix is MANDATORY in code for FX runtime objects (@Tag, @Server, @Info, @Alarm, @Client, @Security, @Display, @Script, @Dataset, @Historian, @Report, @Device); without @ the compiler treats the identifier as a local variable. (3) Tag default property = Value. '@Tag.X = 5' writes the value; '@Tag.X = @Tag.Y' COPIES the current value (NOT a reference). Other namespaces require explicit property names — there is no default property outside Tag. (4) Inside Contents do NOT add 'using' / 'Imports' / 'namespace' declarations — use the NamespaceDeclarations field for usings, and let the compiler generate the wrapping class. (5) async/await: supported in CodeBehind handlers and ScriptsTasks; inside ScriptsExpressions use synchronous expressions only.",
+    "browserNavigation": "@Client.OpenWebUrl(url) is the canonical browser-navigation API. Pass an absolute URL ('http://host:port/path?q=v') or a relative URL ('/reports/daily'). HTML5/OpenSilver opens the URL via window.open (new tab); WPF Smart Client launches via Process.Start. The runtime lowercases the URL and (for relative URLs not starting with http: / https:) prepends the FX docs base — pass absolute URLs when case or path matters. For internal FX displays use @Client.OpenDisplay instead — same-frame navigation, no browser hop. NEVER use OpenWebUrl to start an identity-provider sign-in: call @Client.LogOnSSOAsync(providerName) instead. A hand-written '/oidc/start' link is rejected with HTTP 400 — it cannot bind the one-time sign-in token to this client, and OpenWebUrl would also lowercase the provider name and open a new tab, both fatal to the flow (TDEV-2008).",
+    "displayNavigation": "@Client.OpenDisplay(\"DisplayName\") opens an FX display in the current client session. Variants: OpenDisplayAtPanel(name, panel), OpenDisplayAtIndex(name, index), OpenLayout(layoutName), OpenLayout(layoutName, initialDisplay), OpenPreviousPage(). Use these for FX-internal navigation; OpenWebUrl is for external URLs or browser-level redirects.",
+    "iteratingRuntimeLists": "Runtime collections like @Security.IdentityProviders, @Security.User, @Alarm.Group are typed ListObj<T>. Iterate with foreach + cast each item to its row type via 'as T.Modules.<Module>.<RowClass>' — the full namespace is required because Display/Script CodeBehind compiles without 'using T.Modules.*'. Pattern:\n  foreach (var item in @Security.IdentityProviders) {\n      var idp = item as T.Modules.Security.SecurityIdentityProvider;\n      if (idp == null) continue;\n      if (idp.Active && idp.AuthType == eIdentityProviderAuthType.OIDC) {\n          /* use idp.Name, idp.Authority, idp.ClientId, etc. */\n      }\n  }\nAlways null-check the 'as' cast.",
+    "directLookup": "Direct lookup by name returns the typed row: @Security.IdentityProviders[\"Keycloak\"].Authority, @Security.User[\"Operator1\"].UserPermission, @Alarm.Group[\"Critical\"].ActiveCount. Returns null when the named row does not exist — null-check before accessing properties.",
+    "rowClassNamespaces": "Row classes live under T.Modules.<Module>: T.Modules.Security.SecurityIdentityProvider, T.Modules.Security.SecurityUser, T.Modules.Alarm.AlarmGroup, T.Modules.Alarm.AlarmItem, T.Modules.Device.DeviceChannel, T.Modules.Historian.HistorianTag, T.Modules.Dataset.DatasetQuery, T.Modules.Display.Display, etc. Use the full namespace in 'as' casts — Display/Script CodeBehind compiles without 'using T.Modules.*' by default.",
+    "queryParams": "Read the browser query string from CodeBehind via @Client.QueryParams[\"keyName\"] (case-sensitive key, returns null when missing). Used by the OIDC return-trip: @Client.QueryParams[\"identityToken\"] redeems via @Security.LogOnWithTokenAsync(providerName, identityToken).",
+    "logonAuth": "Password login: @Client.LogOnAsync(user, password) returns Task<int> (eSecurityErrors). Token / OIDC login: @Security.LogOnWithTokenAsync(providerName, identityToken) returns Task<LogOnTokenResult> — JWTs MUST go through this path, never @Security.LogOn (the password slot is encrypted via TPassword.EncryptPassword and mangles tokens). Guest / log-off: @Client.LogOnGuestAsync(). No separate LogOff method exists — switch to Guest is the FX log-off semantic."
+  },
+  "callNumber": 41,
+  "responseChars": 8782
+}

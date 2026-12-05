@@ -1,0 +1,87 @@
+FUNCTION "FC ACIONAMENTOS" : Void
+TITLE = Saídas digitais, válvula FV102 e torre de sinalização
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.0
+//Liga as saídas a partir dos comandos efetivos calculados no FC6 (Sup_Hab_* e Hab_PID_*, que já incluem os intertravamentos).
+//Inversores: a marcha e a velocidade vão pelo PROFIBUS (FC INVERSORES). As saídas %Q0.0 (FY102) e %Q0.3 (FY105) ligam a
+//DI0 de cada inversor, usada como PERMISSÃO de hardware (no inversor: p0844 = r0722.0, OFF2). Por isso o CLP liga a saída
+//junto com o comando de marcha; sem ela o inversor fica em OFF2 (para por inércia).
+   VAR_TEMP
+      torre : DWord;   // Montagem da palavra de saída da torre de sinalização
+      alarmeProcesso : Bool;   // Algum intertravamento de processo ou instrumento ruim
+      falhaGrave : Bool;   // Emergência ou falha de inversor
+      sp : Real;   // Setpoint da válvula FV102
+   END_VAR
+
+
+BEGIN
+	REGION 1. Bomba B1 - permissão do inversor FY102 (%Q0.0 -> RA0 -> DI0 do FY102)
+	    // Liga em manual (IHM ou seletora S1), por uma malha da bomba (nível, pressão, vazão) ou pela malha da válvula.
+	    // Por fio, LSH101, LSL105 e FSL102 também abrem essa marcha (relés RA7, RA8, RA9).
+	    "SD FY102" := ("Sup_Hab_Bomba1" OR "Hab_PID_Nivel" OR "Hab_PID_Pressao" OR "Hab_PID_Vazao" OR "Hab_PID_Valvula")
+	                  AND "ED EMERGENCIA";
+
+	    // %Q0.4 (RA4 -> DI2 do FY102, velocidade fixa 60 Hz) não é mais usada: a velocidade vai pelo telegrama.
+	    "SD VEL FIX FY102" := FALSE;
+	END_REGION
+
+	REGION 2. Arrefecimento - permissão do inversor FY105 / ventilador M1 (%Q0.3 -> RA3 -> DI0 do FY105)
+	    "SD FY105" := "Sup_Hab_Ventilador" AND "ED EMERGENCIA";
+
+	    // DI2 do FY105 (IO-Link X0.7 -> RA5) não é necessária: o FY105 é comandado pelo telegrama. Fica sempre em 0.
+	    "IOL_HAB_FY105" := FALSE;
+	END_REGION
+
+	REGION 3. Aquecedor TZ104 - contator KM1 (%Q0.1 -> RA1 -> KM1; o TSH104 também abre KM1 por fio)
+	    "SD TZ104" := "Sup_Hab_Aquecedor" OR "Hab_PID_Temp";
+	END_REGION
+
+	REGION 4. Solenoide de dreno VY01 (%Q0.2): fechada enquanto a malha da válvula estiver ativa
+	    "SD VY01" := "Sup_Hab_Solenoide" AND NOT "Hab_PID_Valvula";
+	END_REGION
+
+	REGION 5. Válvula FV102 (VVP10, PROFIBUS PA): setpoint de posição em %
+	    // Malha da válvula: saída do PID. Manual: valor da IHM. Senão: 0 % (fechada).
+	    // (Corrige o programa antigo: com só Hab_PID_Valvula o setpoint ficava congelado.)
+	    IF "Hab_PID_Valvula" THEN
+	        #sp := "MV_Valvula";
+	    ELSIF "Sup_Hab_Valvula" THEN
+	        #sp := "DB_IHM".SP.Valvula_Man_Pct;
+	    ELSE
+	        #sp := 0.0;
+	    END_IF;
+	    "SP_POS_VALV" := LIMIT(MN := 0.0, IN := #sp, MX := 100.0);
+	    "STATUS_VALV" := 16#80;   // status PA "bom": a VVP10 segue o setpoint
+	END_REGION
+
+	REGION 6. Estado dos equipamentos para a IHM
+	    "DB_IHM".Status.Bomba_FY102_Ligada := "SD FY102";
+	    "DB_IHM".Status.Arrefecimento_Ligado := "SD FY105";
+	    "DB_IHM".Status.Aquecedor_Ligado := "SD TZ104";
+	    "DB_IHM".Status.Dreno_VY01_Aberto := "SD VY01";
+	    "DB_IHM".Status.Valvula_FV102_Ativa := "Hab_PID_Valvula" OR "Sup_Hab_Valvula";
+	    "DB_IHM".Status.MV_Valvula_Pct := "SP_POS_VALV";
+	END_REGION
+
+	REGION 7. Torre de sinalização IO-Link (-A2 X0.5), no lugar dos sinaleiros H1..H4 (%Q0.5..%Q1.0, agora reserva)
+	    // TODO: conferir na IODD da torre qual bit liga cada segmento e a cor de cada um. Proposta:
+	    //   bit 0 = vermelho  : emergência ou falha de inversor
+	    //   bit 1 = amarelo   : intertravamento de processo, instrumento ruim ou seletora a rearmar (pisca 1 Hz)
+	    //   bit 2 = verde     : bomba, aquecedor ou arrefecimento ligado
+	    //   bit 3 = azul      : alguma malha PID ativa
+	    //   bit 4 = branco    : bancada pronta (segurança OK e sem alarmes)
+	    #falhaGrave := "DB_IHM".Alarme.Emergencia OR "DB_IHM".Alarme.FY102_Falha OR "DB_IHM".Alarme.FY105_Falha;
+	    #alarmeProcesso := ("DB_IHM".Alarmes_W1 <> 16#0000 OR "DB_IHM".Alarmes_W2 <> 16#0000) AND NOT #falhaGrave;
+	    #torre := 16#0;
+	    #torre.%X0 := #falhaGrave;
+	    #torre.%X1 := #alarmeProcesso AND "Clock_1Hz";
+	    #torre.%X2 := "SD FY102" OR "SD TZ104" OR "SD FY105";
+	    #torre.%X3 := "Hab_PID_Nivel" OR "Hab_PID_Pressao" OR "Hab_PID_Vazao" OR "Hab_PID_Temp" OR "Hab_PID_Valvula";
+	    #torre.%X4 := "DB_IHM".Alarmes_W1 = 16#0000 AND "DB_IHM".Alarmes_W2 = 16#0000;
+	    "IOL_TORRE_OUT0" := #torre;
+	END_REGION
+
+END_FUNCTION
+

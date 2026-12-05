@@ -1,0 +1,155 @@
+{
+  "success": true,
+  "dynamic": {
+    "ElementType": "ActionDynamic",
+    "Category": "Dynamic",
+    "CanvasOnly": false,
+    "Description": "Execute actions on mouse events. Used for navigation, tag writes, script execution.",
+    "Properties": [
+      {
+        "Name": "MouseLeftButtonDown",
+        "Type": "Object",
+        "Required": false,
+        "Default": null,
+        "Description": "Action on left click. DynamicActionInfo object with ActionType, ObjectLink, ObjectValueLink.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "MouseLeftButtonUp",
+        "Type": "Object",
+        "Required": false,
+        "Default": null,
+        "Description": "Action on left mouse button release.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "MouseLeftButtonDownRepeat",
+        "Type": "Object",
+        "Required": false,
+        "Default": null,
+        "Description": "Action that repeats while left mouse button is held down.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "MouseRightButtonDown",
+        "Type": "Object",
+        "Required": false,
+        "Default": null,
+        "Description": "Action on right click.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "MouseRightButtonUp",
+        "Type": "Object",
+        "Required": false,
+        "Default": null,
+        "Description": "Action on right mouse button release.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "MouseDoubleClick",
+        "Type": "Object",
+        "Required": false,
+        "Default": null,
+        "Description": "Action on double click.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "BringToFront",
+        "Type": "Boolean",
+        "Required": false,
+        "Default": false,
+        "Description": "Bring element to front of Z-order when clicked.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "ForceChange",
+        "Type": "Boolean",
+        "Required": false,
+        "Default": false,
+        "Description": "Force value change even if writing the same value.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "CaptureMouse",
+        "Type": "Boolean",
+        "Required": false,
+        "Default": false,
+        "Description": "Capture mouse on click (ensures ButtonUp fires even if mouse leaves element).",
+        "ValidValues": null,
+        "Unit": null
+      }
+    ],
+    "DocLink": "https://docs.tatsoft.com/display/FX/Dynamic+Behavior+Control+Reference",
+    "ExtendedInfo": {
+      "DynamicActionInfoSchema": {
+        "ActionType": "Required. One of: SetValue, ToggleValue, OpenDisplay, CloseDisplay, OpenLayout, RunExpressions, RunScript, ServerRequest, HTTPRequest",
+        "ObjectLink": "The target. For SetValue/ToggleValue: tag path (e.g., '@Tag.Motor.Start'). For OpenDisplay/CloseDisplay: display name (e.g., 'MotorDetails'). For HTTPRequest: URL.",
+        "ObjectValueLink": "The value to write. Three value families — pick by intent. (1) NUMERIC literal: bare, e.g. '1', '100', '3.14', '-1'. For a boolean target use '1' / '0' (the runtime coerces). (2) TAG / EXPRESSION reference: '@' prefix, e.g. '@Tag.Setpoint', '@Tag.Mode == 1'. (3) STRING literal: escape-wrapped quotes, e.g. '\\\"Dark\\\"' (writes the literal four-char string 'Dark'). A bare 'Dark' (no '@', no quotes) parses as an identifier-reference, fails resolution, and the SetValue silently no-ops with no error. Bare 'true' / 'false' do NOT parse as boolean literals here — the kernel tokenizer has no boolean-keyword arm (verified at FS/Kernel/TSystem/ObjTokenCompiler.cs TokenizeExpression). They route to the same identifier-resolution path that fails 'What equipment...' — use '1' / '0' or '@Tag.X' for a tag-sourced boolean. write_objects (MCP) now pre-flights this grammar and rejects mis-shaped values with errorCode='DYNAMIC_VALUE_NOT_PARSEABLE' before the .dbsln is touched. Not used for ToggleValue or OpenDisplay.",
+        "ObjectReturnValueLink": "Optional: tag to write the return value to.",
+        "ChatSessionUid": "Chat actions only (ChatRequest / ChatClear / ChatCompress / ChatCopyToTag). Optional Uid of the sibling TChatSession on the same Display that should refresh after the reply lands. Empty (default) triggers an auto-resolve at Display load — the first TChatSession descendant on the Display is cached as the target. Set explicitly when multiple TChatSession placements live on one Display and the action must pin a specific one. Ignored for non-Chat ActionTypes.",
+        "ActionScript": "For RunScript only: base method name in the display's CodeBehind (e.g., 'IncrementCounter'). Method must be: public async Task Name(object sender, System.Windows.Input.InputEventArgs e)"
+      },
+      "ToggleExample": {
+        "Type": "ActionDynamic",
+        "MouseLeftButtonDown": {
+          "ActionType": "ToggleValue",
+          "ObjectLink": "@Tag.Motor.Start"
+        }
+      },
+      "NavigateExample": {
+        "Type": "ActionDynamic",
+        "MouseLeftButtonDown": {
+          "ActionType": "OpenDisplay",
+          "ObjectLink": "MotorDetails"
+        }
+      },
+      "SetValueExample": {
+        "Type": "ActionDynamic",
+        "MouseLeftButtonDown": {}
+      },
+      "SetValueStringLiteralExample": {
+        "Type": "ActionDynamic",
+        "MouseLeftButtonDown": {}
+      },
+      "Notes": "Most versatile dynamic. Each mouse event is a DynamicActionInfo object with ActionType + ObjectLink + ObjectValueLink. Use ObjectLink for the target and ObjectValueLink for the value.",
+      "RunScriptInfo": {
+        "Description": "Calls a method defined in the display's CodeBehind (Contents field). The method must match the exact async signature generated by the Designer.",
+        "ActionScript": "The method name to call, matching a public async Task method in the display CodeBehind. Use the BASE method name only (e.g., 'IncrementCounter'), not the full signature.",
+        "RequiredSignature": "public async Task MethodName(object sender, System.Windows.Input.InputEventArgs e) { }",
+        "Notes": [
+          "The method MUST be async Task — not void, not synchronous.",
+          "Parameters are fixed: (object sender, System.Windows.Input.InputEventArgs e). Do not change them.",
+          "The Designer auto-generates this signature stub when adding a new mouse event handler. Always follow this pattern.",
+          "Namespace required in CodeBehind: System.Windows.Input must be available or fully qualified."
+        ]
+      },
+      "RunScriptExample": {
+        "Type": "ActionDynamic",
+        "MouseLeftButtonDown": {
+          "Type": "DynamicActionInfo",
+          "ActionType": "RunScript",
+          "ActionScript": "IncrementCounter"
+        },
+        "CodeBehindContents": "public async Task IncrementCounter(object sender, System.Windows.Input.InputEventArgs e)\r\n{\r\n\t@Tag.ClickCounter = @Tag.ClickCounter + 1;\r\n}"
+      },
+      "CommonMistakes": {
+        "WriteValue": "ERROR: ActionType 'WriteValue' does NOT exist. Use 'SetValue' instead. The importer will auto-map WriteValue→SetValue, but prefer using the correct name.",
+        "Navigate": "ERROR: ActionType 'Navigate' does NOT exist. Use 'OpenDisplay' instead. The importer will auto-map Navigate→OpenDisplay, but prefer using the correct name.",
+        "WriteValueLink": "ERROR: 'WriteValueLink' is NOT a valid property. Use 'ObjectValueLink' for the value to write."
+      }
+    }
+  },
+  "category": "Action",
+  "stackingNote": "Multiple dynamics stack on one element; they apply in fixed order (Action -> ... -> TextOutput, by eDisplayDynamics order). Verify the combined visual result at runtime.",
+  "rendersOrder": 0,
+  "callNumber": 47
+}

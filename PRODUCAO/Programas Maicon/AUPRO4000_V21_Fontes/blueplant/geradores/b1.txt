@@ -1,0 +1,22 @@
+{
+  "success": true,
+  "action": "build",
+  "errors": 0,
+  "warnings": 0,
+  "build": {
+    "objects": [],
+    "summary": {
+      "built": 14,
+      "failed": 0,
+      "skipped": 0,
+      "timestamp": "2026-12-05T13:14:19.1625413Z"
+    }
+  },
+  "message": "Build started",
+  "currentTab": "BuildAndPublish",
+  "pageDescription": "designer_action('build') result",
+  "tabActions": [
+    "build(label)"
+  ],
+  "callNumber": 30
+}

@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "description": "Runtime",
+  "screenshotPath": "C:\\Users\\Public\\Documents\\Blueplant\\Exchange\\Screenshots\\Screenshot_Runtime_2026-12-05 at 10-39-47.jpg",
+  "format_actual": "jpeg",
+  "width_actual": 0,
+  "previewSource": "unknown",
+  "callNumber": 214
+}

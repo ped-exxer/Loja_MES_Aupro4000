@@ -1,0 +1,2 @@
+# 2026-12-05 Verificacao somente leitura: o projeto tem alteracoes nao salvas?
+MODCHECK

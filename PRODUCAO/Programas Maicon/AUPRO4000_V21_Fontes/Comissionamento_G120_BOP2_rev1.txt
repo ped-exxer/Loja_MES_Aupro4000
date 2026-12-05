@@ -1,0 +1,144 @@
+﻿============================================================================
+SINAMICS G120 (CU240E-2 DP + PM240-2) - COMISSIONAMENTO PELO BOP-2
+============================================================================
+INVERSOR: FY102    FUNÇÃO: bomba B1
+ENDEREÇO PROFIBUS: 3    MOTOR: WEG 2 cv, 220 V
+----------------------------------------------------------------------------
+Faça na ordem, de cima para baixo, e marque [X] ao concluir cada linha.
+______ = valor da placa do motor (anote antes de digitar).
+============================================================================
+
+0. ANTES DE COMEÇAR
+[ ] Motor parado e emergência rearmada
+[ ] Dados da placa do motor à mão (V, A, kW, cos fi, rpm)
+[ ] Chaves DIP de endereço da CU todas em 0 (OFF)
+    (se não estiverem em 0, elas valem no lugar do p0918)
+
+1. RESTAURAR FÁBRICA (OPCIONAL)
+[ ] p0010 = 30         prepara a restauração de fábrica
+[ ] p0970 = 1          restaura os ajustes de fábrica
+[ ] Aguardar terminar  (p0970 volta a 0)
+
+2. COMISSIONAMENTO RÁPIDO
+[ ] p0010 = 1          entra no comissionamento rápido
+[ ] p0015 = 7          macro fieldbus: com DI3 = 0 o comando vem
+                       da PROFIBUS
+[ ] p0100 = 2          motor em kW / 60 Hz
+[ ] p0304 = ______ V   tensão nominal (placa; ex.: 220)
+[ ] p0305 = ______ A   corrente nominal (placa)
+[ ] p0307 = ______ kW  potência nominal (placa; 2 cv ≈ 1,5 kW)
+[ ] p0308 = ______     cos fi (placa)
+[ ] p0310 = 60 Hz      frequência nominal
+[ ] p0311 = ______ rpm rotação nominal (placa)
+[ ] p1080 = 0 rpm      velocidade mínima
+[ ] p1082 = ______ rpm velocidade máxima = rotação nominal
+[ ] p1120 = 5 s        rampa de aceleração
+[ ] p1121 = 5 s        rampa de desaceleração
+[ ] p1300 = 2          V/f quadrático (bomba/ventilador)
+[ ] p1900 = 0          sem identificação do motor
+[ ] p3900 = 3          encerra o comissionamento rápido; aguardar
+
+3. COMUNICAÇÃO E PERMISSÃO
+[ ] p0918 = 3          endereço PROFIBUS do FY102
+[ ] p0922 = 1          telegrama padrão 1
+[ ] p2000 = ______ rpm rotação de referência = mesmo valor do
+                       p1082 (100 % na IHM)
+[ ] p0844 = 722.0      DI0 = permissão OFF2 (intertravamentos de fio)
+[ ] p0845 = 2090.1     OFF2 também pela PROFIBUS
+
+4. SALVAR E REINICIAR
+[ ] p0971 = 1          grava na memória permanente;
+                       aguardar voltar a 0
+[ ] Desligar e religar o inversor
+
+5. VERIFICAÇÃO
+[ ] LED BF da CU apagado
+[ ] r0052              palavra de status (conferir)
+[ ] r0722              estado das DIs: DI0 = 1 quando o CLP libera
+[ ] IHM tela 02 Inversores: Comunicação verde e Pronto aceso
+[ ] Teste: Liga com 20 a 30 % de velocidade
+[ ] Sentido de rotação correto?  ( ) sim   ( ) não
+    Se invertido: p1821 = 1, ou trocar duas fases com tudo desligado.
+
+6. FALHAS COMUNS
+  F01910 ....... comunicação PROFIBUS caiu: cabo, resistor de fim de
+                 linha (On só nos dois equipamentos das pontas),
+                 endereço (p0918 / chaves DIP), telegrama (p0922)
+  STO ativo .... relé de segurança RS1 / emergência não rearmado
+  Outras ....... consultar r0945 (código da falha) e o manual
+  Reset ........ botão Reset falhas na IHM ou tecla OK do BOP-2
+
+----------------------------------------------------------------------------
+AUPRO4000 – comissionamento G120 – rev. 03/12/2026
+============================================================================
+SINAMICS G120 (CU240E-2 DP + PM240-2) - COMISSIONAMENTO PELO BOP-2
+============================================================================
+INVERSOR: FY105    FUNÇÃO: ventilador M1
+ENDEREÇO PROFIBUS: 4    MOTOR: 0,5 cv
+----------------------------------------------------------------------------
+Faça na ordem, de cima para baixo, e marque [X] ao concluir cada linha.
+______ = valor da placa do motor (anote antes de digitar).
+============================================================================
+
+0. ANTES DE COMEÇAR
+[ ] Motor parado e emergência rearmada
+[ ] Dados da placa do motor à mão (V, A, kW, cos fi, rpm)
+[ ] Chaves DIP de endereço da CU todas em 0 (OFF)
+    (se não estiverem em 0, elas valem no lugar do p0918)
+
+1. RESTAURAR FÁBRICA (OPCIONAL)
+[ ] p0010 = 30         prepara a restauração de fábrica
+[ ] p0970 = 1          restaura os ajustes de fábrica
+[ ] Aguardar terminar  (p0970 volta a 0)
+
+2. COMISSIONAMENTO RÁPIDO
+[ ] p0010 = 1          entra no comissionamento rápido
+[ ] p0015 = 7          macro fieldbus: com DI3 = 0 o comando vem
+                       da PROFIBUS
+[ ] p0100 = 2          motor em kW / 60 Hz
+[ ] p0304 = ______ V   tensão nominal (placa; ex.: 220)
+[ ] p0305 = ______ A   corrente nominal (placa)
+[ ] p0307 = ______ kW  potência nominal (placa; 0,5 cv ≈ 0,37 kW)
+[ ] p0308 = ______     cos fi (placa)
+[ ] p0310 = 60 Hz      frequência nominal
+[ ] p0311 = ______ rpm rotação nominal (placa)
+[ ] p1080 = 0 rpm      velocidade mínima
+[ ] p1082 = ______ rpm velocidade máxima = rotação nominal
+[ ] p1120 = 5 s        rampa de aceleração
+[ ] p1121 = 5 s        rampa de desaceleração
+[ ] p1300 = 2          V/f quadrático (bomba/ventilador)
+[ ] p1900 = 0          sem identificação do motor
+[ ] p3900 = 3          encerra o comissionamento rápido; aguardar
+
+3. COMUNICAÇÃO E PERMISSÃO
+[ ] p0918 = 4          endereço PROFIBUS do FY105
+[ ] p0922 = 1          telegrama padrão 1
+[ ] p2000 = ______ rpm rotação de referência = mesmo valor do
+                       p1082 (100 % na IHM)
+[ ] p0844 = 722.0      DI0 = permissão OFF2 (intertravamentos de fio)
+[ ] p0845 = 2090.1     OFF2 também pela PROFIBUS
+
+4. SALVAR E REINICIAR
+[ ] p0971 = 1          grava na memória permanente;
+                       aguardar voltar a 0
+[ ] Desligar e religar o inversor
+
+5. VERIFICAÇÃO
+[ ] LED BF da CU apagado
+[ ] r0052              palavra de status (conferir)
+[ ] r0722              estado das DIs: DI0 = 1 quando o CLP libera
+[ ] IHM tela 02 Inversores: Comunicação verde e Pronto aceso
+[ ] Teste: Liga com 20 a 30 % de velocidade
+[ ] Sentido de rotação correto?  ( ) sim   ( ) não
+    Se invertido: p1821 = 1, ou trocar duas fases com tudo desligado.
+
+6. FALHAS COMUNS
+  F01910 ....... comunicação PROFIBUS caiu: cabo, resistor de fim de
+                 linha (On só nos dois equipamentos das pontas),
+                 endereço (p0918 / chaves DIP), telegrama (p0922)
+  STO ativo .... relé de segurança RS1 / emergência não rearmado
+  Outras ....... consultar r0945 (código da falha) e o manual
+  Reset ........ botão Reset falhas na IHM ou tecla OK do BOP-2
+
+----------------------------------------------------------------------------
+AUPRO4000 – comissionamento G120 – rev. 03/12/2026

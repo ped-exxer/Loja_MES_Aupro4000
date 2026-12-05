@@ -1,0 +1,67 @@
+;*********************************************************
+;**  GSD file for VTT10-FP ( Temperature Transmitter )  **
+;**									  													        **
+;**	 Manufacturer : Vivace	Process Instruments					**
+;**									  													        **
+;**	 Author: Cesar Cassiolato     Date:02-07-2016       **
+;**                           					  							**
+;*********************************************************
+;
+#Profibus_DP
+GSD_Revision		    	= 1
+Vendor_Name			    	= "Vivace"
+Model_Name						= "VTT10-FP"   
+Revision							= "1.0"
+Ident_Number					= 0x0FB5; 0x9701		
+Protocol_Ident				= 0
+Station_Type					= 0
+Bitmap_Device 				= "VTT10FP"
+FMS_supp							= 0
+Hardware_Release			= "1.00"
+Software_Release			= "1.00"
+31.25_supp						= 1
+45.45_supp						= 1
+93.75_supp						= 1
+187.5_supp						= 1
+MaxTsdr_31.25					= 100
+MaxTsdr_45.45					= 250
+MaxTsdr_93.75					= 1000
+MaxTsdr_187.5					= 1000
+Redundancy						= 0
+Repeater_Ctrl_Sig			= 0
+24V_Pins							= 0
+Freeze_Mode_supp			= 0
+Sync_Mode_supp				= 0
+Auto_Baud_supp				= 0
+Set_Slave_Add_supp		= 1
+Min_Slave_Intervall		= 250
+Modular_Station				= 1
+Max_Module						= 2
+Max_Input_Len					= 10
+Max_Output_Len				= 0
+Max_Data_Len					= 10
+Max_Diag_Data_Len			= 20	
+Slave_Family					= 12
+User_Prm_Data_Len			= 0
+;Ext_User_Prm_Data_Const(0)  		= 0x00,0x00,0x00
+
+
+
+
+;Modules for Analog Input
+Module    = "Analog Input (short)   " \
+0x94
+1
+EndModule
+;
+Module    = "Analog Input (long)    " \
+0x42, 0x84, 0x08, 0x05
+2
+EndModule
+;
+;Empty module
+Module    = "EMPTY_MODULE"	\
+0x00
+3
+EndModule
+;

@@ -1,0 +1,32 @@
+# Teste 3 (tudo desfeito)
+HMIPROBE
+BEGIN
+KEEPGOING
+HMICONN
+HMIIMPORT tagtable|hmit/T_Tags.xml
+HMIIMPORT screen|hmit3/IO_ProcessValue.xml
+HMIIMPORT screen|hmit3/IO_Dynamic.xml
+HMIIMPORT screen|hmit3/IO_DynamicProperties.xml
+HMIIMPORT screen|hmit3/IO_TagConnections.xml
+HMIIMPORT screen|hmit3/IO_PropertyDynamics.xml
+HMIIMPORT screen|hmit3/EV_Name.xml
+HMIIMPORT screen|hmit3/EV_EventName.xml
+HMIIMPORT screen|hmit3/EV_Type.xml
+HMIIMPORT screen|hmit3/EV_Event.xml
+HMIIMPORT screen|hmit3/EV_EventId.xml
+HMIIMPORT screen|hmit3/EV_none.xml
+HMIIMPORT screen|hmit3/EVC_Click.xml
+HMIIMPORT screen|hmit3/EVC_Press.xml
+HMIIMPORT screen|hmit3/EVC_Activate.xml
+HMIIMPORT screen|hmit3/AN_AppearanceAnimation.xml
+HMIIMPORT screen|hmit3/AN_Animation.xml
+HMIIMPORT screen|hmit3/AN_Appearance.xml
+HMIIMPORT screen|hmit3/AN_AppearanceDynamic.xml
+HMIIMPORT screen|hmit3/AN_XyzUnknown.xml
+HMIIMPORT screen|hmit3/SW.xml
+HMIIMPORT textlist|hmit3/TL_a.xml
+HMIIMPORT textlist|hmit3/TL_b.xml
+HMIIMPORT textlist|hmit3/TL_c.xml
+HMIIMPORT textlist|hmit3/TL_d.xml
+HMIEXPORT hmitest3
+ENDTEST

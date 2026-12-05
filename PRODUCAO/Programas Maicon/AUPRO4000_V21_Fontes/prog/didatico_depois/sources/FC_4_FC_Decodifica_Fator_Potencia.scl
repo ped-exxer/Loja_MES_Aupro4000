@@ -1,0 +1,43 @@
+﻿FUNCTION "FC_Decodifica_Fator_Potencia" : Void
+TITLE = 'Decodifica o fator de potência 4Q FP PF do PM5300'
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Bancada
+FAMILY : PM5340
+VERSION : 0.1
+// Converte o fator de potência codificado do PM5300 (faixa -2..+2) para o FP real (-1..+1) e indica se é capacitivo.
+// Codificação "4Q FP PF":
+//   Q1:  0 < x <  1  -> indutivo (atrasado),  FP = x
+//   Q4:  1 < x <  2  -> capacitivo (adiantado), FP = 2 - x
+//   Q3: -1 < x <  0  -> indutivo,  FP = x            (sinal negativo = potência ativa invertida)
+//   Q2: -2 < x < -1  -> capacitivo, FP = -2 - x
+//   |x| = 1          -> fator unitário, FP = x
+// Fonte: aba "Data Types" da lista de registradores Schneider (FA234017).
+   VAR_INPUT 
+      Registro : Real;   // valor lido do registrador (já convertido para REAL)
+   END_VAR
+
+   VAR_OUTPUT 
+      FP : Real;   // fator de potência real, de -1 a +1
+      Capacitivo : Bool;   // TRUE = carga capacitiva (FP adiantado)
+   END_VAR
+
+
+BEGIN
+	
+	 // ===== 1. Decodifica pelo quadrante =====
+	 IF #Registro > 1.0 THEN
+	     // Quadrante 4: capacitivo
+	     #FP := 2.0 - #Registro;
+	     #Capacitivo := TRUE;
+	 ELSIF #Registro < -1.0 THEN
+	     // Quadrante 2: capacitivo
+	     #FP := -2.0 - #Registro;
+	     #Capacitivo := TRUE;
+	 ELSE
+	     // Quadrantes 1 e 3 (indutivo) ou fator unitário: o valor já é o FP
+	     #FP := #Registro;
+	     #Capacitivo := FALSE;
+	 END_IF;
+	
+END_FUNCTION
+

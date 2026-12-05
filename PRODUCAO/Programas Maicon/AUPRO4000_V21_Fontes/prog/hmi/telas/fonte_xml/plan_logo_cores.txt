@@ -1,0 +1,17 @@
+# Logo da empresa no cabecalho + paleta de cores nas telas HMI_1. XML validado antes no projeto headless (cores\run.log).
+# So importa o grafico Logo_Cabecalho (colecao de graficos do projeto) e sobrescreve o modelo e as 6 telas (Override);
+# nao mexe em tags, conexao, alarmes nem outras telas.
+MODCHECK
+BACKUP antes-logo-cores
+BEGIN
+HMIIMPORT graphic|cores/Logo_Cabecalho.xml
+HMIIMPORT template|cores/Modelo_AUPRO.xml
+HMIIMPORT screen|cores/01_Visao_Geral.xml
+HMIIMPORT screen|cores/02_Inversores.xml
+HMIIMPORT screen|cores/03_Malhas_PID.xml
+HMIIMPORT screen|cores/04_Instrumentos.xml
+HMIIMPORT screen|cores/05_Energia.xml
+HMIIMPORT screen|cores/06_Alarmes.xml
+END
+COMPILE
+HMIEXPORT cores_depois

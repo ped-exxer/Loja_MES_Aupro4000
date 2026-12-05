@@ -1,0 +1,121 @@
+;*********************************************************
+;**  GSD file for VVP10-P ( Valve Positioner ) 			    **
+;**									  													        **
+;**	 Manufacturer : Vivace	Process Instruments					**
+;**									  													        **
+;**	 Author: Cesar Cassiolato     Date:28-07-2017       **
+;**                           					  							**
+;*********************************************************
+;
+#Profibus_DP
+GSD_Revision		    	= 1
+Vendor_Name			    	= "Vivace"
+Model_Name						= "VVP10-P"   
+Revision							= "1.0"
+Ident_Number					= 0x0FB1; 0x9710		
+Protocol_Ident				= 0
+Station_Type					= 0
+Bitmap_Device 				= "VVP10P"
+FMS_supp							= 0
+Hardware_Release			= "1.00"
+Software_Release			= "1.00"
+31.25_supp						= 1
+45.45_supp						= 1
+93.75_supp						= 1
+187.5_supp						= 1
+MaxTsdr_31.25					= 100
+MaxTsdr_45.45					= 250
+MaxTsdr_93.75					= 1000
+MaxTsdr_187.5					= 1000
+Redundancy						= 0
+Repeater_Ctrl_Sig			= 0
+24V_Pins							= 0
+Freeze_Mode_supp			= 0
+Sync_Mode_supp				= 0
+Auto_Baud_supp				= 0
+Set_Slave_Add_supp		= 1
+Min_Slave_Intervall		= 250
+Modular_Station				= 1
+Max_Module						= 1
+Max_Input_Len					= 15
+Max_Output_Len				= 10
+Max_Data_Len					= 25
+Max_Diag_Data_Len			= 20			
+Slave_Family					= 12
+User_Prm_Data_Len			= 0
+;Ext_User_Prm_Data_Const(0)	= 0x00,0x00,0x00
+
+
+;Modules for Analog Output
+
+Module    = "eSP "	 \     
+0x82, 0x84, 0x08, 0x05
+1
+EndModule
+;
+Module    = " SP "	 \     
+0xA4
+2
+EndModule
+;
+Module    = "eSP + RB + POS_D " 	\
+0xC6, 0x84, 0x86, 0x08, 0x05, 0x08, 0x05, 0x05, 0x05
+3
+EndModule
+;
+Module    = " SP + RB + POS_D " 	\
+0x96, 0xA4
+4
+EndModule
+;
+Module    = "eSP + CHECKBACK " 	\
+0xC3, 0x84, 0x82, 0x08, 0x05, 0x0A
+5
+EndModule
+;
+Module    = " SP + CHECKBACK " 	\
+0x92, 0xA4
+6
+EndModule
+;
+Module    = "eSP + RB + POS_D + CB " 	\
+0xC7, 0x84, 0x89, 0x08, 0x05, 0x08, 0x05, 0x05, 0x05, 0x0A
+7
+EndModule
+;
+Module    = " SP + RB + POS_D + CB " 	\
+0x99, 0xA4
+8
+EndModule
+;
+Module    = "eRCAS_IN + RCAS_OUT " 	\
+0xC4, 0x84, 0x84, 0x08, 0x05, 0x08, 0x05
+9
+EndModule
+;
+Module    = " RCAS_IN + RCAS_OUT " 	\
+0xB4
+10
+EndModule
+;
+Module    = "eRCAS_IN + RCAS_OUT + CB " 	\
+0xC5, 0x84, 0x87, 0x08, 0x05, 0x08, 0x05, 0x0A
+11
+EndModule
+;
+Module    = " RCAS_IN + RCAS_OUT + CB " 	\
+0x97, 0xA4
+12
+EndModule
+;
+Module    = "eSP+RB+RCASIN+RCASOUT+POS_D+CB" 	\
+0xCB,0x89,0x8E,0x08,0x05,0x08,0x05,0x08,0x05,0x08,0x05,0x05,0x05,0x0A
+13
+EndModule
+;
+Module    = " SP+RB+RCASIN+RCASOUT+POS_D+CB" 	\
+0x9E,0xA9
+14
+EndModule
+;
+

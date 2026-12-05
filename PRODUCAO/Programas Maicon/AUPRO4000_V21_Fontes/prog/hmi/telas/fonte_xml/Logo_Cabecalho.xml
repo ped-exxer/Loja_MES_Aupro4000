@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <Hmi.Globalization.MultiLingualGraphic ID="0">
+    <AttributeList>
+      <DefaultDithering>false</DefaultDithering>
+      <DefaultImageStream external="path">Logo_Cabecalho files\DefaultImageStream.png</DefaultImageStream>
+      <DefaultSmoothness>false</DefaultSmoothness>
+      <Name>Logo_Cabecalho</Name>
+    </AttributeList>
+  </Hmi.Globalization.MultiLingualGraphic>
+</Document>

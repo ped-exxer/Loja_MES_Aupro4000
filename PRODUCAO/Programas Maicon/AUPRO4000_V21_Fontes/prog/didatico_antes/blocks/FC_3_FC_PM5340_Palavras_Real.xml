@@ -1,0 +1,339 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <DocumentInfo>
+    <Created>2026-12-05T12:25:54.602715Z</Created>
+    <ExportSetting>WithDefaults</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>STEP 7 Professional</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>STEP 7 Safety</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <OptionPackage>
+        <DisplayName>Tech WebApplication</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>WinCC Basic/Comfort/Advanced</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>WinCC Unified</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+  <SW.Blocks.FC ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor>Bancada</HeaderAuthor>
+      <HeaderFamily>PM5340</HeaderFamily>
+      <HeaderName />
+      <HeaderVersion>0.1</HeaderVersion>
+      <Interface>
+        <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+          <Section Name="Input">
+            <Member Name="Alta" Datatype="Word" Accessibility="Public">
+              <Comment>
+                <MultiLanguageText Lang="en-US">registrador N   (palavra mais significativa)</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Baixa" Datatype="Word" Accessibility="Public">
+              <Comment>
+                <MultiLanguageText Lang="en-US">registrador N+1 (palavra menos significativa)</MultiLanguageText>
+              </Comment>
+            </Member>
+          </Section>
+          <Section Name="Output">
+            <Member Name="Valor" Datatype="Real" Accessibility="Public">
+              <Comment>
+                <MultiLanguageText Lang="en-US">valor convertido</MultiLanguageText>
+              </Comment>
+            </Member>
+            <Member Name="Valido" Datatype="Bool" Accessibility="Public">
+              <Comment>
+                <MultiLanguageText Lang="en-US">FALSE = medidor informou "não disponível" (N/A)</MultiLanguageText>
+              </Comment>
+            </Member>
+          </Section>
+          <Section Name="InOut" />
+          <Section Name="Temp">
+            <Member Name="Bruto" Datatype="DWord">
+              <Comment>
+                <MultiLanguageText Lang="en-US">as 2 palavras juntas, como 32 bits</MultiLanguageText>
+              </Comment>
+            </Member>
+          </Section>
+          <Section Name="Constant" />
+          <Section Name="Return">
+            <Member Name="Ret_Val" Datatype="Void" Accessibility="Public" />
+          </Section>
+        </Sections>
+      </Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>FC_PM5340_Palavras_Real</Name>
+      <Namespace />
+      <Number>3</Number>
+      <ProgrammingLanguage>SCL</ProgrammingLanguage>
+      <SetENOAutomatically>false</SetENOAutomatically>
+      <UDABlockProperties />
+      <UDAEnableTagReadback>false</UDAEnableTagReadback>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment">
+        <ObjectList>
+          <MultilingualTextItem ID="2" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text> =====================================================================================
+  Leitura do medidor Schneider PowerLogic PM5340 via Modbus TCP - CLP S7-1200 (FW V4.7)
+  Fonte para importar no TIA Portal V21 (Fontes externas > Gerar blocos a partir da fonte).
+
+  Blocos desta fonte (a ordem importa: as FCs vêm antes do FB que as usa):
+    1) FC_PM5340_Palavras_Real  - junta 2 registradores (palavra alta primeiro) em REAL
+    2) FC_PM5340_Decodifica_FP  - decodifica o fator de potência no formato "4Q FP PF"
+    3) FB_PM5340_MODBUS         - máquina de estados que lê o medidor com MB_CLIENT
+
+  Mapa de registradores: "PM51xx_PM53xx_PMC Register List_v2011_v2021_R01.xls"
+  (Schneider, FAQ FA234017 - https://www.se.com/us/en/faqs/FA234017/).
+  Ver PM5340_LEIA-ME.md para a tabela completa e os passos de teste.
+ =====================================================================================
+ O PM5340 envia cada FLOAT32 em 2 registradores: primeiro a palavra ALTA, depois a BAIXA
+ (ordem "big-endian", a mesma do S7). O valor "não disponível" do medidor é 16#FFC0_0000 (NaN).
+ Qualquer NaN/infinito vira 0.0 e Valido = FALSE, para não propagar NaN nas contas do CLP.</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+      <SW.Blocks.CompileUnit ID="3" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource>
+            <StructuredText xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/StructuredText/v4">
+              <LineComment Inserted="false" NoClosingBracket="false" UId="21">
+                <Text UId="22"> Junta as palavras: alta nos bits 31..16, baixa nos bits 15..0</Text>
+              </LineComment>
+              <NewLine Num="1" UId="23" />
+              <Access Scope="LocalVariable" UId="24">
+                <Symbol UId="25">
+                  <Component Name="Bruto" UId="26" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="27" />
+              <Token Text=":=" UId="28" />
+              <Blank Num="1" UId="29" />
+              <Access Scope="Call" UId="30">
+                <Instruction Name="SHL" UId="31">
+                  <Token Text="(" UId="32" />
+                  <Parameter Name="IN" UId="33">
+                    <Blank Num="1" UId="34" />
+                    <Token Text=":=" UId="35" />
+                    <Blank Num="1" UId="36" />
+                    <Access Scope="Call" UId="37">
+                      <Instruction Name="WORD_TO_DWORD" UId="38">
+                        <Token Text="(" UId="39" />
+                        <NamelessParameter UId="40">
+                          <Access Scope="LocalVariable" UId="41">
+                            <Symbol UId="42">
+                              <Component Name="Alta" UId="43" />
+                            </Symbol>
+                          </Access>
+                        </NamelessParameter>
+                        <Token Text=")" UId="45" />
+                      </Instruction>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="46" />
+                  <Blank Num="1" UId="47" />
+                  <Parameter Name="N" UId="48">
+                    <Blank Num="1" UId="49" />
+                    <Token Text=":=" UId="50" />
+                    <Blank Num="1" UId="51" />
+                    <Access Scope="LiteralConstant" UId="52">
+                      <Constant UId="53">
+                        <ConstantValue UId="55">16</ConstantValue>
+                      </Constant>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="57" />
+                </Instruction>
+              </Access>
+              <Blank Num="1" UId="58" />
+              <Token Text="OR" UId="59" />
+              <Blank Num="1" UId="60" />
+              <Access Scope="Call" UId="61">
+                <Instruction Name="WORD_TO_DWORD" UId="62">
+                  <Token Text="(" UId="63" />
+                  <NamelessParameter UId="64">
+                    <Access Scope="LocalVariable" UId="65">
+                      <Symbol UId="66">
+                        <Component Name="Baixa" UId="67" />
+                      </Symbol>
+                    </Access>
+                  </NamelessParameter>
+                  <Token Text=")" UId="69" />
+                </Instruction>
+              </Access>
+              <Token Text=";" UId="70" />
+              <NewLine Num="2" UId="71" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="72">
+                <Text UId="73"> Expoente com todos os bits em 1 = NaN ou infinito (inclui o N/A 16#FFC0_0000)</Text>
+              </LineComment>
+              <NewLine Num="1" UId="74" />
+              <Token Text="IF" UId="75" />
+              <Blank Num="1" UId="76" />
+              <Token Text="(" UId="77" />
+              <Access Scope="LocalVariable" UId="78">
+                <Symbol UId="79">
+                  <Component Name="Bruto" UId="80" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="81" />
+              <Token Text="AND" UId="82" />
+              <Blank Num="1" UId="83" />
+              <Access Scope="LiteralConstant" UId="84">
+                <Constant UId="85">
+                  <ConstantValue UId="87">16#7F80_0000</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=")" UId="88" />
+              <Blank Num="1" UId="89" />
+              <Token Text="=" UId="90" />
+              <Blank Num="1" UId="91" />
+              <Access Scope="LiteralConstant" UId="92">
+                <Constant UId="93">
+                  <ConstantValue UId="95">16#7F80_0000</ConstantValue>
+                </Constant>
+              </Access>
+              <Blank Num="1" UId="96" />
+              <Token Text="THEN" UId="97" />
+              <NewLine Num="1" UId="98" />
+              <Blank Num="4" UId="99" />
+              <Access Scope="LocalVariable" UId="100">
+                <Symbol UId="101">
+                  <Component Name="Valor" UId="102" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="103" />
+              <Token Text=":=" UId="104" />
+              <Blank Num="1" UId="105" />
+              <Access Scope="LiteralConstant" UId="106">
+                <Constant UId="107">
+                  <ConstantValue UId="109">0.0</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="110" />
+              <NewLine Num="1" UId="111" />
+              <Blank Num="4" UId="112" />
+              <Access Scope="LocalVariable" UId="113">
+                <Symbol UId="114">
+                  <Component Name="Valido" UId="115" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="116" />
+              <Token Text=":=" UId="117" />
+              <Blank Num="1" UId="118" />
+              <Access Scope="LiteralConstant" UId="119">
+                <Constant UId="120">
+                  <ConstantValue UId="122">FALSE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="123" />
+              <NewLine Num="1" UId="124" />
+              <Token Text="ELSE" UId="125" />
+              <NewLine Num="1" UId="126" />
+              <Blank Num="4" UId="127" />
+              <LineComment Inserted="false" NoClosingBracket="false" UId="128">
+                <Text UId="129"> No S7-1200/1500, DWORD_TO_REAL copia o padrão de bits sem alterar (não é conversão numérica)</Text>
+              </LineComment>
+              <NewLine Num="1" UId="130" />
+              <Blank Num="4" UId="131" />
+              <Access Scope="LocalVariable" UId="132">
+                <Symbol UId="133">
+                  <Component Name="Valor" UId="134" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="135" />
+              <Token Text=":=" UId="136" />
+              <Blank Num="1" UId="137" />
+              <Access Scope="Call" UId="138">
+                <Instruction Name="DWORD_TO_REAL" UId="139">
+                  <Token Text="(" UId="140" />
+                  <NamelessParameter UId="141">
+                    <Access Scope="LocalVariable" UId="142">
+                      <Symbol UId="143">
+                        <Component Name="Bruto" UId="144" />
+                      </Symbol>
+                    </Access>
+                  </NamelessParameter>
+                  <Token Text=")" UId="146" />
+                </Instruction>
+              </Access>
+              <Token Text=";" UId="147" />
+              <NewLine Num="1" UId="148" />
+              <Blank Num="4" UId="149" />
+              <Access Scope="LocalVariable" UId="150">
+                <Symbol UId="151">
+                  <Component Name="Valido" UId="152" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="153" />
+              <Token Text=":=" UId="154" />
+              <Blank Num="1" UId="155" />
+              <Access Scope="LiteralConstant" UId="156">
+                <Constant UId="157">
+                  <ConstantValue UId="159">TRUE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="160" />
+              <NewLine Num="1" UId="161" />
+              <Token Text="END_IF" UId="162" />
+              <Token Text=";" UId="163" />
+            </StructuredText>
+          </NetworkSource>
+          <ProgrammingLanguage>SCL</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="4" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="5" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text />
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+          <MultilingualText ID="6" CompositionName="Title">
+            <ObjectList>
+              <MultilingualTextItem ID="7" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text />
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <MultilingualText ID="8" CompositionName="Title">
+        <ObjectList>
+          <MultilingualTextItem ID="9" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text>'Duas palavras Modbus -> REAL (IEEE 754)'</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+    </ObjectList>
+  </SW.Blocks.FC>
+</Document>

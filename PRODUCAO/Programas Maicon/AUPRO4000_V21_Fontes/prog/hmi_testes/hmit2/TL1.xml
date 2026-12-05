@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document><Engineering version="V21" />
+<Hmi.TextGraphicList.TextList ID="0"><AttributeList><ListRange>Bit</ListRange><Name>T_TL_OnOff</Name></AttributeList><ObjectList>
+<Hmi.TextGraphicList.TextListEntry ID="35" CompositionName="Entries"><AttributeList><DefaultEntry>false</DefaultEntry><Value>0</Value></AttributeList><ObjectList><MultilingualText ID="36" CompositionName="Text"><ObjectList><MultilingualTextItem ID="37" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>&lt;body&gt;&lt;p&gt;DESLIGADO&lt;/p&gt;&lt;/body&gt;</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList></Hmi.TextGraphicList.TextListEntry>
+<Hmi.TextGraphicList.TextListEntry ID="38" CompositionName="Entries"><AttributeList><DefaultEntry>false</DefaultEntry><Value>1</Value></AttributeList><ObjectList><MultilingualText ID="39" CompositionName="Text"><ObjectList><MultilingualTextItem ID="3A" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>&lt;body&gt;&lt;p&gt;LIGADO&lt;/p&gt;&lt;/body&gt;</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList></Hmi.TextGraphicList.TextListEntry>
+</ObjectList></Hmi.TextGraphicList.TextList></Document>

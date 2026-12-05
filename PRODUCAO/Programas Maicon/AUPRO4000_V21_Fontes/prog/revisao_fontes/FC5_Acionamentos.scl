@@ -1,0 +1,129 @@
+﻿FUNCTION "FC_Acionamentos" : Void
+TITLE = Saídas digitais, válvula FV102 e torre de sinalização
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.1
+//Liga as saídas digitais, o setpoint da válvula FV102 e a torre de sinalização a partir dos comandos efetivos do FC6.
+//Os comandos Sup_Hab_* e Hab_PID_* já incluem os intertravamentos.
+//Inversores: a marcha e a velocidade vão pelo PROFIBUS (FC10 FC_Inversores). As saídas %Q0.0 (FY102) e %Q0.3 (FY105) ligam a
+//DI0 de cada inversor, usada como PERMISSÃO de hardware (no inversor: p0845[0] = r722.0, OFF2; com p0922=1 o p0844 fica preso em r2090.1). Por isso o CLP liga a saída
+//junto com o comando de marcha; sem ela o inversor fica em OFF2 (para por inércia).
+   VAR_TEMP 
+      torre : DWord;   // Montagem da palavra de saída da torre de sinalização
+      alarmeProcesso : Bool;   // Algum intertravamento de processo ou instrumento ruim
+      falhaGrave : Bool;   // Emergência ou falha de inversor
+      sp : Real;   // Setpoint da válvula FV102 (%)
+      pedidoBomba : Bool;   // 1 = alguém pediu a bomba (manual ou alguma malha)
+      existeAlarme : Bool;   // 1 = há pelo menos um alarme ativo (palavras de alarme diferentes de 0)
+      luzVermelha : Bool;   // Segmento vermelho da torre
+      luzAmarela : Bool;   // Segmento amarelo da torre
+      luzVerde : Bool;   // Segmento verde da torre
+      luzAzul : Bool;   // Segmento azul da torre
+      luzBranca : Bool;   // Segmento branco da torre
+   END_VAR
+
+
+BEGIN
+
+ // ===== 1. Bomba B1 - permissão do inversor FY102 (%Q0.0 -> RA0 -> DI0 do FY102) =====
+ // A bomba é pedida em manual (IHM ou seletora S1), por uma malha da bomba (nível, pressão, vazão)
+ // ou pela malha da válvula. Por fio, LSH101, LSL105 e FSL102 também abrem essa marcha (relés RA7, RA8, RA9).
+ #pedidoBomba := "Sup_Hab_Bomba1"
+                 OR "Hab_PID_Nivel"
+                 OR "Hab_PID_Pressao"
+                 OR "Hab_PID_Vazao"
+                 OR "Hab_PID_Valvula";
+
+ // Liga a permissão só se houver pedido e a segurança estiver OK
+ IF #pedidoBomba AND "ED EMERGENCIA" THEN
+     "SD FY102" := TRUE;
+ ELSE
+     "SD FY102" := FALSE;
+ END_IF;
+
+ // %Q0.4 (RA4 -> DI2 do FY102, velocidade fixa 60 Hz) não é mais usada: a velocidade vai pelo telegrama
+ "SD VEL FIX FY102" := FALSE;
+
+ // ===== 2. Arrefecimento - permissão do inversor FY105 / ventilador M1 (%Q0.3 -> RA3 -> DI0 do FY105) =====
+ // Liga o ventilador se houver comando e a segurança estiver OK
+ "SD FY105" := "Sup_Hab_Ventilador" AND "ED EMERGENCIA";
+
+ // DI2 do FY105 (IO-Link X0.7 -> RA5) não é necessária: o FY105 é comandado pelo telegrama. Fica sempre em 0
+ "IOL_HAB_FY105" := FALSE;
+
+ // ===== 3. Aquecedor TZ104 - contator KM1 (%Q0.1 -> RA1 -> KM1; o TSH104 também abre KM1 por fio) =====
+ // Liga o aquecedor em manual ou pela malha de temperatura
+ "SD TZ104" := "Sup_Hab_Aquecedor" OR "Hab_PID_Temp";
+
+ // ===== 4. Solenoide de dreno VY01 (%Q0.2) =====
+ // Abre o dreno se pedido, mas fica fechada enquanto a malha da válvula estiver ativa
+ "SD VY01" := "Sup_Hab_Solenoide" AND NOT "Hab_PID_Valvula";
+
+ // ===== 5. Válvula FV102 (VVP10, PROFIBUS PA): setpoint de posição em % =====
+ // (Corrige o programa antigo: com só Hab_PID_Valvula o setpoint ficava congelado.)
+ // Malha da válvula desligada: a saída do PID (MV_Valvula) vai a 0 (o PID com Reset já dá 0; aqui fica garantido)
+ IF NOT "Hab_PID_Valvula" THEN
+     "MV_Valvula" := 0.0;
+ END_IF;
+ IF "Hab_PID_Valvula" THEN
+     #sp := "MV_Valvula";                       // malha da válvula: saída do PID
+ ELSIF "Sup_Hab_Valvula" THEN
+     #sp := "DB_IHM".SP.Valvula_Man_Pct;        // manual: valor da IHM
+ ELSE
+     #sp := 0.0;                                // sem comando: válvula fechada
+ END_IF;
+
+ // Limita entre 0 e 100 % e envia para a válvula
+ "SP_POS_VALV" := LIMIT(MN := 0.0, IN := #sp, MX := 100.0);
+ // STATUS_VALV (%QB72) é o byte de status do SETPOINT que o CLP ENVIA à VVP10 (não é uma leitura): não existe um
+ // "status real" para copiar aqui. 16#80 = setpoint bom: a VVP10 segue o setpoint. Um status ruim (ex.: 16#00)
+ // faria a válvula ir para a posição de segurança dela. O status LIDO da VVP10 é ST_VVP10 (%IB88, FC6: Inst_OK_Valvula).
+ "STATUS_VALV" := 16#80;
+
+ // ===== 6. Estado dos equipamentos para a IHM =====
+ "DB_IHM".Status.Bomba_FY102_Ligada := "SD FY102";
+ "DB_IHM".Status.Arrefecimento_Ligado := "SD FY105";
+ "DB_IHM".Status.Aquecedor_Ligado := "SD TZ104";
+ "DB_IHM".Status.Dreno_VY01_Aberto := "SD VY01";
+ "DB_IHM".Status.Valvula_FV102_Ativa := "Hab_PID_Valvula" OR "Sup_Hab_Valvula";
+ "DB_IHM".Status.MV_Valvula_Pct := "SP_POS_VALV";
+
+ // ===== 7. Torre de sinalização IO-Link (-A2 X0.5) =====
+ // Substitui os sinaleiros H1..H4 (%Q0.5..%Q1.0, agora reserva).
+ // TODO: conferir na IODD da torre qual bit liga cada segmento e a cor de cada um. Proposta:
+ //   bit 0 = vermelho  : emergência ou falha de inversor
+ //   bit 1 = amarelo   : intertravamento de processo, instrumento ruim ou seletora a rearmar (pisca 1 Hz)
+ //   bit 2 = verde     : bomba, aquecedor ou arrefecimento ligado
+ //   bit 3 = azul      : alguma malha PID ativa
+ //   bit 4 = branco    : bancada pronta (segurança OK e sem alarmes)
+
+ // Falha grave: emergência ou falha de algum inversor
+ #falhaGrave := "DB_IHM".Alarme.Emergencia
+                OR "DB_IHM".Alarme.FY102_Falha
+                OR "DB_IHM".Alarme.FY105_Falha;
+
+ // Há alarme se alguma das duas palavras de alarme tiver algum bit em 1
+ #existeAlarme := ("DB_IHM".Alarmes_W1 <> 16#0000) OR ("DB_IHM".Alarmes_W2 <> 16#0000);
+
+ // Alarme de processo: há alarme, mas não é falha grave
+ #alarmeProcesso := #existeAlarme AND NOT #falhaGrave;
+
+ // Decide cada cor da torre
+ #luzVermelha := #falhaGrave;
+ #luzAmarela := #alarmeProcesso AND "Clock_1Hz";   // pisca em 1 Hz
+ #luzVerde := "SD FY102" OR "SD TZ104" OR "SD FY105";
+ #luzAzul := "Hab_PID_Nivel" OR "Hab_PID_Pressao" OR "Hab_PID_Vazao" OR "Hab_PID_Temp" OR "Hab_PID_Valvula";
+ #luzBranca := NOT #existeAlarme;                  // nenhum alarme: bancada pronta
+
+ // Monta a palavra da torre (bit n = segmento n) e envia
+ #torre := 16#0;
+ #torre.%X0 := #luzVermelha;
+ #torre.%X1 := #luzAmarela;
+ #torre.%X2 := #luzVerde;
+ #torre.%X3 := #luzAzul;
+ #torre.%X4 := #luzBranca;
+ "IOL_TORRE_OUT0" := #torre;
+
+END_FUNCTION
+

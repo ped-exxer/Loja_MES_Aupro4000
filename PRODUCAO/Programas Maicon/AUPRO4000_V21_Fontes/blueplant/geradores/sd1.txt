@@ -1,0 +1,157 @@
+{
+  "success": true,
+  "query": "New Solution",
+  "searchSource": "local",
+  "totalResults": 5,
+  "results": [
+    {
+      "title": "Skill New Solution",
+      "section": "AI Integration",
+      "url": "https://docs.tatsoft.com/display/FX/Skill+New+Solution",
+      "labels": [
+        "skill",
+        "recently-updated"
+      ],
+      "tags": [
+        "tag",
+        "alarm",
+        "historian",
+        "display",
+        "symbol",
+        "script",
+        "modbus",
+        "opc",
+        "mqtt",
+        "plc",
+        "dashboard",
+        "trend",
+        "gauge",
+        "uns",
+        "channel"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "# Skill New Solution Create a complete starter solution from scratch: plan UNS structure, create tags, connect a Value Simulator, configure historian and alarms, build a dashboard, and start runtime. **AI Integration** → Platform Skills Library → Skill New Solution ## What This Skill Does Build a...",
+      "source": "local"
+    },
+    {
+      "title": "Skill Open Existing Solution",
+      "section": "AI Integration",
+      "url": "https://docs.tatsoft.com/display/FX/Skill+Open+Existing+Solution",
+      "labels": [
+        "skill"
+      ],
+      "tags": [
+        "tag",
+        "alarm",
+        "historian",
+        "display",
+        "symbol",
+        "script",
+        "modbus",
+        "mqtt",
+        "dashboard",
+        "gauge",
+        "query",
+        "report",
+        "uns",
+        "channel",
+        "point"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "...Solution ## Purpose This skill guides AI sessions that open an existing FrameworX solution. Unlike new solution builds (which follow a fixed pillar sequence), existing solutions require understanding what's already there before taking action. The workflow depends on **why** the user is opening the...",
+      "source": "local"
+    },
+    {
+      "title": "Skill Display Construction - Basics",
+      "section": "AI Integration",
+      "url": "https://docs.tatsoft.com/display/FX/Skill+Display+Construction+-+Basics",
+      "labels": [
+        "skill",
+        "recently-updated"
+      ],
+      "tags": [
+        "tag",
+        "alarm",
+        "display",
+        "symbol",
+        "script",
+        "dashboard",
+        "trend",
+        "gauge",
+        "query",
+        "dataset",
+        "report",
+        "uns",
+        "csharp",
+        "point",
+        "ai-integration"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "...you forgot to drop; only the user will notice it's still on screen.**`MainPage` is predefined in new solutions.** Write main content directly into it — no need to create a new display for the landing screen. ### Category and MCP-label guard AI-created objects are automatically tagged with the...",
+      "source": "local"
+    },
+    {
+      "title": "Skill Display Construction - Canvas",
+      "section": "AI Integration",
+      "url": "https://docs.tatsoft.com/display/FX/Skill+Display+Construction+-+Canvas",
+      "labels": [
+        "skill",
+        "recently-updated"
+      ],
+      "tags": [
+        "tag",
+        "alarm",
+        "display",
+        "symbol",
+        "script",
+        "mqtt",
+        "dashboard",
+        "trend",
+        "gauge",
+        "security",
+        "uns",
+        "node",
+        "point",
+        "ai-integration"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "...= 140 // for trend/alarm/summary zoneHeight = Height - titleBar - bottomPanel - margin zoneWidth = (Width - 2*margin - (N-1)*gap) / N zone[i].Left = margin + i * (zoneWidth + gap) zone[i].Top = titleBar zone[i].Width = zoneWidth zone[i].Height = zoneHeight ``` For a 1600×900 canvas with 3...",
+      "source": "local"
+    },
+    {
+      "title": "Skill Display Construction",
+      "section": "AI Integration",
+      "url": "https://docs.tatsoft.com/display/FX/Skill+Display+Construction",
+      "labels": [
+        "skill",
+        "recently-updated"
+      ],
+      "tags": [
+        "tag",
+        "alarm",
+        "display",
+        "symbol",
+        "script",
+        "dashboard",
+        "trend",
+        "gauge",
+        "point",
+        "ai-integration"
+      ],
+      "hasJsonDownload": false,
+      "dbslnUrl": "",
+      "snippet": "...display (use `get_objects` + `write_objects`) - Need only a basic starter dashboard (the **New Solution** skill covers that) ## Router — which child skill(s) to load Display construction is split into focused skills. Load them based on what you're building: | Task | Load these skills |...",
+      "source": "local"
+    }
+  ],
+  "labelsFilter": "skill",
+  "hints": [
+    "Call search_docs again with fetch_url parameter to read the full page content — snippets shown here are abbreviated.",
+    "Skills are step-by-step implementation guides. Read the full skill with search_docs(fetch_url=url) before implementing."
+  ],
+  "callNumber": 2
+}

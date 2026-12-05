@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <Hmi.Screen.Screen ID="0">
+    <AttributeList><BackColor>182, 182, 182</BackColor><Height>480</Height><Name>T_Plain</Name><Number>95</Number><Width>800</Width></AttributeList>
+    <ObjectList>
+<Hmi.Screen.ScreenLayer ID="1" CompositionName="Layers"><AttributeList><Index>0</Index></AttributeList><ObjectList><Hmi.Screen.Button ID="10" CompositionName="ScreenItems"><AttributeList><Name>Btn0</Name><Left>10</Left><Top>100</Top><Width>120</Width><Height>40</Height></AttributeList><ObjectList><MultilingualText ID="11" CompositionName="TextOff"><ObjectList><MultilingualTextItem ID="1111" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>Liga</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList></Hmi.Screen.Button><Hmi.Screen.Circle ID="40" CompositionName="ScreenItems"><AttributeList><Name>Lamp1</Name><Left>200</Left><Top>100</Top><Width>30</Width><Height>30</Height><Radius>15</Radius><BackColor>128, 128, 128</BackColor></AttributeList></Hmi.Screen.Circle><Hmi.Screen.Rectangle ID="60" CompositionName="ScreenItems"><AttributeList><Name>Rect1</Name><Left>300</Left><Top>10</Top><Width>100</Width><Height>50</Height><BackColor>0, 0, 128</BackColor></AttributeList></Hmi.Screen.Rectangle></ObjectList></Hmi.Screen.ScreenLayer>
+    </ObjectList>
+  </Hmi.Screen.Screen>
+</Document>

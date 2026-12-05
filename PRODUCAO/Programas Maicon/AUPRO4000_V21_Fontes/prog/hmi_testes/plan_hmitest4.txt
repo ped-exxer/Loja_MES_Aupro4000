@@ -1,0 +1,26 @@
+# Teste 4 (tudo desfeito)
+EOMINFO hmi
+EOMINFO hmirt
+EOMINFO screen:Screen_1
+BEGIN
+KEEPGOING
+HMICONN
+HMIIMPORT tagtable|hmit/T_Tags.xml
+HMIIMPORT screen|hmit4/IO_Agg.xml
+HMIIMPORT screen|hmit4/IO_Link.xml
+HMIIMPORT screen|hmit4/EV_AggNav.xml
+HMIIMPORT screen|hmit4/EV_CompNav.xml
+HMIIMPORT screen|hmit4/EV_AggBit.xml
+HMIIMPORT screen|hmit4/EV_AggEmpty.xml
+HMIIMPORT screen|hmit4/AN_SB.xml
+HMIIMPORT screen|hmit4/AN_SB2.xml
+HMIIMPORT screen|hmit4/AN_RG.xml
+HMIIMPORT screen|hmit4/AN_SBnone.xml
+HMIIMPORT screen|hmit4/AVB.xml
+EOMINFO hmi/DiscreteAlarms
+EOMINFO hmi/DeviceSettings
+EOMINFO hmi/ScreenSettings
+EOMINFO hmi/AlarmClasses
+EOMINFO hmi/TagFolder/TagTables{Name=T_Tags}/Tags[0]
+HMIEXPORT hmitest4
+ENDTEST

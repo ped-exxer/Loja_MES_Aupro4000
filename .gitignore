@@ -7,3 +7,15 @@ docs/tools/manuais/out/
 
 # Configuração local da máquina (portas etc.): o modelo versionado é o .env.example
 .env
+
+# PRODUCAO (projeto TIA, fontes e documentos da bancada)
+# Backups do TIA ficam fora do git (pesados; o projeto atual já está versionado)
+PRODUCAO/Programas Maicon/AUPRO4000_V21_Backups/
+*.zap21
+# Backups automáticos do TIA Portal (<projeto>.backup ao lado da pasta do projeto)
+PRODUCAO/**/*.backup/
+# Temporários/travas que o TIA cria com o projeto aberto (regenerados ao abrir)
+PRODUCAO/**/~PEData.*
+PRODUCAO/**/~RtData.*
+PRODUCAO/**/TMP/
+PRODUCAO/**/tmp/

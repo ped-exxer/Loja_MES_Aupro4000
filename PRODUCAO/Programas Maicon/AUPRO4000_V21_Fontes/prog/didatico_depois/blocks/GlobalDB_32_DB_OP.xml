@@ -1,0 +1,1419 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <DocumentInfo>
+    <Created>2026-12-05T16:41:29.3260124Z</Created>
+    <ExportSetting>WithDefaults</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>STEP 7 Professional</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>STEP 7 Safety</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <OptionPackage>
+        <DisplayName>Tech WebApplication</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>WinCC Basic/Comfort/Advanced</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>WinCC Unified</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+  <SW.Blocks.GlobalDB ID="0">
+    <AttributeList>
+      <AutoNumber>false</AutoNumber>
+      <DBAccessibleFromOPCUA>true</DBAccessibleFromOPCUA>
+      <HeaderAuthor>Exxer</HeaderAuthor>
+      <HeaderFamily>AUPRO</HeaderFamily>
+      <HeaderName />
+      <HeaderVersion>1.2</HeaderVersion>
+      <Interface>
+        <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+          <Section Name="Static">
+            <Member Name="Cmd" Datatype="Struct" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Comandos que só o BluePlant envia (a IHM usa DB_IHM.Cmd)</MultiLanguageText>
+              </Comment>
+              <Member Name="Confirma_Devolver" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">PULSO: confirma o esvaziamento do TQ-02 (só com Param.Devolver_Com_Confirmacao). O FB3 volta a 0</MultiLanguageText>
+                </Comment>
+              </Member>
+            </Member>
+            <Member Name="Pedido" Datatype="Struct" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Pedido aceito, copiado do DB MES pelo FC11 no ciclo do eco</MultiLanguageText>
+              </Comment>
+              <Member Name="Novo" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">1 = o FC11 aceitou um pedido; o FB3 começa a OP e volta este bit a 0</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="NumeroOp" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Número da OP</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="SpVolume" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Volume pedido no TQ-02 (L)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="SpTemperatura" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Temperatura pedida (°C)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="SpVazao" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Vazão pedida no envase (L/min)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="SpPressao" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Pressão pedida no TQ-01 (bar)</MultiLanguageText>
+                </Comment>
+              </Member>
+            </Member>
+            <Member Name="Req" Datatype="Struct" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Pedidos da sequência para o FC6 (passam pelos mesmos intertravamentos da IHM; só valem em automático)</MultiLanguageText>
+              </Comment>
+              <Member Name="PID_Pressao" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Malha de pressão do TQ-01 (B1 / FY102)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="PID_Temp" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Malha de temperatura do TQ-01 (aquecedor TZ104)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="PID_Valvula" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Malha de vazão pela válvula FV102 (envase)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Arrefecimento" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Ventilador M1 (FY105) + válvula FV105</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Dreno" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Solenoide de dreno VY01 (devolve o TQ-02 ao reservatório)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Usar_SP" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">1 = as malhas usam os setpoints abaixo (OP rodando); 0 = os da IHM (DB_IHM.SP)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="SP_Pressao" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Setpoint de pressão (bar)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="SP_Temp" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Setpoint de temperatura (°C)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="SP_Vazao" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Setpoint de vazão na unidade do VPT10 (L/min x Param.Fator_Vazao)</MultiLanguageText>
+                </Comment>
+              </Member>
+            </Member>
+            <Member Name="Status" Datatype="Struct" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Estado da produção (FB3 e FC11 escrevem)</MultiLanguageText>
+              </Comment>
+              <Member Name="Producao_Habilitada" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: 1 = a bancada pega os pedidos do MES em série (Iniciar_Retomar liga)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Pronto_Para_Pedido" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: bancada livre para começar uma OP (o FC11 ainda confere alarme, MES e pedido)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Pedido_Disponivel" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC11: o MES deixou um pedido (SeqPedido &lt;&gt; EcoSeq e NumeroOp &lt;&gt; 0)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="MES_OK" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC11: vida do MES (VidaMes) andando</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="OP_Ativa" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: há OP em curso (inclusive em pausa)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="OP_Pausada" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: OP em pausa (passo 90)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Aguarda_Confirmacao_Devolver" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: esperando Confirma_Devolver para esvaziar o TQ-02</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="TQ01_Exige_Nivel" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: a etapa atual precisa de água no TQ-01 (alarme 4 LSL-104 só nessas etapas)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Passo" Datatype="Int">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: passo da máquina de estados (0 ocioso, 10, 20 ... 95)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Passo_Pausado" Datatype="Int">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: passo em que a OP parou (para retomar)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Etapa" Datatype="Int">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: código de etapa do contrato (0 nenhuma, 1 pressurizar, 2 aquecer, 3 transferir, 4 aguardar, 5 devolver, 6 resfriar)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Motivo_Parada" Datatype="Int">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: 0 nenhum, 1 intertravamento, 2 emergência, 3 instrumento ruim, 4 tempo-limite, 5 modo manual</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="OpExecucao" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: OP em curso (0 = nenhuma)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Rodada" Datatype="Int">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: rodada atual do TQ-01 (1..Rodadas)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Rodadas" Datatype="Int">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: total de rodadas (10 L cada; a última com o resto)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Tempo_Etapa_ms" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: tempo na etapa atual (ms, sem contar pausa)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Tempo_Total_ms" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: tempo desde o começo da OP (ms, com as pausas)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Alvo_Nivel_L" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: nível do TQ-02 que encerra a transferência da rodada atual (L)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Pedido_Disponivel_Op" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC11: NumeroOp disponível no MES (0 = nenhum)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Ultimo_Resultado_Pedido" Datatype="Int">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC11: último Resultado dado ao MES (0 aceito, &gt; 0 recusado)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Alarme_MES" Datatype="Int">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC11: código publicado em MES.Alarme</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Aguarda_Leitura_Fim" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC11: OP publicada há pouco; espera o VidaMes mudar Param.Vidas_MES_Apos_Fim vezes (o MES leu OpConcluida)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Pedido_Estavel" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC11: o pedido do MES (SeqPedido, NumeroOp e os 4 setpoints) está igual ao do ciclo anterior</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Tempo_OP_ms" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: tempo rodando da OP (ms, sem pausa), comparado com Param.Tempo_Max_OP_s</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Limite_Etapa_ms" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: tempo-limite da etapa atual (ms, 0 = sem limite)</MultiLanguageText>
+                </Comment>
+              </Member>
+            </Member>
+            <Member Name="Alarme" Datatype="Struct" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Alarmes da sequência (1 = ativo). Repetidos em DB_IHM.Alarmes_W2</MultiLanguageText>
+              </Comment>
+              <Member Name="Timeout_Etapa" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">W2.2 A etapa passou do tempo-limite: OP em pausa (código MES 14)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="OP_Pausada" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">W2.3 OP em pausa: veja Status.Motivo_Parada</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Instrumento_Ruim" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">W2.4 Instrumento PA das malhas da OP com status ruim, ou aquecimento implausível (código MES 12)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="LSL101_Sem_Produto" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">W2.5 Etapa aguardar com o TQ-02 sem água no LSL-101 (código MES 8)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Plaus_Aquecimento" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">W2.10 AQUECER: potência alta e a temperatura não subiu (TIT-104 ou aquecedor com defeito): pausa motivo 3 (código MES 12)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Tempo_Max_OP" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">W2.11 A OP passou de Param.Tempo_Max_OP_s rodando: pausa motivo 4 (código MES 14)</MultiLanguageText>
+                </Comment>
+              </Member>
+            </Member>
+            <Member Name="Fim" Datatype="Struct" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Bloco da OP terminada (FB3 preenche; o FC11 copia para o DB MES com OpConcluida por último)</MultiLanguageText>
+              </Comment>
+              <Member Name="Publicar" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">1 = há OP terminada para publicar; o FC11 publica e volta a 0</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="NumeroOp" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">OP terminada (a última publicada)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="ResultadoOp" Datatype="Int">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">1 concluída, 2 abortada</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="VolumeProduzido" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">L no TQ-02 (LIT-101) com a FV-102 já fechada e o nível parado (Param.Tempo_Leitura_Volume_s)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="TemperaturaProduto" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">°C no TQ-02 (TE-105a) no mesmo instante</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="TempoPressurizar" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">ms</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="TempoAquecer" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">ms, soma das rodadas</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="TempoTransferir" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">ms, soma das rodadas</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="TempoDevolver" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">ms</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="TempoResfriar" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">ms, soma das rodadas</MultiLanguageText>
+                </Comment>
+              </Member>
+            </Member>
+            <Member Name="Param" Datatype="Struct" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Ajustes da sequência (valores iniciais; conferir na bancada)</MultiLanguageText>
+              </Comment>
+              <Member Name="Volume_TQ01_L" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Volume de uma rodada do TQ-01 (L). Tem que ser &gt; 0 (com 0 ou negativo a OP faz uma rodada só)</MultiLanguageText>
+                </Comment>
+                <StartValue>10.0</StartValue>
+              </Member>
+              <Member Name="Banda_Pressao_bar" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Pressurizar termina com PV &gt;= SpPressao - banda (bar)</MultiLanguageText>
+                </Comment>
+                <StartValue>0.1</StartValue>
+              </Member>
+              <Member Name="Banda_Temp_C" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Aquecer/resfriar terminam dentro de SpTemperatura +/- banda (°C)</MultiLanguageText>
+                </Comment>
+                <StartValue>0.5</StartValue>
+              </Member>
+              <Member Name="Banda_Reaquecer_C" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Na transferência, PV &lt; SpTemperatura - banda volta a aquecer (°C)</MultiLanguageText>
+                </Comment>
+                <StartValue>2.0</StartValue>
+              </Member>
+              <Member Name="Tempo_Estavel_s" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Condição mantida por este tempo = estável (s)</MultiLanguageText>
+                </Comment>
+                <StartValue>5</StartValue>
+              </Member>
+              <Member Name="Tempo_Aguardar_s" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Espera antes de devolver (s), como o simulador do MES</MultiLanguageText>
+                </Comment>
+                <StartValue>10</StartValue>
+              </Member>
+              <Member Name="Tempo_Escorrer_s" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Devolver: VY01 continua aberta este tempo depois de o LSL-101 secar (s)</MultiLanguageText>
+                </Comment>
+                <StartValue>20</StartValue>
+              </Member>
+              <Member Name="Limite_Pressurizar_s" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Tempo-limite da etapa pressurizar (s)</MultiLanguageText>
+                </Comment>
+                <StartValue>300</StartValue>
+              </Member>
+              <Member Name="Limite_Aquecer_s" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Tempo-limite MÁXIMO da etapa aquecer (s). O usado é Limite_Aquecer_Por_C_s x deltaT + Limite_Aquecer_Extra_s, até este valor</MultiLanguageText>
+                </Comment>
+                <StartValue>3600</StartValue>
+              </Member>
+              <Member Name="Limite_Resfriar_s" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Tempo-limite da etapa resfriar (s)</MultiLanguageText>
+                </Comment>
+                <StartValue>3600</StartValue>
+              </Member>
+              <Member Name="Limite_Transferir_Fator" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Tempo-limite da transferência = fator x (volume da rodada / vazão) + extra</MultiLanguageText>
+                </Comment>
+                <StartValue>2.0</StartValue>
+              </Member>
+              <Member Name="Limite_Transferir_Extra_s" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Parcela fixa do tempo-limite da transferência (s)</MultiLanguageText>
+                </Comment>
+                <StartValue>120</StartValue>
+              </Member>
+              <Member Name="Limite_Devolver_s" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Tempo-limite da etapa devolver (s)</MultiLanguageText>
+                </Comment>
+                <StartValue>600</StartValue>
+              </Member>
+              <Member Name="LSL101_Volume_Min_L" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Alarme 8 (TQ-02 sem produto ao aguardar) só se o volume transferido for &gt;= este (L): conferir a altura da chave</MultiLanguageText>
+                </Comment>
+                <StartValue>2.0</StartValue>
+              </Member>
+              <Member Name="Devolver_Com_Confirmacao" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FALSE (D10): devolve depois de Tempo_Aguardar_s. TRUE: espera Confirma_Devolver</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Fator_Vazao" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">SpVazao (L/min) x fator = setpoint na unidade do VPT10 (1.0 com o VPT10 em L/min, D4)</MultiLanguageText>
+                </Comment>
+                <StartValue>1.0</StartValue>
+              </Member>
+              <Member Name="Tempo_Vida_MES_ms" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">VidaMes parado por mais que isso = MES fora: não pega pedido novo (ms)</MultiLanguageText>
+                </Comment>
+                <StartValue>5000</StartValue>
+              </Member>
+              <Member Name="Faixa_Volume_Min" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">Faixas da receita (dupla checagem, packages\dominio FAIXAS): volume (L)</MultiLanguageText>
+                </Comment>
+                <StartValue>2.0</StartValue>
+              </Member>
+              <Member Name="Faixa_Volume_Max" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <StartValue>20.0</StartValue>
+              </Member>
+              <Member Name="Faixa_Temp_Min" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">temperatura (°C)</MultiLanguageText>
+                </Comment>
+                <StartValue>40.0</StartValue>
+              </Member>
+              <Member Name="Faixa_Temp_Max" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <StartValue>65.0</StartValue>
+              </Member>
+              <Member Name="Faixa_Vazao_Min" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">vazão (L/min)</MultiLanguageText>
+                </Comment>
+                <StartValue>1.0</StartValue>
+              </Member>
+              <Member Name="Faixa_Vazao_Max" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <StartValue>6.0</StartValue>
+              </Member>
+              <Member Name="Faixa_Pressao_Min" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">pressão (bar)</MultiLanguageText>
+                </Comment>
+                <StartValue>1.5</StartValue>
+              </Member>
+              <Member Name="Faixa_Pressao_Max" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">3,0 bar: também o máximo do SP de pressão da IHM/BluePlant no FC6 (o PSH-103 atua em 3,8 bar)</MultiLanguageText>
+                </Comment>
+                <StartValue>3.0</StartValue>
+              </Member>
+              <Member Name="Temp_Max_Aquecedor_C" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC6: com o TIT-104 bom, PV_Temp acima disto corta o aquecedor por software (°C; o TSH-104 atua em 70 °C). Em automático só corta, sem pausar a OP</MultiLanguageText>
+                </Comment>
+                <StartValue>68.0</StartValue>
+              </Member>
+              <Member Name="Tempo_Max_Aquec_Manual_s" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC6: aquecedor em MANUAL com o TIT-104 RUIM desliga depois deste tempo (s)</MultiLanguageText>
+                </Comment>
+                <StartValue>600</StartValue>
+              </Member>
+              <Member Name="Tempo_Max_Aquec_Manual_OK_s" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC6: aquecedor em MANUAL com o TIT-104 bom desliga depois deste tempo (s)</MultiLanguageText>
+                </Comment>
+                <StartValue>1800</StartValue>
+              </Member>
+              <Member Name="Tempo_Motor_Sem_Girar_s" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC6: marcha ligada e o inversor sem "em operação" (ZSW1.2) por este tempo = falha (s)</MultiLanguageText>
+                </Comment>
+                <StartValue>3</StartValue>
+              </Member>
+              <Member Name="Vidas_MES_Apos_Fim" Datatype="Int">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC11: depois de publicar o fim de uma OP, o VidaMes tem que mudar estas vezes antes de pegar outro pedido</MultiLanguageText>
+                </Comment>
+                <StartValue>2</StartValue>
+              </Member>
+              <Member Name="Tempo_Leitura_Volume_s" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: no AGUARDAR (FV-102 fechada), espera este tempo o nível parar e lê o volume final (s)</MultiLanguageText>
+                </Comment>
+                <StartValue>3</StartValue>
+              </Member>
+              <Member Name="Pot_Plaus_Aquec_Pct" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: plausibilidade do aquecer: conta o tempo com a potência do aquecedor acima disto (%)</MultiLanguageText>
+                </Comment>
+                <StartValue>50.0</StartValue>
+              </Member>
+              <Member Name="Tempo_Plaus_Aquec_s" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: ... por este tempo (s) ...</MultiLanguageText>
+                </Comment>
+                <StartValue>300</StartValue>
+              </Member>
+              <Member Name="DeltaT_Min_C" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: ... sem a temperatura subir pelo menos isto (°C) = aquecimento implausível (pausa motivo 3)</MultiLanguageText>
+                </Comment>
+                <StartValue>1.0</StartValue>
+              </Member>
+              <Member Name="Limite_Aquecer_Por_C_s" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: tempo-limite do aquecer por °C a aquecer (s/°C)</MultiLanguageText>
+                </Comment>
+                <StartValue>120</StartValue>
+              </Member>
+              <Member Name="Limite_Aquecer_Extra_s" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: parcela fixa do tempo-limite do aquecer (s)</MultiLanguageText>
+                </Comment>
+                <StartValue>300</StartValue>
+              </Member>
+              <Member Name="Tempo_Max_OP_s" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FB3: tempo máximo rodando de uma OP inteira, sem contar pausas (s). Estourou: pausa motivo 4</MultiLanguageText>
+                </Comment>
+                <StartValue>7200</StartValue>
+              </Member>
+              <Member Name="Temp_Max_Histerese_C" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC6: o corte por Temp_Max_Aquecedor_C só libera abaixo de Temp_Max_Aquecedor_C - isto (°C)</MultiLanguageText>
+                </Comment>
+                <StartValue>2.0</StartValue>
+              </Member>
+              <Member Name="Atraso_ON_Inversor_ms" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC10/FB1: espera entre a marcha (DI0 do G120 pelo relé) e o ON do telegrama (ms)</MultiLanguageText>
+                </Comment>
+                <StartValue>300</StartValue>
+              </Member>
+              <Member Name="Espera_Pronto_Inversor_ms" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC10/FB1: marcha ligada há este tempo e o G120 não ficou pronto para ligar = começa a contar o 'sem girar' (ms)</MultiLanguageText>
+                </Comment>
+                <StartValue>2000</StartValue>
+              </Member>
+            </Member>
+            <Member Name="Interno" Datatype="Struct" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+              </AttributeList>
+              <Comment>
+                <MultiLanguageText Lang="en-US">Memória do FC11 e do FC6 (não mexer)</MultiLanguageText>
+              </Comment>
+              <Member Name="VidaMes_Anterior" Datatype="Word">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC11: último VidaMes visto</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Tempo_Sem_Vida_MES_ms" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC11: há quanto tempo VidaMes está parado (ms)</MultiLanguageText>
+                </Comment>
+                <StartValue>5000</StartValue>
+              </Member>
+              <Member Name="Vidas_MES_Desde_Fim" Datatype="Int">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC11: quantas vezes o VidaMes mudou desde a última publicação do fim de OP</MultiLanguageText>
+                </Comment>
+                <StartValue>2</StartValue>
+              </Member>
+              <Member Name="Ped_Seq" Datatype="Word">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC11: pedido do MES visto no ciclo anterior (para conferir que está estável)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Ped_NumeroOp" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+              </Member>
+              <Member Name="Ped_SpVolume" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+              </Member>
+              <Member Name="Ped_SpTemperatura" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+              </Member>
+              <Member Name="Ped_SpVazao" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+              </Member>
+              <Member Name="Ped_SpPressao" Datatype="Real">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+              </Member>
+              <Member Name="Clock_10Hz_Anterior_FC6" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC6: Clock_10Hz do ciclo anterior (borda de 100 ms)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Aquec_Manual_ms" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC6: há quanto tempo o aquecedor está ligado em manual (ms)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="FY102_Sem_Girar_ms" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC6: há quanto tempo a B1 tem marcha sem estar "em operação" (ms)</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="FY105_Sem_Girar_ms" Datatype="DInt">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC6: idem ventilador M1</MultiLanguageText>
+                </Comment>
+              </Member>
+              <Member Name="Temp_Max_Ativa" Datatype="Bool">
+                <AttributeList>
+                  <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                  <BooleanAttribute Name="SetPoint" SystemDefined="true">false</BooleanAttribute>
+                </AttributeList>
+                <Comment>
+                  <MultiLanguageText Lang="en-US">FC6: 1 = aquecedor cortado pela temperatura máxima (com histerese)</MultiLanguageText>
+                </Comment>
+              </Member>
+            </Member>
+          </Section>
+        </Sections>
+      </Interface>
+      <IsOnlyStoredInLoadMemory>false</IsOnlyStoredInLoadMemory>
+      <IsRetainMemResEnabled>false</IsRetainMemResEnabled>
+      <IsWriteProtectedInAS>false</IsWriteProtectedInAS>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <MemoryReserve>100</MemoryReserve>
+      <Name>DB_OP</Name>
+      <Namespace />
+      <Number>32</Number>
+      <ProgrammingLanguage>DB</ProgrammingLanguage>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment">
+        <ObjectList>
+          <MultilingualTextItem ID="2" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text>Ponto de troca entre os blocos da produção:
+  FC11 FC_Comunicacao_MES : pega o pedido do DB MES (Pedido), publica o fim da OP (Fim) e o estado no MES.
+  FB3  FB_Sequencia_OP    : máquina de estados da OP; escreve Req (pedidos para o FC6), Status, Alarme e Fim.
+  FC6  FC_Comandos_Intertravamentos : junta Req com os comandos da IHM/seletoras, sempre com os intertravamentos.
+  FC12 FC_Comunicacao_BluePlant     : copia Status e Fim para o DB30 e entrega Cmd.Confirma_Devolver.
+Os comandos de produção da IHM e do BluePlant ficam em DB_IHM.Cmd (Modo_Automatico, Iniciar_Retomar,
+Parar_Apos_Batelada, Abortar_OP). Param: valores iniciais = ajustes da bancada (mudar o valor inicial e carregar).
+DB otimizado e não retentivo: depois de desligar o CLP tudo volta aos valores iniciais (produção desligada).
+O que precisa sobreviver a uma queda de energia (a OP em curso, D13) fica nas variáveis Retain do FB3.
+2026-12-05 (correções da revisão): Param de segurança do aquecedor, motor sem girar, plausibilidade do aquecimento,
+tempo máximo da OP, leitura do volume final, leitura do fim pelo MES; Interno com a memória do FC6 e do FC11.
+2026-12-05 (rodada 2): partida do G120 sem corrida com a DI0 (Atraso_ON_Inversor_ms, Espera_Pronto_Inversor_ms) e
+histerese do limite de temperatura do aquecedor (Temp_Max_Histerese_C, Interno.Temp_Max_Ativa).</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+      <MultilingualText ID="3" CompositionName="Title">
+        <ObjectList>
+          <MultilingualTextItem ID="4" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text>Interface da sequência da OP (produção com o MES)</Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+    </ObjectList>
+  </SW.Blocks.GlobalDB>
+</Document>

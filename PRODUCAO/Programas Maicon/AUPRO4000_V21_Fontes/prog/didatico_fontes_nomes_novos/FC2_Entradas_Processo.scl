@@ -1,0 +1,37 @@
+FUNCTION "FC_Entradas_Processo" : Void
+TITLE = Conversão das entradas (valores de processo)
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 1.0
+//Converte as medidas dos transmissores em valores de processo (PV_*) para as malhas PID e para a IHM.
+//Os transmissores Vivace (PROFIBUS PA) já entregam o valor em unidade de engenharia (Real) + 1 byte de status.
+//O status é tratado no FC6 (malha bloqueada com status ruim).
+//Nível: VPT10_NIVEL (LIT-101, %ID79) convertido para litros pelo offset e fator do DB_IHM.Param (herdados da máquina antiga, conferir).
+//Temperatura: VTT10 (%ID91, °C). A entrada analógica %IW64 da CPU não tem mais cabo (reserva).
+
+BEGIN
+	// ===== 1. Nível do TQ-02 em litros =====
+	// TODO conferir: offset -270 e fator 0,046913 L/unidade vêm da máquina antiga (faixa do VPT10_NIVEL e volume do tanque).
+	// Soma o offset ao valor lido do transmissor
+	"NIVEL_TANQUE" := "NIVEL_REAL" + "DB_IHM".Param.Nivel_Offset;
+	// Multiplica pelo fator para obter litros
+	"NIVEL_LITROS" := "NIVEL_TANQUE" * "DB_IHM".Param.Nivel_Fator_L;
+	// Valor de processo da malha de nível (OB30)
+	"PV_Nivel" := "NIVEL_LITROS";
+
+	// ===== 2. Temperatura do TQ-01 (VTT10, já em °C) =====
+	"PV_Temp" := "TEMP_REAL";
+
+	// ===== 3. Pressão e vazão (já em unidade de engenharia) =====
+	"PV_Pressao" := "PRESSAO_REAL";
+	"PV_Vazao" := "VAZAO_REAL";
+
+	// ===== 4. Valores de processo para a IHM =====
+	"DB_IHM".Status.PV_Nivel_L := "NIVEL_LITROS";
+	"DB_IHM".Status.PV_Temp_C := "PV_Temp";
+	"DB_IHM".Status.PV_Pressao := "PRESSAO_REAL";
+	"DB_IHM".Status.PV_Vazao := "VAZAO_REAL";
+	"DB_IHM".Status.PV_Pos_Valvula_Pct := "POS_REAL_VALV";
+END_FUNCTION
+

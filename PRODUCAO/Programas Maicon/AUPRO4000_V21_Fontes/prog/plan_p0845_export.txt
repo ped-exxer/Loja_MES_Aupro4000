@@ -1,0 +1,4 @@
+﻿NOHMICOMPILE
+# 2026-12-05 p0845: exportacao somente leitura antes da correcao de comentarios (PLC + IHM)
+EXPORT C:\Users\MAICON~1.PAS\AppData\Local\Temp\claude\s\868013013027\scratchpad\p0845_antes
+HMIEXPORT C:\Users\MAICON~1.PAS\AppData\Local\Temp\claude\s\868013013027\scratchpad\p0845_hmi_antes

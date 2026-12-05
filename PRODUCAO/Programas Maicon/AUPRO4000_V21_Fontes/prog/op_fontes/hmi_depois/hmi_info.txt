@@ -1,0 +1,10 @@
+HMI TAG TABLE /Default tag table (0 tags)
+HMI TAG TABLE /Tags_DB_IHM (104 tags)
+SCREEN /02_Inversores : Name=02_Inversores; 
+SCREEN /03_Malhas_PID : Name=03_Malhas_PID; 
+SCREEN /05_Energia : Name=05_Energia; 
+SCREEN /06_Alarmes : Name=06_Alarmes; 
+SCREEN /01_Visao_Geral : Name=01_Visao_Geral; 
+SCREEN /04_Instrumentos : Name=04_Instrumentos; 
+TEMPLATE Modelo_AUPRO
+NOTE: Openness (classic WinCC) offers no API for HMI alarms (discrete/analog) export.

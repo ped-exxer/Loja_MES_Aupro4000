@@ -1,0 +1,44 @@
+# 2026-12-05 Correções da revisão da sequência da OP (C1, C2, I1..I7, M1..M7, plausibilidade, tempo máximo da OP)
+SAVE
+BACKUP antes-correcoes-revisao
+BEGIN
+TAGSET Default tag table|POT_BOMBA_NIVEL|Real|%MD100|Saída do PID_NIVEL (OB30), % da bomba B1. O FC1 copia para POT_BOMBA com a malha ativa
+TAGSET Default tag table|POT_BOMBA_PRESSAO|Real|%MD104|Saída do PID_PRESSAO (OB30), % da bomba B1. O FC1 copia para POT_BOMBA com a malha ativa
+TAGSET Default tag table|POT_BOMBA_VAZAO|Real|%MD108|Saída do PID_VAZÃO (OB30), % da bomba B1. O FC1 copia para POT_BOMBA com a malha ativa
+TAGSET Default tag table|Reset_PID_Nivel|Bool|%M112.0|FC6: NOT Hab_PID_Nivel. Reset do PID_NIVEL no OB30 (1 = malha desligada, modo inativo, saída 0)
+TAGSET Default tag table|Reset_PID_Pressao|Bool|%M112.1|FC6: NOT Hab_PID_Pressao. Reset do PID_PRESSAO no OB30
+TAGSET Default tag table|Reset_PID_Vazao|Bool|%M112.2|FC6: NOT Hab_PID_Vazao. Reset do PID_VAZÃO no OB30
+TAGSET Default tag table|Reset_PID_Temp|Bool|%M112.3|FC6: NOT Hab_PID_Temp. Reset do PID_TEMPERATURA no OB30
+TAGSET Default tag table|Reset_PID_Valvula|Bool|%M112.4|FC6: NOT Hab_PID_Valvula. Reset do PID_Valvula no OB30
+TAGSET Default tag table|POT_BOMBA|Real|%MD10|FC1: velocidade da bomba B1 pedida pela malha ativa (POT_BOMBA_NIVEL/_PRESSAO/_VAZAO), 0 sem malha
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\revisao_fontes\DB_IHM.db
+BLOCKNUM DB_IHM|20
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\revisao_fontes\DB32_OP.db
+BLOCKNUM DB_OP|32
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\revisao_fontes\MES.db
+BLOCKNUM MES|40
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\revisao_fontes\DB30_BluePlant.db
+BLOCKNUM DB_BluePlant|30
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\revisao_fontes\FB3_Sequencia_OP.scl
+BLOCKNUM FB_Sequencia_OP|3
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\revisao_fontes\DB31_Sequencia_OP.db
+BLOCKNUM DB_Sequencia_OP|31
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\revisao_fontes\FC6_Comandos_Intertravamentos.scl
+BLOCKNUM FC_Comandos_Intertravamentos|6
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\revisao_fontes\FC11_Comunicacao_MES.scl
+BLOCKNUM FC_Comunicacao_MES|11
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\revisao_fontes\FC12_Comunicacao_BluePlant.scl
+BLOCKNUM FC_Comunicacao_BluePlant|12
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\revisao_fontes\FC1_Saidas_Analogicas.scl
+BLOCKNUM FC_Saidas_Analogicas|1
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\revisao_fontes\FC5_Acionamentos.scl
+BLOCKNUM FC_Acionamentos|5
+XML D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\revisao_fontes\OB30_Cyclic_interrupt.xml
+BLOCKATTR Cyclic interrupt|CyclicTime|100
+BLOCKATTR Cyclic interrupt|PhaseOffset|0
+BLOCKATTR MES|MemoryLayout
+BLOCKATTR DB_IHM|MemoryLayout
+BLOCKATTR DB_BluePlant|MemoryLayout
+END
+COMPILE
+EXPORT D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\revisao_depois

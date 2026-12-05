@@ -1,0 +1,15 @@
+# Estilo plano das telas HMI_1 (cantos retos). XML validado antes no projeto headless (hmibuild\run_estilo.log).
+# Só sobrescreve o modelo e as 6 telas (Override); não mexe em tags, conexão, alarmes nem outras telas.
+MODCHECK
+BACKUP antes-estilo-telas
+BEGIN
+HMIIMPORT template|estilo/Modelo_AUPRO.xml
+HMIIMPORT screen|estilo/01_Visao_Geral.xml
+HMIIMPORT screen|estilo/02_Inversores.xml
+HMIIMPORT screen|estilo/03_Malhas_PID.xml
+HMIIMPORT screen|estilo/04_Instrumentos.xml
+HMIIMPORT screen|estilo/05_Energia.xml
+HMIIMPORT screen|estilo/06_Alarmes.xml
+END
+COMPILE
+HMIEXPORT estilo_depois

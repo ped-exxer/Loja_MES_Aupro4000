@@ -1,0 +1,13 @@
+// Trecho para colar numa rede SCL do OB1 "Main" (NÃO é um bloco completo: não sobrescreve o OB1).
+// O MB_CLIENT precisa ser chamado em todo ciclo; por isso a chamada fica fora de IF.
+// Pode ficar também num OB de interrupção cíclica (ex.: OB30, 100 ms): funciona, mas cada
+// passo da leitura só avança uma vez por chamada do OB, então o ciclo de leitura fica mais lento.
+
+"DB_PM5340"(Habilita := TRUE,
+            Periodo_ms := 1000,          // lê o medidor a cada 1 s
+            Interface_HW := 64,          // conferir: Constantes do sistema > "Local~PROFINET_interface_1"
+            ID_Conexao := 1,             // único na CPU entre conexões Open User Communication
+            Porta := 502);
+// IP_Medidor fica com o valor inicial 10.0.100.22 (definido no FB).
+
+// Os valores ficam em "DB_PM5340".I1_A, "DB_PM5340".P_kW, "DB_PM5340".Comunicacao_OK etc.

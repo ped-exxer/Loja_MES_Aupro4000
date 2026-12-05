@@ -1,0 +1,256 @@
+{
+  "success": true,
+  "categories": {
+    "Shapes": {
+      "elementTypes": [
+        "Rectangle",
+        "Ellipse",
+        "Polygon",
+        "Polyline",
+        "Path",
+        "Gridline",
+        "Spline"
+      ],
+      "aliases": [
+        {
+          "name": "Triangle",
+          "aliasOf": "Polygon",
+          "expandsTo": "Polygon"
+        },
+        {
+          "name": "Parallelogram",
+          "aliasOf": "Polygon",
+          "expandsTo": "Polygon"
+        },
+        {
+          "name": "Trapezoid",
+          "aliasOf": "Polygon",
+          "expandsTo": "Polygon"
+        },
+        {
+          "name": "Arrow",
+          "aliasOf": "Polygon",
+          "expandsTo": "Polygon"
+        },
+        {
+          "name": "Star",
+          "aliasOf": "Polygon",
+          "expandsTo": "Polygon"
+        },
+        {
+          "name": "Hexagon",
+          "aliasOf": "Polygon",
+          "expandsTo": "Polygon"
+        },
+        {
+          "name": "Pentagon",
+          "aliasOf": "Polygon",
+          "expandsTo": "Polygon"
+        },
+        {
+          "name": "Octagon",
+          "aliasOf": "Polygon",
+          "expandsTo": "Polygon"
+        },
+        {
+          "name": "Cylinder",
+          "aliasOf": "Path",
+          "expandsTo": "Path"
+        },
+        {
+          "name": "Gear",
+          "aliasOf": "Path",
+          "expandsTo": "Path"
+        },
+        {
+          "name": "Hill",
+          "aliasOf": "Path",
+          "expandsTo": "Path"
+        },
+        {
+          "name": "Curve",
+          "aliasOf": "Path",
+          "expandsTo": "Path"
+        },
+        {
+          "name": "Senoid",
+          "aliasOf": "Path",
+          "expandsTo": "Path"
+        },
+        {
+          "name": "Wave",
+          "aliasOf": "Path",
+          "expandsTo": "Path"
+        },
+        {
+          "name": "Cloud",
+          "aliasOf": "Path",
+          "expandsTo": "Path"
+        },
+        {
+          "name": "TJunction",
+          "aliasOf": "Path",
+          "expandsTo": "Path"
+        }
+      ]
+    },
+    "Container": {
+      "elementTypes": [
+        "ShapeGroup",
+        "SvgGroup",
+        "Group"
+      ],
+      "aliases": []
+    },
+    "Dynamic": {
+      "elementTypes": [
+        "ActionDynamic",
+        "BargraphDynamic",
+        "CodeBehindDynamic",
+        "FillColorDynamic",
+        "HyperlinkDynamic",
+        "LineColorDynamic",
+        "MoveDragDynamic",
+        "RotateDynamic",
+        "ScaleDynamic",
+        "SecurityDynamic",
+        "ShineDynamic",
+        "SkewDynamic",
+        "TextColorDynamic",
+        "VisibilityDynamic"
+      ],
+      "aliases": []
+    },
+    "Dashboard": {
+      "elementTypes": [
+        "Cell",
+        "GridLayout",
+        "Grid",
+        "CellGroup",
+        "GridSplitter",
+        "CellChild"
+      ],
+      "aliases": []
+    },
+    "Viewer": {
+      "elementTypes": [
+        "AlarmViewer",
+        "AlarmAreas",
+        "AssetsTree",
+        "Carousel",
+        "ChildDisplay",
+        "FlowPanel",
+        "TabControl",
+        "Expander",
+        "ProgressBar",
+        "WebBrowser",
+        "WebBlazor",
+        "KnowledgeGraph",
+        "MapsOSM",
+        "PdfViewer"
+      ],
+      "aliases": [
+        {
+          "name": "OntologyChart",
+          "aliasOf": "KnowledgeGraph",
+          "expandsTo": "KnowledgeGraph"
+        }
+      ]
+    },
+    "Control": {
+      "elementTypes": [
+        "ReportViewer",
+        "WpfControl",
+        "Calculator",
+        "CircularPanel",
+        "FileExplorer",
+        "GanttChart",
+        "MapsESRI",
+        "MapsGMap",
+        "SankeyChart"
+      ],
+      "aliases": []
+    },
+    "Charts": {
+      "elementTypes": [
+        "BarChart",
+        "DrillingChart",
+        "PieChart",
+        "TrendChart",
+        "XYChart",
+        "DigitalMeter",
+        "PieChartPlus",
+        "Timeline"
+      ],
+      "aliases": [
+        {
+          "name": "XYChart",
+          "aliasOf": "TrendChart",
+          "expandsTo": "TrendChart"
+        }
+      ]
+    },
+    "Editors": {
+      "elementTypes": [
+        "DatePicker",
+        "DateTimePicker",
+        "TimePicker",
+        "MenuItem",
+        "PageSelector",
+        "MediaElement"
+      ],
+      "aliases": []
+    },
+    "Interaction": {
+      "elementTypes": [
+        "ToggleSwitch",
+        "Button",
+        "ChatSession",
+        "CheckBox",
+        "ComboBox",
+        "DataGrid",
+        "Label",
+        "ListBox",
+        "PasswordBox",
+        "NumericTextBox",
+        "PushButton",
+        "RadioButton",
+        "Slider",
+        "TextBlock",
+        "TextBox"
+      ],
+      "aliases": []
+    },
+    "Gauges": {
+      "elementTypes": [
+        "Compass",
+        "DigitalGauge",
+        "LinearGauge",
+        "RadialGauge"
+      ],
+      "aliases": [
+        {
+          "name": "SemiCircle",
+          "aliasOf": "SemiCircleGauge",
+          "expandsTo": "SemiCircleGauge"
+        }
+      ]
+    },
+    "IndustrialIcons": {
+      "elementTypes": [
+        "IndustrialIcon"
+      ],
+      "aliases": []
+    }
+  },
+  "additionalCategories": {
+    "symbols": "list_elements('Symbol') — combined solution + library symbols",
+    "solution": "list_elements('Solution') — solution symbols only",
+    "library": "list_elements('Library') — library root folders",
+    "libraryFolder": "list_elements('Library/HMI/Pumps') — symbols in specific folder",
+    "themeColors": "list_elements('ThemeColors') — named theme brushes for theme-compatible colors",
+    "themeNames": "list_elements('ThemeNames') — available Light/Dark theme names",
+    "colorGroups": "list_elements('ColorGroups') — color groups and their member brushes"
+  },
+  "callNumber": 42
+}

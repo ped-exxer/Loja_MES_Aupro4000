@@ -1,0 +1,359 @@
+{
+  "success": true,
+  "batch": true,
+  "count": 2,
+  "schemas": {
+    "ScriptsTasks": {
+      "schema": {
+        "TableType": "ScriptsTasks",
+        "Category": "business",
+        "CanCreate": true,
+        "Description": "Server/client script tasks with triggers, scheduling, and lifecycle control. Document table — one object per write_objects call with full replacement.",
+        "Properties": [
+          {
+            "Name": "Name",
+            "Type": "String",
+            "Required": true,
+            "Default": null,
+            "Description": "Task identifier used in runtime references",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Code",
+            "Type": "Enum",
+            "Required": true,
+            "Default": null,
+            "Description": "Programming language",
+            "ValidValues": [
+              "VBdotNet",
+              "CSharp",
+              "Python"
+            ],
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Domain",
+            "Type": "Enum",
+            "Required": false,
+            "Default": "Server",
+            "Description": "Execution scope. Server = shared across all clients. Client = local to each session.",
+            "ValidValues": [
+              "Server",
+              "Client"
+            ],
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Trigger",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Optional runtime object reference that triggers task execution (e.g., 'Tag.StartButton', 'Server.ComputerName'). Task runs when this object's value changes.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Period",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Time interval for periodic execution. Write accepts TimeSpan format (e.g., '00:00:01' for 1 second, '00:05:00' for 5 minutes) or milliseconds (e.g., 5000); both are accepted. Readback format depends on the MCP host: the Designer MCP returns the normalized milliseconds value (e.g., 5000); the Console (workspace-file) MCP echoes the value as written.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "InitialState",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Enabled (ready to run) or Disabled",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "EditSecurity",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Permission level required to modify",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Category",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Task grouping category for organization",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Description",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Task description",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Contents",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Script source code body — the method body code (no function declaration needed). Access runtime objects with @ prefix: @Tag.Folder/TagName.Member for tag values, @Info.Trace() for logging. IMPORTANT: Verify tag paths exist in UnsTags before referencing them. Example: double level = @Tag.Plant/Line1/Tank1.Level; Stored in a companion table. Namespace imports (C# using, VB.NET Imports) cannot be placed in code — use the NamespaceDeclarations field instead.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "NamespaceDeclarations",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Additional namespace imports for the script. C#: using System.Linq; VB.NET: Imports System.Linq. IMPORTANT: You cannot put using/Imports statements directly in the Contents code body — they must be declared in this field. Multiple declarations separated by semicolons (e.g., 'System.Linq;System.Text').",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "BuildStatus",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Compilation status indicator: green = success, red = errors. In-memory only — not persisted in export. Call designer_action('compile') to populate. (read-only)",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "BuildErrors",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Compilation error count. In-memory only — not persisted in export. Call designer_action('compile') to populate. (read-only)",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "BuildMessage",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Consolidated compilation output for the entire task code. In-memory only — not persisted in export. (read-only)",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Lines",
+            "Type": "Integer",
+            "Required": false,
+            "Default": null,
+            "Description": "Read-only. Number of lines in the script source code — do not set via API.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          }
+        ],
+        "Predefined": [],
+        "Dependencies": [],
+        "DocLink": "https://docs.tatsoft.com/display/FX/Scripts+Tasks+Reference",
+        "ExtendedInfo": null,
+        "CommonMistakes": {
+          "TK.AIExecute": "TK.AIExecute(query) / TK.AIExecuteAsync(query) are [Obsolete] (CS0618). Canonical surface: T.Toolkit.LocalAI.AI.Execute(query) — add 'T.Toolkit.LocalAI' to NamespaceDeclarations so AI.Execute(query) resolves. The deprecated TK aliases still compile but produce a per-call-site CS0618 warning and are hidden from IntelliSense.",
+          "Slash in TagProvider paths inside code": "Inside script code, a TagProvider branch path written bare (@Tag.MyProvider.branch/sub/point) can parse '/' as the division operator. Use the quoted-segment form @Tag.MyProvider.(\"branch/sub/point\") for TagProvider paths inside code bodies. Solution tag-tree paths (@Tag.Plant/Line1/Level) are indexed and work bare.",
+          "Calling Script.Class methods from a Task": "Calling @Script.Class.<Class>.<Method>() from a Server-domain Task can fail CS0246 (binds to the class collection, not the instance) — from a Task use TK.Run.ExecuteClassMethodOnServer<T>(...); class-to-class calls work directly."
+        },
+        "MCPWriteGate": null
+      },
+      "guidance": "Server-side code blocks: method bodies triggered by events, timers, or tag changes. Document object — full replacement: read first with get_objects, modify, write back. Predefined: ServerStartup, ServerShutdown."
+    },
+    "ScriptsClasses": {
+      "schema": {
+        "TableType": "ScriptsClasses",
+        "Category": "business",
+        "CanCreate": true,
+        "Description": "Reusable .NET classes (C#/VB.NET) shared across scripts and expressions. Document table — one object per write_objects call with full replacement.",
+        "Properties": [
+          {
+            "Name": "Name",
+            "Type": "String",
+            "Required": true,
+            "Default": null,
+            "Description": "Class identifier used in code references",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Code",
+            "Type": "Enum",
+            "Required": true,
+            "Default": null,
+            "Description": "Programming language",
+            "ValidValues": [
+              "VBdotNet",
+              "CSharp"
+            ],
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Domain",
+            "Type": "Enum",
+            "Required": false,
+            "Default": "Server",
+            "Description": "Execution scope. Server = shared across all clients. Client = local to each session.",
+            "ValidValues": [
+              "Server",
+              "Client"
+            ],
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "ClassContent",
+            "Type": "Enum",
+            "Required": false,
+            "Default": "Methods",
+            "Description": "Content shape of the Contents body. Methods (default) = method members ONLY (the wrapper rejects inline using/Imports and class/namespace keywords); Namespace = the FULL 'namespace X { public class Y { ... } }' block (inline using/Imports accepted); MCPTool = class authored as an MCP tool surface. Common AI mistake: passing 'Class' or 'Method' (singular). Canonical values are 'Methods' (plural) and 'Namespace' — INVALID_ENUM is now returned for 'Class'/'Method' instead of silent fall-through.",
+            "ValidValues": [
+              "Methods",
+              "Namespace",
+              "MCPTool"
+            ],
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "EditSecurity",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Permission level required to modify",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "BuildOrder",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Compilation sequence order when multiple classes exist",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Description",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Documentation for the class purpose",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Contents",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Class source code body. Access runtime objects with @ prefix. Shape depends on ClassContent: Methods (default) = method members only, NO inline using/Imports — declare them in NamespaceDeclarations instead (the wrapper rejects them and CS0106 'modifier public is not valid' actually means the wrapper saw a nested declaration); Namespace = the FULL 'namespace X { public class Y { ... } }' block, and you MAY include using/Imports above the namespace keyword — the compiler emits all auto-injected usings (plus NamespaceDeclarations) into the prologue and dedups against any duplicates you write inline (duplicates surface as a CS0105 warning, not an error). Stored in a companion table.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "NamespaceDeclarations",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Additional namespace imports for the class — appended to the auto-injected using set in the compiled prologue. C#: 'using System.Linq;' VB.NET: 'Imports System.Linq'. Multiple declarations separated by semicolons (e.g., 'System.Linq;System.Text'). When ClassContent=Methods this is the ONLY place to declare usings (the Contents wrapper rejects inline using/Imports). When ClassContent=Namespace inline usings inside Contents are also accepted as ordinary C#/VB syntax; this field is the standard surface, inline is the escape hatch when the user writes a fully self-contained file.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "BuildStatus",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Compilation status indicator: green = success, red = errors. In-memory only — not persisted in export. Call designer_action('compile') to populate. (read-only)",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "BuildErrors",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Compilation error count. In-memory only — not persisted in export. Call designer_action('compile') to populate. (read-only)",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "BuildMessage",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Consolidated compilation output for the class. In-memory only — not persisted in export. (read-only)",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Lines",
+            "Type": "Integer",
+            "Required": false,
+            "Default": null,
+            "Description": "Read-only. Number of lines in the class source code — do not set via API.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          },
+          {
+            "Name": "Category",
+            "Type": "String",
+            "Required": false,
+            "Default": null,
+            "Description": "Classification group for organizing classes.",
+            "ValidValues": null,
+            "ReferenceType": null,
+            "Unit": null
+          }
+        ],
+        "Predefined": [],
+        "Dependencies": [],
+        "DocLink": "https://docs.tatsoft.com/display/FX/Scripts+Classes+Reference",
+        "ExtendedInfo": null,
+        "CommonMistakes": {
+          "Edit": "Use 'EditSecurity' instead",
+          "Build": "Use 'BuildOrder' instead",
+          "TK.AIExecute": "TK.AIExecute(query) / TK.AIExecuteAsync(query) are [Obsolete] (CS0618). Canonical surface: T.Toolkit.LocalAI.AI.Execute(query) — add 'T.Toolkit.LocalAI' to NamespaceDeclarations so AI.Execute(query) resolves. The deprecated TK aliases still compile but produce a per-call-site CS0618 warning and are hidden from IntelliSense.",
+          "Slash in TagProvider paths inside code": "Inside class code, a TagProvider branch path written bare (@Tag.MyProvider.branch/sub/point) can parse '/' as the division operator. Use the quoted-segment form @Tag.MyProvider.(\"branch/sub/point\") for TagProvider paths inside code bodies. Solution tag-tree paths (@Tag.Plant/Line1/Level) are indexed and work bare.",
+          "Calling Script.Class methods from a Task": "Calling @Script.Class.<Class>.<Method>() from a Server-domain Task can fail CS0246 (binds to the class collection, not the instance) — from a Task use TK.Run.ExecuteClassMethodOnServer<T>(...); class-to-class calls work directly."
+        },
+        "MCPWriteGate": null
+      },
+      "guidance": "Plain .NET/Python methods. C# cross-call syntax inside script bodies: Script.<RowName>.<Method>() — bare 'Script.' prefix only, because the compiler emits 'namespace Script { public class <RowName> { ... } }'. Note: 'Script.Class.<RowName>.<Method>()' is the runtime ObjServer binding path used in LinkedValue / ObjectValueLink / @-prefixed expression bindings — NOT the C# call syntax inside script bodies. Server-domain: execute on server, callable from anywhere. Client-domain: execute locally on the client. Document object — full replacement: read first, modify, write back."
+    }
+  },
+  "callNumber": 22
+}

@@ -1,0 +1,74 @@
+{
+  "success": true,
+  "dynamic": {
+    "ElementType": "TextColorDynamic",
+    "Category": "Dynamic",
+    "CanvasOnly": false,
+    "Description": "Change text/foreground color based on tag value thresholds. Used for TextBlock, Label elements.",
+    "Properties": [
+      {
+        "Name": "LinkedValue",
+        "Type": "String",
+        "Required": true,
+        "Default": null,
+        "Description": "Tag binding expression that drives color thresholds (e.g., '@Tag.Temperature', '@Tag.Motor.Running'). Required — without a binding, color thresholds have no value to evaluate.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "ChangeColorItems",
+        "Type": "Array",
+        "Required": true,
+        "Default": null,
+        "Description": "Color threshold array. Same format as FillColorDynamic. Also accepts wrapper format.",
+        "ValidValues": null,
+        "Unit": null
+      },
+      {
+        "Name": "DefaultColor",
+        "Type": "Color",
+        "Required": false,
+        "Default": null,
+        "Description": "Text color when no threshold matches.",
+        "ValidValues": null,
+        "Unit": null
+      }
+    ],
+    "DocLink": "https://docs.tatsoft.com/display/FX/Dynamic+Behavior+Control+Reference",
+    "ExtendedInfo": {
+      "Example": {
+        "Type": "TextColorDynamic",
+        "LinkedValue": "@Tag.Temperature",
+        "ChangeColorItems": [
+          {
+            "Type": "ChangeColorItem",
+            "ChangeLimit": 0,
+            "LimitColor": "#FF0000FF"
+          },
+          {
+            "Type": "ChangeColorItem",
+            "ChangeLimit": 50,
+            "LimitColor": "#FF000000"
+          },
+          {
+            "Type": "ChangeColorItem",
+            "ChangeLimit": 80,
+            "LimitColor": "#FFFF0000"
+          }
+        ]
+      },
+      "Notes": "Use for highlighting text values based on thresholds (cold=blue, normal=black, hot=red). Same ChangeColorItems array format as FillColorDynamic."
+    }
+  },
+  "category": "Color",
+  "incompatibleElements": [
+    "Rectangle",
+    "Ellipse",
+    "Path",
+    "Polygon",
+    "Polyline"
+  ],
+  "stackingNote": "Multiple dynamics stack on one element; they apply in fixed order (Action -> ... -> TextOutput, by eDisplayDynamics order). Verify the combined visual result at runtime.",
+  "rendersOrder": 7,
+  "callNumber": 50
+}

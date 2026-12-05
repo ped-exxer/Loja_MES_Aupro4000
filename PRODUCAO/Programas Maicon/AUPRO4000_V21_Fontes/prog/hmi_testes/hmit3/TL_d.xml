@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document><Engineering version="V21" />
+<Hmi.TextGraphicList.TextList ID="0"><AttributeList><ListRange>Bit</ListRange><Name>T3_TL_d</Name></AttributeList><ObjectList><Hmi.TextGraphicList.TextListEntry ID="5A" CompositionName="Entries"><AttributeList><DefaultEntry>false</DefaultEntry><Value>0</Value></AttributeList><ObjectList><MultilingualText ID="58" CompositionName="Text"><ObjectList><MultilingualTextItem ID="59" CompositionName="Items"><AttributeList><Culture>en-US</Culture><Text>&lt;body&gt;&lt;p&gt;DESLIGADO&lt;/p&gt;&lt;/body&gt;</Text></AttributeList></MultilingualTextItem></ObjectList></MultilingualText></ObjectList></Hmi.TextGraphicList.TextListEntry></ObjectList></Hmi.TextGraphicList.TextList></Document>

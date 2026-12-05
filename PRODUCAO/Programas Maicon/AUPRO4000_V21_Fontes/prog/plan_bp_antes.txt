@@ -1,0 +1,4 @@
+﻿# BluePlant (2026-12-05): exportacao somente leitura antes da mudanca + atributos da CPU (procura PUT/GET)
+NOHMICOMPILE
+EXPORT bp_antes
+EOMINFO cpu

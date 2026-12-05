@@ -1,0 +1,2 @@
+[{"Name":"Falhas","Description":"Falhas e intertravamentos da bancada (exigem reconhecimento)","AckRequired":"Yes","Show":"List","LogEvents":"All","Sound":"Beep"},
+ {"Name":"Avisos","Description":"Avisos de operação (sem reconhecimento)","AckRequired":"No","Show":"List","LogEvents":"All","Sound":"None"}]

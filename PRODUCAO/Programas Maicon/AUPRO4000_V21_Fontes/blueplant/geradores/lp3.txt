@@ -1,0 +1,201 @@
+{
+  "matchCount": 1,
+  "schemaIncluded": true,
+  "protocols": [
+    {}
+  ],
+  "search": "SiemensPlus",
+  "protocolSchema": {
+    "_generated": "2026-12-05T13:10:11.3881111Z",
+    "_sourceFile": "T.ProtocolDriver.SiemensPlus.config.xml",
+    "_sourceVersion": "2.2.2.4",
+    "protocol": "SiemensPlus",
+    "description": "Siemens S7 Plus Devices Connector",
+    "group": "AutomationVendors",
+    "interfaces": [
+      "TCPIP"
+    ],
+    "settings": {
+      "singleInstanceService": false,
+      "allowCustomTypes": false
+    },
+    "ProtocolOptions": {
+      "format": "Name=Value pairs, semicolon-separated, in this order: RespectUserConfigDataType=<value>;BlockSize=<value>",
+      "fields": [
+        {
+          "name": "RespectUserConfigDataType",
+          "type": "bool",
+          "default": "false",
+          "hint": "When enabled, the driver respects the point's DataType field instead of overwriting it from the address-string parsing. Used to route a single-bit byte read through the Byte converter chain (e.g. set the point DataType to Byte) and sidestep the Char-converter bit-extraction defect. Leave disabled for backward-compatible behavior."
+        },
+        {
+          "name": "BlockSize",
+          "type": "int",
+          "default": "512",
+          "hint": "Maximum number of consecutive addresses grouped into a single read/write block (telegram). Lower values produce more, smaller telegrams (safer against the S7 PDU size limit); higher values reduce round-trips for contiguous tags. Default 512. No upper limit — the driver buffers are sized from this value at channel init. Note: very large blocks may exceed the S7 PDU and fail at the PLC; keep within the CPU's negotiated PDU."
+        }
+      ],
+      "examples": [
+        {
+          "description": "Default values",
+          "value": "RespectUserConfigDataType=false;BlockSize=512"
+        },
+        {
+          "description": "Smaller blocks (older/limited PDU CPUs)",
+          "value": "RespectUserConfigDataType=false;BlockSize=240"
+        },
+        {
+          "description": "Larger blocks (high-PDU CPUs, fewer round-trips)",
+          "value": "RespectUserConfigDataType=false;BlockSize=2048"
+        }
+      ]
+    },
+    "PrimaryStation": {
+      "TCPIP": {
+        "format": "Semicolon-separated: IP;Rack;Slot;TCP Port;S7 Family",
+        "fields": [
+          {
+            "name": "IP*",
+            "type": "ip",
+            "default": "192.168.1.1",
+            "hint": "IP address of the Siemens S7 PLC"
+          },
+          {
+            "name": "Rack*",
+            "type": "int",
+            "default": "0",
+            "hint": "S7 Rack number (0 for most PLCs)"
+          },
+          {
+            "name": "Slot*",
+            "type": "int",
+            "default": "2",
+            "hint": "S7 Slot number (1 for S7-300/400, 0 for S7-1200/1500)"
+          },
+          {
+            "name": "TCP Port",
+            "type": "int",
+            "default": "102",
+            "hint": "ISO-on-TCP port (102=standard for S7)"
+          },
+          {
+            "name": "S7 Family*",
+            "type": "enum",
+            "options": [
+              "300/400",
+              "1200",
+              "1500"
+            ],
+            "default": "300/400",
+            "hint": "S7 family/model: 300/400 (S7-300/S7-400), 1200 (S7-1200), 1500 (S7-1500)"
+          }
+        ],
+        "examples": [
+          {
+            "description": "Default values",
+            "value": "192.168.1.1;0;2;102;300/400"
+          },
+          {
+            "description": "S7 Family=1200",
+            "value": "192.168.1.1;0;2;102;1200"
+          },
+          {
+            "description": "S7 Family=1500",
+            "value": "192.168.1.1;0;1;102;1500"
+          }
+        ]
+      }
+    },
+    "Address": {
+      "format": "Composed from fields: Type, DBGroup, Format, Address, Bit. Composed-string shape (NOT semicolon-separated): operand + (dbGroup + '.')? + format + offset + ('.' + bitOrLength)?. Examples: 'MB0', 'DB1.DBW0', 'DB1.DBSTR16.26' (= TIA STRING[24] at byte 16, total 26 bytes including header).",
+      "fields": [
+        {
+          "name": "Type*",
+          "type": "enum",
+          "options": [
+            "M",
+            "T",
+            "C",
+            "I",
+            "Q",
+            "DB"
+          ],
+          "default": "M",
+          "hint": "S7 memory area: DB (Data Block), I (Input), Q (Output), M (Memory/Flags), C (Counter), T (Timer)"
+        },
+        {
+          "name": "DBGroup",
+          "type": "string",
+          "hint": "Data block number (only for DB area, e.g. 1 for DB1). Set 0 for I, Q, M, C, T areas"
+        },
+        {
+          "name": "Format*",
+          "type": "enum",
+          "options": [
+            "B",
+            "W",
+            "DW",
+            "F",
+            "ST",
+            "C",
+            "T"
+          ],
+          "default": "B",
+          "hint": "Data format. For Type=DB you MUST use a DB-prefixed token: DBB (Byte), DBW (Word), DBDW (DWord), DBF (Float), DBSTR (String), DBST (Short String). For Type=M/T/C/I/Q use non-DB tokens: B (Byte), W (Word), DW (DWord), F (Float), ST (String), C (Counter), T (Timer). DO NOT mix: 'DB3.ST12.50' is invalid — use 'DB3.DBSTR12.50' instead."
+        },
+        {
+          "name": "Address*",
+          "type": "string",
+          "default": "0",
+          "hint": "Byte offset within the memory area"
+        },
+        {
+          "name": "Bit",
+          "type": "string",
+          "hint": "Bit 0-7 for non-string. For DBSTR: TOTAL bytes = N+2 for TIA STRING[N] (e.g. STRING[24] -> configure 26). Hover the length field in the editor for details."
+        }
+      ],
+      "examples": [
+        {
+          "description": "Default values",
+          "value": "MB0"
+        },
+        {
+          "description": "Type=T",
+          "value": "TB0"
+        },
+        {
+          "description": "Type=C",
+          "value": "CB0"
+        },
+        {
+          "description": "Type=I",
+          "value": "IB0"
+        },
+        {
+          "description": "Type=Q",
+          "value": "QB0"
+        },
+        {
+          "description": "DB Word at offset 0",
+          "value": "DB1.DBW0"
+        },
+        {
+          "description": "DB Byte with bit 3",
+          "value": "DB1.DBB15.3"
+        },
+        {
+          "description": "DB String for TIA STRING[24] at offset 16 (USE DBSTR not ST; length is TOTAL bytes = N+2 = 26)",
+          "value": "DB1.DBSTR16.26"
+        },
+        {
+          "description": "DB Float at offset 8",
+          "value": "DB1.DBF8"
+        }
+      ]
+    },
+    "allowConfigDataType": true
+  },
+  "note": "Schema auto-included — single match.",
+  "callNumber": 6
+}

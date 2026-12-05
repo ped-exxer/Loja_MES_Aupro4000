@@ -1,0 +1,12 @@
+﻿# 2026-12-05 Correcao da tela 07_Producao: a confirmacao do Abortar por animacao de visibilidade (SingleBit em tag Bool interna)
+# deu 5 erros na compilacao do HMI_1 (KTP700 Basic: "invalid properties"). Troca por uma tela de confirmacao 08_Confirma_Abortar
+# (so construcoes ja verificadas: ActivateScreen + SetBit). Tags_Producao sem a tag interna. Backup do plano anterior (mesma mudanca).
+BACKUPOK D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Backups\AUPRO4000_V21_backup_20261205_1447_antes-tela-producao.zap21
+BEGIN
+HMIIMPORT tagtable|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\Tags_Producao.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\Stub_08_Confirma_Abortar.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\07_Producao.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\08_Confirma_Abortar.xml
+END
+COMPILE
+HMIEXPORT C:\Users\maicon.pasin\AppData\Local\Temp\claude\s\868013013027\scratchpad\hmi_depois

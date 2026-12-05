@@ -1,0 +1,35 @@
+﻿FUNCTION "FC_ENERGIA_PM5340" : Void
+TITLE = Medidor de energia PM5340 (Modbus TCP)
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Exxer
+FAMILY : AUPRO
+VERSION : 0.1
+//Chama o FB_PM5340_MODBUS (instância DB_PM5340) em todo ciclo e copia as medidas para o DB_IHM.Energia.
+//Medidor: Schneider PM5340, IP 10.0.100.22, porta 502, unit ID 255 (ver PM5340_LEIA-ME.md).
+//Interface_HW: constante do sistema "Local~PROFINET_interface_1" (ID de hardware 64 neste projeto).
+//ID_Conexao 22: único na CPU entre as conexões Open User Communication (não há outro MB_CLIENT/TSEND_C/TRCV_C no programa).
+
+BEGIN
+	REGION 1. Leitura do medidor (o MB_CLIENT precisa ser chamado em todo ciclo, fora de IF)
+	    "DB_PM5340"(Habilita := TRUE,
+	                Periodo_ms := 1000,
+	                Interface_HW := "Local~PROFINET_interface_1",
+	                ID_Conexao := 22,
+	                Porta := 502);
+	END_REGION
+	
+	REGION 2. Medidas para a IHM (DB_IHM.Energia)
+	    // Ligação monofásica F-N: V = tensão fase A-neutro, A = corrente da fase A
+	    "DB_IHM".Energia.V := "DB_PM5340".V_AN_V;
+	    "DB_IHM".Energia.A := "DB_PM5340".I1_A;
+	    "DB_IHM".Energia.kW := "DB_PM5340".P_kW;
+	    "DB_IHM".Energia.kVAR := "DB_PM5340".Q_kVAR;
+	    "DB_IHM".Energia.kVA := "DB_PM5340".S_kVA;
+	    "DB_IHM".Energia.FP := "DB_PM5340".FP;
+	    "DB_IHM".Energia.Hz := "DB_PM5340".Freq_Hz;
+	    "DB_IHM".Energia.kWh := "DB_PM5340".Energia_kWh;
+	    "DB_IHM".Energia.Comunicacao_OK := "DB_PM5340".Comunicacao_OK;
+	END_REGION
+	
+END_FUNCTION
+

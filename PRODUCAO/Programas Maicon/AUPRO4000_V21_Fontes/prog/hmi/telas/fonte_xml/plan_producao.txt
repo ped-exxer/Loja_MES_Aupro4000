@@ -1,0 +1,21 @@
+﻿# 2026-12-05 Tela 07_Producao (HMI_1): listas de texto TL_Etapa_OP/TL_Motivo_Pausa, tabela Tags_Producao (34 tags),
+# modelo com 7 botoes de navegacao, 01..06 (faixa da tela atual) e 06 com 28 lampadas. XML testado antes com ENDTEST (rollback).
+# Nao mexe no PLC_1 (so compila), nem em Tags_DB_IHM, conexao ou grafico do logo.
+SAVE
+BACKUP antes-tela-producao
+BEGIN
+HMIIMPORT textlist|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\TL_Etapa_OP.xml
+HMIIMPORT textlist|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\TL_Motivo_Pausa.xml
+HMIIMPORT tagtable|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\Tags_Producao.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\Stub_07_Producao.xml
+HMIIMPORT template|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\Modelo_AUPRO.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\01_Visao_Geral.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\02_Inversores.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\03_Malhas_PID.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\04_Instrumentos.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\05_Energia.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\06_Alarmes.xml
+HMIIMPORT screen|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\hmi\telas\fonte_xml\07_Producao.xml
+END
+COMPILE
+HMIEXPORT C:\Users\maicon.pasin\AppData\Local\Temp\claude\s\868013013027\scratchpad\hmi_depois

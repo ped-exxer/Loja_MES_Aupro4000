@@ -1,0 +1,53 @@
+# Passo 2 (continuacao, 2026-12-05): corrige o CyclicTime do OB30 (perdido no import XML), renomeia FCs/FBs
+# (numeros mantidos), regenera os blocos com os comentarios ja com os nomes novos e sincroniza as fontes externas.
+NOHMICOMPILE
+BACKUPOK D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Backups\AUPRO4000_V21_backup_20261205_0927_antes-programa-didatico.zap21
+BEGIN
+BLOCKATTR Cyclic interrupt|CyclicTime|100
+BLOCKREN FB_G120_TLG1|FB_Inversor_G120
+BLOCKREN FB_PM5340_MODBUS|FB_Medidor_PM5340
+BLOCKREN FC CONV SAI ANALOG|FC_Saidas_Analogicas
+BLOCKREN FC CONV ENT|FC_Entradas_Processo
+BLOCKREN FC_PM5340_Palavras_Real|FC_Modbus_Palavras_Real
+BLOCKREN FC_PM5340_Decodifica_FP|FC_Decodifica_Fator_Potencia
+BLOCKREN FC ACIONAMENTOS|FC_Acionamentos
+BLOCKREN FC CMD PROC|FC_Comandos_Intertravamentos
+BLOCKREN FC_ENERGIA_PM5340|FC_Medidor_Energia
+BLOCKREN FC_IOLINK_ESCALA|FC_Escalas_IOLink
+BLOCKREN FC INVERSORES|FC_Inversores
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes_nomes_novos\FB1_Inversor_G120.scl
+BLOCKNUM FB_Inversor_G120|1
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes_nomes_novos\FB2_Medidor_PM5340.scl
+BLOCKNUM FC_Modbus_Palavras_Real|3
+BLOCKNUM FC_Decodifica_Fator_Potencia|4
+BLOCKNUM FB_Medidor_PM5340|2
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes_nomes_novos\FC1_Saidas_Analogicas.scl
+BLOCKNUM FC_Saidas_Analogicas|1
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes_nomes_novos\FC2_Entradas_Processo.scl
+BLOCKNUM FC_Entradas_Processo|2
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes_nomes_novos\FC5_Acionamentos.scl
+BLOCKNUM FC_Acionamentos|5
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes_nomes_novos\FC6_Comandos_Intertravamentos.scl
+BLOCKNUM FC_Comandos_Intertravamentos|6
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes_nomes_novos\FC7_Medidor_Energia.scl
+BLOCKNUM FC_Medidor_Energia|7
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes_nomes_novos\FC8_Escalas_IOLink.scl
+BLOCKNUM FC_Escalas_IOLink|8
+SRC D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes_nomes_novos\FC10_Inversores.scl
+BLOCKNUM FC_Inversores|10
+XML D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes_nomes_novos\OB1_Main.xml
+SRCDEL FB_G120_TLG1.scl
+SRCDEL FB_PM5340_MODBUS.scl
+SRCDEL FC1_CONV_SAI_ANALOG.scl
+SRCDEL FC2_CONV_ENT.scl
+SRCDEL FC5_ACIONAMENTOS.scl
+SRCDEL FC6_CMD_PROC.scl
+SRCDEL FC_ENERGIA_PM5340.scl
+SRCDEL FC_IOLINK_ESCALA.scl
+SRCDEL FC10_INVERSORES.scl
+SRCDEL DB_PM5340.db
+SRCADD DB_PM5340.db|D:\PRODUTOS\AUPRO4000\Programas Maicon\AUPRO4000_V21_Fontes\prog\didatico_fontes_nomes_novos\DB_PM5340.db
+BLOCKATTR Cyclic interrupt|CyclicTime
+END
+COMPILE
+EXPORT didatico_depois
