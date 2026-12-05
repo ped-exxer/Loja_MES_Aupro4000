@@ -246,7 +246,8 @@ instalar.bat -MigrarDoDocker
 
 Antes de instalar, ele exporta as bases `loja` e `mes` do contêiner `banco` para
 `C:\ProgramData\AUPRO4000\backup\docker-<data-hora>\` (`loja.sql`, `mes.sql`), para os contêineres
-(`docker compose down`, **sem apagar o volume** `loja-mes-aupro4000_dados-banco`, que fica como segurança) e, depois de
+(`docker compose down`, **sem apagar o volume** `loja-mes-aupro4000_dados-banco` (o nome é o do projeto antigo; o projeto Compose hoje é
+`aupro4000`), que fica como segurança) e, depois de
 criar o banco, importa as duas bases antes de subir a Loja e o MES. A configuração da bancada (driver, IP, DBs) vem
 junto, na base do MES. Se a exportação falhar, nada é mudado. Para voltar ao Docker: `desinstalar.bat` e
 `instalar.bat -Docker` na pasta do projeto (o volume continua lá).
@@ -367,7 +368,8 @@ instalar.bat -Restaurar "C:\ProgramData\AUPRO4000\backup\<data-hora>"
 O instalador importa as duas antes de subir a Loja e o MES. Os mesmos arquivos servem para levar os dados de um PC
 para outro.
 
-**Docker:** os dados ficam no volume `loja-mes-aupro4000_dados-banco`. Copie as duas bases:
+**Docker:** os dados ficam no volume `loja-mes-aupro4000_dados-banco` (o projeto Compose agora se chama `aupro4000`, mas o
+volume manteve o nome antigo, para não perder os dados). Copie as duas bases:
 
 ```
 docker compose exec -T banco mysqldump -uloja -ploja loja > backup-loja.sql

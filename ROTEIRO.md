@@ -243,7 +243,8 @@ modo antigo):
   (sem JSON; `DATETIME(3)`; a collation `utf8mb4_0900_ai_ci` existe nos dois); o `ponta-a-ponta` passa nos dois.
 - **Alternativa Docker Compose** (`instalar.bat -Docker`, ou `docker compose up -d --build`): os mesmos quatro
   papéis em contêineres (`loja`, `mes`, `gateway`, `banco` com MySQL 8.4), com healthcheck, `depends_on` por saúde
-  e `restart: unless-stopped`; volume `loja-mes-aupro4000_dados-banco`. O contêiner do gateway precisa alcançar o
+  e `restart: unless-stopped`; volume `loja-mes-aupro4000_dados-banco` (nome da época em que o projeto Compose se chamava `loja-mes-aupro4000`;
+  hoje o projeto é `aupro4000`). O contêiner do gateway precisa alcançar o
   IP da CPU (rede `bridge` com rota para a LAN, ou `host`). `instalar.bat -MigrarDoDocker` leva os dados do
   Docker para a instalação nativa (exporta as bases, para os contêineres sem apagar o volume e importa).
 - O **MES** fala com o CLP **só pelo gateway**, e só o **MES** fala com o gateway. O gateway é um processo próprio

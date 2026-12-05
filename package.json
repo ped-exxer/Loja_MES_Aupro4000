@@ -1,6 +1,6 @@
 {
-  "name": "loja-mes-aupro4000",
-  "version": "1.0.1",
+  "name": "aupro4000",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "workspaces": [

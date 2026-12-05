@@ -68,41 +68,47 @@ if ($LASTEXITCODE -ne 0) {
   exit 2
 }
 
-# Contêineres deste projeto (rodando ou não), pelo nome fixo do projeto Compose.
-function Listar-Conteineres {
-  $saida = docker compose -p $PROJETO_COMPOSE ps -a -q 2>&1
+# Contêineres deste projeto (rodando ou não), pelo nome fixo do projeto Compose (e pelo nome antigo, até a v1.0.1).
+function Listar-Conteineres([string]$projeto) {
+  $saida = docker compose -p $projeto ps -a -q 2>&1
   if ($LASTEXITCODE -ne 0) { throw "docker compose ps falhou: $($saida -join ' ')" }
   return @($saida | Where-Object { "$_".Trim() })
 }
 
-try {
-  $antes = Listar-Conteineres
-} catch {
-  Escrever-Erro $_.Exception.Message
-  exit 1
+$parados = 0
+foreach ($projeto in @($PROJETO_COMPOSE, $PROJETO_COMPOSE_ANTIGO)) {
+  try {
+    $antes = Listar-Conteineres $projeto
+  } catch {
+    Escrever-Erro $_.Exception.Message
+    exit 1
+  }
+  if ($antes.Count -eq 0) { continue }
+  $parados += $antes.Count
+  if ($simular) { Escrever-Simulacao "docker compose -p $projeto down ($($antes.Count) contêiner(es); o volume fica)"; continue }
+
+  docker compose -p $projeto down
+  $codigo = $LASTEXITCODE
+  if ($codigo -ne 0) {
+    Escrever-Erro "o docker compose down falhou (código $codigo; veja as mensagens acima)."
+    exit 1
+  }
+  try {
+    $depois = Listar-Conteineres $projeto
+  } catch {
+    Escrever-Erro $_.Exception.Message
+    exit 1
+  }
+  if ($depois.Count -gt 0) {
+    Escrever-Erro "o docker compose down terminou, mas $($depois.Count) contêiner(es) continuam (veja: docker compose -p $projeto ps -a)."
+    exit 1
+  }
 }
-if ($antes.Count -eq 0) {
+if ($parados -eq 0) {
   Escrever-Ok 'nada para parar: a Loja e o MES não estavam no ar.'
   exit 0
 }
-if ($simular) { Escrever-Simulacao "docker compose -p $PROJETO_COMPOSE down ($($antes.Count) contêiner(es); o volume fica)"; exit 0 }
-
-docker compose -p $PROJETO_COMPOSE down
-$codigo = $LASTEXITCODE
-if ($codigo -ne 0) {
-  Escrever-Erro "o docker compose down falhou (código $codigo; veja as mensagens acima)."
-  exit 1
-}
-try {
-  $depois = Listar-Conteineres
-} catch {
-  Escrever-Erro $_.Exception.Message
-  exit 1
-}
-if ($depois.Count -gt 0) {
-  Escrever-Erro "o docker compose down terminou, mas $($depois.Count) contêiner(es) continuam (veja: docker compose ps -a)."
-  exit 1
-}
+if ($simular) { exit 0 }
 Write-Host ''
 Escrever-Ok 'parado. Os dados ficam guardados; para subir de novo, rode o instalar.bat -Docker.'
 exit 0

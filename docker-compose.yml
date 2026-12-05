@@ -9,9 +9,10 @@
 # Senhas fixas: a instalação é offline e local. Troque-as (aqui e em docker/banco/01-bases.sql) se o PC estiver
 # numa rede compartilhada.
 
-# Nome do projeto Compose fixo (não depende do nome da pasta): contêineres loja-mes-aupro4000-<serviço>-1,
-# volume loja-mes-aupro4000_dados-banco, rede loja-mes-aupro4000_default.
-name: loja-mes-aupro4000
+# Nome do projeto Compose fixo (não depende do nome da pasta): contêineres aupro4000-<serviço>-1, rede
+# aupro4000_default. O volume do banco mantém o nome da época em que o projeto se chamava loja-mes-aupro4000
+# (loja-mes-aupro4000_dados-banco), para as instalações antigas continuarem com os mesmos dados.
+name: aupro4000
 
 services:
   # Loja (ERP): vitrine, pedidos, faturas, catálogo, certificado. API + tela no mesmo processo.
@@ -118,3 +119,5 @@ services:
 
 volumes:
   dados-banco:
+    # nome fixo (o do projeto antigo loja-mes-aupro4000): não troque, senão o banco sobe vazio num volume novo
+    name: loja-mes-aupro4000_dados-banco

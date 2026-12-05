@@ -1,6 +1,6 @@
 # Instruções para agentes de IA neste projeto
 
-Projeto: **Loja-MES Aupro4000**, a Loja (com ERP) e o MES da bancada **AUPRO4000** (Exxer). Leia o
+Projeto: **aupro4000**, a Loja (com ERP) e o MES da bancada **AUPRO4000** (Exxer). Leia o
 [ROTEIRO.md](ROTEIRO.md) antes de qualquer coisa: objetivo, módulos, implantação, comunicação com o CLP, fases e decisões em aberto.
 
 ## Regras
@@ -76,8 +76,11 @@ Projeto: **Loja-MES Aupro4000**, a Loja (com ERP) e o MES da bancada **AUPRO4000
   subir antes de cada pacote novo (veja `docs/instalacao.md`) (baixa e confere Node 24, MariaDB LTS e WinSW; `npm ci`, build). O
   `instalar.bat` do pacote instala os serviços (pede administrador); `instalar.bat -WhatIf` só mostra o que faria.
   Instalação: `C:\Program Files\AUPRO4000`; dados, configuração (senhas), logs e backups: `C:\ProgramData\AUPRO4000`.
-- Nome do projeto Compose: `loja-mes-aupro4000` (fixo no `docker-compose.yml`, não depende da pasta): contêineres
-  `loja-mes-aupro4000-<serviço>-1`, volume `loja-mes-aupro4000_dados-banco`.
+- Nome do projeto Compose: `aupro4000` (fixo no `docker-compose.yml`, não depende da pasta): contêineres
+  `aupro4000-<serviço>-1`. O volume do banco mantém o nome antigo, `loja-mes-aupro4000_dados-banco` (fixo com `name:`
+  no `docker-compose.yml`; não troque, senão o banco sobe vazio). Contêineres do nome antigo do projeto
+  (`loja-mes-aupro4000`, até a v1.0.1) são parados pelo `parar.bat -Docker` e pelo `instalar.bat -Docker`, e o
+  `-MigrarDoDocker` os encontra também.
 - `docker compose up -d --build`: sobe `banco`, `gateway`, `mes` e `loja` (Loja em http://localhost:8080, MES em
   http://localhost:8081; outras portas com `PORTA_LOJA` e `PORTA_MES`). `docker compose ps` mostra os quatro
   `healthy`; `GET /api/saude` de cada sistema mostra a base dele e o vizinho (MES na Loja, gateway no MES).

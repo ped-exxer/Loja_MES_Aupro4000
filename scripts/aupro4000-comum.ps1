@@ -13,7 +13,11 @@ $SERVICO_GATEWAY = 'AUPRO4000-Gateway'
 $SERVICO_MES = 'AUPRO4000-MES'
 $SERVICO_LOJA = 'AUPRO4000-Loja'
 $SERVICOS_APP = @($SERVICO_LOJA, $SERVICO_MES, $SERVICO_GATEWAY)      # ordem de parar
-$PROJETO_COMPOSE = 'loja-mes-aupro4000'
+$PROJETO_COMPOSE = 'aupro4000'
+# Nome antigo do projeto Compose (até a v1.0.1): contêineres que ainda estejam com ele são parados/migrados também.
+# O volume do banco continua com o nome antigo (fixo no docker-compose.yml), para não perder os dados.
+$PROJETO_COMPOSE_ANTIGO = 'loja-mes-aupro4000'
+$VOLUME_BANCO_DOCKER = 'loja-mes-aupro4000_dados-banco'
 # Supervisório BlueplantX (Altus) e atalhos da área de trabalho
 $PASTA_BLUEPLANT = 'C:\Program Files\Altus\BlueplantX'
 $PASTA_BLUEPLANT_BP = Join-Path $PASTA_BLUEPLANT 'bp-10'

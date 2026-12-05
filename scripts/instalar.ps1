@@ -233,6 +233,11 @@ if ($Docker) {
     exit 0
   }
   $ErrorActionPreference = 'Continue'
+  # Contêineres do nome antigo do projeto (até a v1.0.1) prendem as portas: saem antes (o volume fica e é o mesmo)
+  if (@(docker compose -p $PROJETO_COMPOSE_ANTIGO ps -a -q 2>$null | Where-Object { "$_".Trim() }).Count -gt 0) {
+    Write-Host "   Parando os contêineres do projeto antigo $PROJETO_COMPOSE_ANTIGO (os dados ficam no volume $VOLUME_BANCO_DOCKER)"
+    docker compose -p $PROJETO_COMPOSE_ANTIGO down 2>&1 | ForEach-Object { Write-Host "   | $_" }
+  }
   docker compose up -d --build
   $codigo = $LASTEXITCODE
   $ErrorActionPreference = 'Stop'
@@ -424,12 +429,18 @@ try {
   $pastaBackupMigracao = ''
   if ($MigrarDoDocker) {
     $conteiner = "$PROJETO_COMPOSE-banco-1"
+    $projetoDocker = $PROJETO_COMPOSE
     if ($simular) {
-      Escrever-Simulacao "exportaria as bases loja e mes do contêiner $conteiner para $PASTA_BACKUP\<data-hora> e rodaria docker compose -p $PROJETO_COMPOSE down (sem apagar o volume)"
+      Escrever-Simulacao "exportaria as bases loja e mes do contêiner $conteiner para $PASTA_BACKUP\<data-hora> e rodaria docker compose -p $PROJETO_COMPOSE down (ou -p $PROJETO_COMPOSE_ANTIGO, se a pilha tiver o nome antigo; sem apagar o volume)"
     } else {
       if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { $env:Path += ";$(Join-Path $env:ProgramFiles 'Docker\Docker\resources\bin')" }
       $ErrorActionPreference = 'Continue'
       $estado = (docker inspect -f '{{.State.Running}}' $conteiner 2>$null)
+      if ("$estado".Trim() -ne 'true') {
+        # pilha subida com o nome antigo do projeto (até a v1.0.1)
+        $antigo = "$PROJETO_COMPOSE_ANTIGO-banco-1"
+        if ("$(docker inspect -f '{{.State.Running}}' $antigo 2>$null)".Trim() -eq 'true') { $conteiner = $antigo; $projetoDocker = $PROJETO_COMPOSE_ANTIGO; $estado = 'true' }
+      }
       $ErrorActionPreference = 'Stop'
       if ("$estado".Trim() -ne 'true') { throw "o contêiner $conteiner não está rodando (o Docker Desktop está aberto?). Nada foi mudado." }
       $pastaBackupMigracao = Join-Path $PASTA_BACKUP ("docker-" + (Get-Date -Format 'yyyy-MM-dd_HHmmss'))
@@ -441,11 +452,11 @@ try {
         Escrever-Ok "base $b exportada: $arquivo"
       }
       $ErrorActionPreference = 'Continue'
-      & docker compose -p $PROJETO_COMPOSE down 2>&1 | ForEach-Object { Write-Host "   | $_" }
+      & docker compose -p $projetoDocker down 2>&1 | ForEach-Object { Write-Host "   | $_" }
       $codigo = $LASTEXITCODE
       $ErrorActionPreference = 'Stop'
       if ($codigo -ne 0) { throw "docker compose down falhou (código $codigo). O backup está em $pastaBackupMigracao." }
-      Escrever-Ok "contêineres parados (o volume $PROJETO_COMPOSE`_dados-banco continua guardado)"
+      Escrever-Ok "contêineres parados (o volume $VOLUME_BANCO_DOCKER continua guardado)"
       $Restaurar = $pastaBackupMigracao
     }
   }
